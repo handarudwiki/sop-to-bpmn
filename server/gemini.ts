@@ -26,7 +26,7 @@ function ai() {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function generateJson(contents: Content[], system: string, schema: object, signal?: AbortSignal): Promise<{ text: string; json: unknown }> {
+export async function generateJson(contents: Content[], system: string, schema: object, signal?: AbortSignal): Promise<{ text: string; json: unknown }> {
   let res
   for (let i = 0; ; i++) {
     try {

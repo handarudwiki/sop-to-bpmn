@@ -32,6 +32,9 @@
   --color-warn-soft: oklch(97% 0.03 80);
   --color-ok: oklch(57% 0.13 160);
   --color-ok-soft: oklch(96.5% 0.03 160);
+  --color-bad: oklch(58% 0.19 25);
+  --color-bad-ink: oklch(45% 0.16 25);
+  --color-bad-soft: oklch(96.5% 0.025 25);
 
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;

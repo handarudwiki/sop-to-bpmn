@@ -12,6 +12,8 @@ interface Props {
   selectedNode: string | null
   onSelectNode: (id: string | null) => void
   onSelectQuestion?: (qid: string) => void
+  /** Status kepatuhan per elemen (hanya yang bermasalah). */
+  flags?: Map<string, 'melanggar' | 'perhatian'>
   zoom: number
 }
 
@@ -31,7 +33,7 @@ function wrap(text: string, max = 18): string[] {
   return lines.slice(0, 4)
 }
 
-export default function Diagram({ graph, layout, processName, activeRefs, selectedNode, onSelectNode, onSelectQuestion, zoom }: Props) {
+export default function Diagram({ graph, layout, processName, activeRefs, selectedNode, onSelectNode, onSelectQuestion, flags, zoom }: Props) {
   const highlighting = activeRefs.size > 0 || selectedNode !== null
   const isLit = (refs: Ref[] = [], id?: string) => (id && id === selectedNode) || refs.some((r) => activeRefs.has(r))
   const labelSide = useMemo(() => {
@@ -243,6 +245,7 @@ export default function Diagram({ graph, layout, processName, activeRefs, select
               dim={highlighting && !isLit(nb.node.refs, nb.node.id)}
               selected={selectedNode === nb.node.id}
               side={labelSide.get(nb.node.id) ?? 'below'}
+              flag={flags?.get(nb.node.id)}
               onClick={() => {
                 if (nb.node.kind === 'placeholder' && nb.node.question) onSelectQuestion?.(nb.node.question)
                 onSelectNode(nb.node.id)
@@ -411,6 +414,7 @@ function NodeShape({
   dim,
   selected,
   side,
+  flag,
   onClick,
 }: {
   nb: NodeBox
@@ -419,6 +423,7 @@ function NodeShape({
   dim: boolean
   selected: boolean
   side: Side
+  flag?: 'melanggar' | 'perhatian'
   onClick: () => void
 }) {
   const n = nb.node
@@ -657,10 +662,18 @@ function NodeShape({
       }}
       className="cursor-pointer"
       role="button"
-      aria-label={`${kindLabel(n)}: ${n.label}`}
+      aria-label={`${kindLabel(n)}: ${n.label}${flag ? ` (kepatuhan: ${flag === 'melanggar' ? 'melanggar' : 'perlu perhatian'})` : ''}`}
     >
       {isNew && <motion.circle r={46} className="fill-accent" initial={{ opacity: 0.25, scale: 0.4 }} animate={{ opacity: 0, scale: 1.6 }} transition={{ duration: 1.1, ease }} />}
       {body}
+      {flag && (
+        <g transform={`translate(${nb.hw - 2} ${-nb.hh + 2})`}>
+          <circle r={8.5} className={`${flag === 'melanggar' ? 'fill-bad' : 'fill-warn'} stroke-surface`} strokeWidth={2} />
+          <text y={3.8} textAnchor="middle" className="fill-surface font-mono text-[11px] font-bold">
+            !
+          </text>
+        </g>
+      )}
     </motion.g>
   )
 }

@@ -6,12 +6,15 @@ import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { z } from 'zod'
 import type { CompileResult, ExtractEvent, Extraction, IngestResult } from '../shared/api'
+import type { ComplianceEvent } from '../shared/compliance'
 import { ProcessDraftSchema } from '../shared/ir'
 import type { Question } from '../shared/types'
 import { toBpmnXml } from './bpmn'
 import { compileDraft, sid, varName } from './compile'
 import { currentModel, extractDraft, MODEL } from './gemini'
 import { ingestFile, ingestText } from './ingest'
+import { checkCompliance } from './compliance'
+import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
 
 const app = express()
 app.use(express.json({ limit: '5mb' }))
@@ -160,6 +163,78 @@ app.post('/api/compile', (req, res) => {
   const xml = toBpmnXml({ id: x.id, processName: x.processName, segments: x.segments, questions: x.draft.questions }, graph)
   const body: CompileResult = { graph, xml, warnings }
   res.json(body)
+})
+
+// ── Governance & Compliance Guardrail ──
+
+// Pustaka regulasi: eksternal bawaan + internal unggahan perusahaan.
+app.get('/api/regulations', async (_req, res, next) => {
+  try {
+    res.json({ regulations: (await listRegulations()).map(summarize) })
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.get('/api/regulations/:id', async (req, res, next) => {
+  try {
+    const reg = (await listRegulations()).find((r) => r.id === req.params.id)
+    if (!reg) return res.status(404).json({ error: 'Regulasi tidak ditemukan.' })
+    res.json(reg)
+  } catch (e) {
+    next(e)
+  }
+})
+
+// Unggah regulasi internal (.docx/.pdf/.txt atau teks). Regulasi eksternal sudah tersedia bawaan.
+app.post('/api/regulations', upload.single('file'), async (req, res, next) => {
+  try {
+    const reg = req.file
+      ? await ingestRegulation({ buffer: req.file.buffer, fileName: Buffer.from(req.file.originalname, 'latin1').toString('utf8') })
+      : await ingestRegulation({
+          ...z.object({ text: z.string().min(1).max(150_000), fileName: z.string().max(200).default('Teks regulasi internal') }).parse(req.body),
+        })
+    res.status(201).json(summarize(reg))
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.delete('/api/regulations/:id', async (req, res) => {
+  if (!(await deleteRegulation(req.params.id))) return res.status(404).json({ error: 'Regulasi internal tidak ditemukan (regulasi eksternal bawaan tidak bisa dihapus).' })
+  res.status(204).end()
+})
+
+const ComplianceSchema = CompileSchema.extend({ regulationIds: z.array(z.string().max(120)).min(1).max(100) })
+
+// Graph RAG + Compliance Agent + Audit Agent. Progres dikirim sebagai NDJSON.
+app.post('/api/compliance', async (req, res) => {
+  const parsed = ComplianceSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: 'Permintaan tidak valid', issues: parsed.error.issues.slice(0, 5) })
+  const { extraction: x, answers, regulationIds } = parsed.data
+  const wanted = new Set(regulationIds)
+  const regulations = (await listRegulations()).filter((r) => wanted.has(r.id))
+  if (!regulations.length) return res.status(400).json({ error: 'Pilih minimal satu regulasi.' })
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-cache')
+  const send = (ev: ComplianceEvent) => res.write(`${JSON.stringify(ev)}\n`)
+  const abort = new AbortController()
+  res.on('close', () => !res.writableFinished && abort.abort())
+  try {
+    // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
+    const { graph } = compileDraft(x.draft, answers, x.orgRoles)
+    const report = await checkCompliance(
+      { graph, processName: x.processName, segments: x.segments, answers, regulations },
+      (stage, status, detail) => send({ type: 'stage', stage, status, detail }),
+      abort.signal,
+    )
+    send({ type: 'result', report })
+  } catch (e) {
+    if (abort.signal.aborted) return void res.end()
+    console.error(e)
+    send({ type: 'error', message: e instanceof Error ? e.message : String(e) })
+  }
+  res.end()
 })
 
 // Produksi: sajikan hasil build Vite dari server yang sama.

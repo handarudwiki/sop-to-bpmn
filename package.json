@@ -12,6 +12,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "check:notation": "tsx scripts/check-notation.ts",
+    "check:compliance": "tsx scripts/check-compliance.ts",
     "check:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

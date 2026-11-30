@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Download, Maximize2, Minus, Plus, RefreshCw, Rota
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Answers, CompileResult, Extraction } from '@shared/api'
 import { layoutGraph } from '@shared/layout'
+import type { MappingStatus, NodeMapping } from '@shared/compliance'
 import type { Graph, Question, Ref } from '@shared/types'
 import CountUp from '../rb/CountUp'
 import JellyRadio from '../rb/JellyRadio'
@@ -10,10 +11,12 @@ import Diagram from '../Diagram'
 import { kindLabel } from '../../lib/notation'
 import { graphStats } from '../../lib/graph'
 import { compile } from '../../lib/api'
+import { useCompliance } from '../../lib/useCompliance'
+import ComplianceTab from './ComplianceTab'
 import { FormTab, MappingTab, NotationTab, XmlTab } from './Tabs'
 
 const ease = [0.16, 1, 0.3, 1] as const
-type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'xml'
+type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'kepatuhan' | 'xml'
 
 const fileSlug = (s: string) =>
   s
@@ -31,6 +34,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [flashQ, setFlashQ] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('diagram')
+  const compliance = useCompliance(extraction, answers)
 
   // Kompilasi ulang (deterministik, tanpa LLM) setiap kali jawaban berubah.
   useEffect(() => {
@@ -55,6 +59,20 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
   const activeRefs = useMemo(() => new Set<Ref>(selectedRef ? [selectedRef] : (node?.refs ?? [])), [selectedRef, node])
   const openCount = extraction.questions.filter((q) => !answers[q.id]).length
   const notes = [...extraction.errors.map((e) => `Validator: ${e}`), ...(result?.warnings ?? [])]
+  // Tanda kepatuhan di diagram hanya untuk hasil yang masih sesuai dengan jawaban saat ini.
+  const mappings = useMemo(
+    () => new Map<string, NodeMapping>(compliance.report && !compliance.stale ? compliance.report.mappings.map((m) => [m.nodeId, m]) : []),
+    [compliance.report, compliance.stale],
+  )
+  const flags = useMemo(
+    () => new Map([...mappings].flatMap(([id, m]) => (m.status === 'patuh' ? [] : [[id, m.status] as const]))),
+    [mappings],
+  )
+  const focusNode = (id: string) => {
+    setSelectedRef(null)
+    setSelectedNode(id)
+    setTab('diagram')
+  }
 
   const download = () => {
     const blob = new Blob([xml], { type: 'application/xml' })
@@ -160,6 +178,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                   { value: 'notasi', label: 'Notasi' },
                   { value: 'form', label: 'Form' },
                   { value: 'jabatan', label: 'Jabatan' },
+                  { value: 'kepatuhan', label: flags.size ? `Kepatuhan · ${flags.size}` : 'Kepatuhan' },
                   { value: 'xml', label: 'BPMN XML' },
                 ]}
                 value={tab}
@@ -204,11 +223,14 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                         setSelectedNode(id)
                       }}
                       onSelectQuestion={focusQuestion}
+                      flags={flags}
+                      mappings={mappings}
                     />
                   )}
                   {tab === 'notasi' && <NotationTab graph={graph} />}
                   {tab === 'form' && <FormTab graph={graph} />}
                   {tab === 'jabatan' && <MappingTab orgRoles={extraction.orgRoles} graph={graph} />}
+                  {tab === 'kepatuhan' && <ComplianceTab state={compliance} graph={graph} onFocusNode={focusNode} />}
                   {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
                 </motion.div>
               </AnimatePresence>
@@ -396,6 +418,8 @@ function DiagramPanel({
   selectedNode,
   onSelectNode,
   onSelectQuestion,
+  flags,
+  mappings,
 }: {
   graph: Graph
   layout: ReturnType<typeof layoutGraph>
@@ -404,6 +428,8 @@ function DiagramPanel({
   selectedNode: string | null
   onSelectNode: (id: string | null) => void
   onSelectQuestion: (qid: string) => void
+  flags: Map<string, Exclude<MappingStatus, 'patuh'>>
+  mappings: Map<string, NodeMapping>
 }) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(0.8)
@@ -420,6 +446,7 @@ function DiagramPanel({
   const host = node?.attachedTo ? graph.nodes.find((n) => n.id === node.attachedTo) : undefined
   const lane = node ? graph.lanes.find((l) => l.id === (host?.lane ?? node.lane)) : undefined
   const children = node?.children?.nodes.filter((c) => c.kind !== 'start' && c.kind !== 'end' && c.label) ?? []
+  const mapping = node ? mappings.get(node.id) : undefined
 
   return (
     <div>
@@ -444,6 +471,7 @@ function DiagramPanel({
           selectedNode={selectedNode}
           onSelectNode={onSelectNode}
           onSelectQuestion={onSelectQuestion}
+          flags={flags}
           zoom={z}
         />
       </div>
@@ -486,6 +514,15 @@ function DiagramPanel({
             {children.length > 0 && (
               <span className="text-muted">
                 Isi: <span className="text-ink-2">{children.map((c) => c.label).join(' → ')}</span>
+              </span>
+            )}
+            {mapping && (
+              <span className="text-muted">
+                Kepatuhan:{' '}
+                <span className={mapping.status === 'melanggar' ? 'font-medium text-bad-ink' : mapping.status === 'perhatian' ? 'font-medium text-warn-ink' : 'font-medium text-ok'}>
+                  {mapping.status === 'perhatian' ? 'perlu perhatian' : mapping.status}
+                </span>{' '}
+                · <span className="text-ink-2">{mapping.clauses.map((c) => `${c.code} ${c.ref}`).join(', ')}</span>
               </span>
             )}
           </div>

@@ -1,9 +1,30 @@
 import type { Answers, CompileResult, ExtractEvent, Extraction, IngestResult } from '@shared/api'
+import type { ComplianceEvent, ComplianceReport, Regulation, RegulationSummary } from '@shared/compliance'
 
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
   if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`)
   return body as T
+}
+
+/** POST yang membalas NDJSON (progres bertahap), diakhiri event `result` atau `error`. */
+async function ndjson<E extends { type: string }>(url: string, body: unknown, onEvent: (ev: E) => void, signal?: AbortSignal): Promise<void> {
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
+  if (!res.ok || !res.body) await json(res)
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (value) buf += value
+    const lines = buf.split('\n')
+    buf = done ? '' : lines.pop()!
+    for (const line of lines.filter(Boolean)) {
+      const ev = JSON.parse(line) as E
+      onEvent(ev)
+      if (ev.type === 'error') throw new Error((ev as unknown as { message: string }).message)
+    }
+    if (done) break
+  }
 }
 
 export async function ingestFile(file: File, signal?: AbortSignal): Promise<IngestResult> {
@@ -18,36 +39,72 @@ export async function ingestText(text: string, signal?: AbortSignal): Promise<In
 
 /** Ekstraksi dengan progres bertahap (NDJSON). */
 export async function extract(ingest: IngestResult, orgRoles: string[], onEvent: (ev: ExtractEvent) => void, signal?: AbortSignal): Promise<Extraction> {
-  const res = await fetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ingest, orgRoles }), signal })
-  if (!res.ok || !res.body) await json(res)
-  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader()
-  let buf = ''
-  let result: Extraction | null = null
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (value) buf += value
-    const lines = buf.split('\n')
-    buf = done ? '' : lines.pop()!
-    for (const line of lines.filter(Boolean)) {
-      const ev = JSON.parse(line) as ExtractEvent
+  let result = null as Extraction | null
+  await ndjson<ExtractEvent>(
+    '/api/extract',
+    { ingest, orgRoles },
+    (ev) => {
       onEvent(ev)
-      if (ev.type === 'error') throw new Error(ev.message)
       if (ev.type === 'result') result = ev.extraction
-    }
-    if (done) break
-  }
+    },
+    signal,
+  )
   if (!result) throw new Error('Server berhenti sebelum mengirim hasil ekstraksi.')
   return result
 }
 
+const compileBody = ({ id, processName, segments, draft, orgRoles }: Extraction) => ({ id, processName, segments, draft, orgRoles })
+
 export async function compile(extraction: Extraction, answers: Answers, signal?: AbortSignal): Promise<CompileResult> {
-  const { id, processName, segments, draft, orgRoles } = extraction
   return json(
     await fetch('/api/compile', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ extraction: { id, processName, segments, draft, orgRoles }, answers }),
+      body: JSON.stringify({ extraction: compileBody(extraction), answers }),
       signal,
     }),
   )
+}
+
+// ── Governance & Compliance Guardrail ──
+
+export async function listRegulations(signal?: AbortSignal): Promise<RegulationSummary[]> {
+  return (await json<{ regulations: RegulationSummary[] }>(await fetch('/api/regulations', { signal }))).regulations
+}
+
+export async function getRegulation(id: string, signal?: AbortSignal): Promise<Regulation> {
+  return json(await fetch(`/api/regulations/${encodeURIComponent(id)}`, { signal }))
+}
+
+/** Unggah regulasi internal perusahaan; Gemini memecahnya menjadi ketentuan. */
+export async function uploadRegulation(file: File, signal?: AbortSignal): Promise<RegulationSummary> {
+  const fd = new FormData()
+  fd.append('file', file)
+  return json(await fetch('/api/regulations', { method: 'POST', body: fd, signal }))
+}
+
+export async function deleteRegulation(id: string): Promise<void> {
+  const res = await fetch(`/api/regulations/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  if (!res.ok) await json(res)
+}
+
+export async function checkCompliance(
+  extraction: Extraction,
+  answers: Answers,
+  regulationIds: string[],
+  onEvent: (ev: ComplianceEvent) => void,
+  signal?: AbortSignal,
+): Promise<ComplianceReport> {
+  let report = null as ComplianceReport | null
+  await ndjson<ComplianceEvent>(
+    '/api/compliance',
+    { extraction: compileBody(extraction), answers, regulationIds },
+    (ev) => {
+      onEvent(ev)
+      if (ev.type === 'result') report = ev.report
+    },
+    signal,
+  )
+  if (!report) throw new Error('Server berhenti sebelum mengirim hasil pemeriksaan.')
+  return report
 }
