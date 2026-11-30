@@ -11,6 +11,7 @@ import { ProcessDraftSchema } from '../shared/ir'
 import type { Question } from '../shared/types'
 import { toBpmnXml } from './bpmn'
 import { compileDraft, sid, varName } from './compile'
+import { lintXml } from './lint'
 import { currentModel, extractDraft, MODEL } from './gemini'
 import { findPosition } from '../shared/org'
 import { authRouter, requireAdmin, requireAuth } from './auth'
@@ -134,6 +135,13 @@ app.post('/api/extract', async (req, res) => {
     const compiled = compileDraft(d, {}, orgRoles)
     log.push({ stage: 'Kompilasi BPMN', detail: `BPMN 2.0 + DI · ${compiled.graph.nodes.length} elemen${compiled.warnings.length ? ` · ${compiled.warnings.length} catatan` : ''}` })
     send({ type: 'stage', stage: 'Kompilasi BPMN', status: 'done', detail: log.at(-1)!.detail })
+    const lint = await lintXml(toBpmnXml({ id: 'lint', processName: d.name, segments: ingest.segments, questions: d.questions }, compiled.graph))
+    const lintErr = lint.filter((i) => i.severity === 'error').length
+    log.push({
+      stage: 'BPMN Linter',
+      detail: lint.length ? `${lintErr} error · ${lint.length - lintErr} warning (aturan bpmn.id/rules)` : 'Lolos semua aturan bpmn.id/rules',
+    })
+    send({ type: 'stage', stage: 'BPMN Linter', status: 'done', detail: log.at(-1)!.detail })
 
     const questions: Question[] = d.questions.map((q) => ({
       id: q.id,
@@ -170,14 +178,18 @@ app.post('/api/extract', async (req, res) => {
 })
 
 // Tahap 5 ulang setiap kali analis menjawab pertanyaan. Deterministik, tanpa LLM.
-app.post('/api/compile', (req, res) => {
+app.post('/api/compile', async (req, res, next) => {
   const parsed = CompileSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: 'Permintaan tidak valid', issues: parsed.error.issues.slice(0, 5) })
-  const { extraction: x, answers } = parsed.data
-  const { graph, warnings } = compileDraft(x.draft, answers, x.orgRoles)
-  const xml = toBpmnXml({ id: x.id, processName: x.processName, segments: x.segments, questions: x.draft.questions }, graph)
-  const body: CompileResult = { graph, xml, warnings }
-  res.json(body)
+  try {
+    const { extraction: x, answers } = parsed.data
+    const { graph, warnings } = compileDraft(x.draft, answers, x.orgRoles)
+    const xml = toBpmnXml({ id: x.id, processName: x.processName, segments: x.segments, questions: x.draft.questions }, graph)
+    const body: CompileResult = { graph, xml, warnings, lint: await lintXml(xml) }
+    res.json(body)
+  } catch (e) {
+    next(e)
+  }
 })
 
 // ── Governance & Compliance Guardrail ──

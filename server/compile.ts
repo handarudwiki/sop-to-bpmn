@@ -246,7 +246,7 @@ class Builder {
     let col = 0
     let cur: Exit[] = []
     if (subType !== 'adHoc') {
-      const st = b.add({ id: b.uid(`${spId}_start`), kind: 'start', label: start?.label ?? '', lane, col: 0, refs: [], by, trigger: 'none', ...start })
+      const st = b.add({ id: b.uid(`${spId}_start`), kind: 'start', trigger: 'none', lane, col: 0, refs: [], by, ...start, label: start?.label || 'Mulai' })
       cur = [{ from: st }]
       col = 1
     }
@@ -508,7 +508,10 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
 
   const b = new Builder(ctx)
   const st = draft.start
-  const startLane = b.lane(st.actorId, firstLeaf)
+  // Aturan start-event-same-lane-successor: aktivitas pertama sesudah start event harus satu lane dengan start event.
+  const first = draft.flow[0]
+  const firstActivity = first && (first.kind === 'task' || first.kind === 'subProcess' || first.kind === 'callActivity') && first.actorId && ctx.internal.has(first.actorId)
+  const startLane = b.lane(firstActivity ? first.actorId! : st.actorId, firstLeaf)
   const startId = b.add({
     id: b.uid(st.id),
     kind: 'start',
@@ -659,6 +662,9 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
   const keep = (l: Lane): boolean => usedLanes.has(l.id) || lanes.some((c) => c.parent === l.id && keep(c))
   const finalLanes = lanes.filter(keep)
   if (!finalLanes.length) finalLanes.push(lanes[0])
+  const startChain = new Set<string>()
+  for (let l: Lane | undefined = finalLanes.find((x) => x.id === startLane); l; l = finalLanes.find((x) => x.id === l!.parent)) startChain.add(l.id)
+  finalLanes.sort((a, z) => Number(startChain.has(z.id)) - Number(startChain.has(a.id)))
 
   addExecWarnings(b.nodes, ctx.warnings)
   return {

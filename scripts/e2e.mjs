@@ -53,6 +53,7 @@ async function check(answers, tag) {
   console.log(`\n[${tag}] moddle warnings: ${warnings.length}`, warnings.map((w) => w.message).slice(0, 5))
   console.log(`  elemen:`, kinds)
   console.log(`  compiler warnings:`, c.warnings)
+  console.log(`  BPMN Linter: ${c.lint.length} temuan`, c.lint.map((i) => `${i.severity} ${i.rule} · ${i.elementId}`).slice(0, 10))
   // Semua bpmnElement di DI harus merujuk elemen yang ada.
   const ids = new Set([...c.xml.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
   const dangling = [...c.xml.matchAll(/bpmnElement="([^"]+)"/g)].map((m) => m[1]).filter((x) => !ids.has(x))

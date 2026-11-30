@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Check, Download, Maximize2, Minus, Plus, RefreshCw, RotateCcw, Undo2 } from 'lucide-react'
+import { AlertTriangle, Check, CircleX, Download, ExternalLink, ShieldCheck, Maximize2, Minus, Plus, RefreshCw, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Answers, CompileResult, Extraction } from '@shared/api'
 import { layoutGraph } from '@shared/layout'
 import type { MappingStatus, NodeMapping } from '@shared/compliance'
+import { LINT_RULE_BY_ID, lintRuleUrl, type LintIssue } from '@shared/lint'
 import type { Graph, Question, Ref } from '@shared/types'
 import CountUp from '../rb/CountUp'
 import JellyRadio from '../rb/JellyRadio'
@@ -172,6 +173,8 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
               </ul>
             </details>
           )}
+
+          {result && <LintPanel issues={result.lint} graph={graph} openQuestions={openCount} onFocus={focusNode} />}
 
           <section className="card" aria-label="Hasil">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-3">
@@ -536,5 +539,63 @@ function DiagramPanel({
         )}
       </div>
     </div>
+  )
+}
+
+/** Temuan BPMN Linter (aturan https://bpmn.id/rules) atas XML yang akan diekspor. */
+function LintPanel({ issues, graph, openQuestions, onFocus }: { issues: LintIssue[]; graph: Graph; openQuestions: number; onFocus: (id: string) => void }) {
+  const errors = issues.filter((i) => i.severity === 'error').length
+  const warns = issues.length - errors
+  const labelOf = useMemo(() => {
+    const m = new Map<string, string>()
+    const add = (g: Graph) => {
+      for (const n of g.nodes) {
+        m.set(n.id, n.label || n.id)
+        if (n.children) add(n.children)
+      }
+      for (const l of g.lanes) m.set(l.id, l.role || l.name)
+      for (const p of g.pools) m.set(p.id, p.name)
+    }
+    add(graph)
+    return m
+  }, [graph])
+  const focusable = (id: string) => graph.nodes.some((n) => n.id === id)
+
+  if (!issues.length)
+    return (
+      <div className="flex items-center gap-2 rounded-[var(--radius-card)] border border-ok/40 bg-ok-soft px-4 py-3 text-[13.5px] font-medium text-ink">
+        <ShieldCheck size={15} className="text-ok" aria-hidden="true" /> Lolos BPMN Linter · semua aturan aktif bpmn.id/rules terpenuhi
+      </div>
+    )
+
+  return (
+    <details className="rounded-[var(--radius-card)] border border-bad/30 bg-bad-soft/60 px-4 py-3" open={errors > 0 && openQuestions === 0}>
+      <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-[13.5px] font-medium text-bad-ink">
+        <CircleX size={15} aria-hidden="true" /> BPMN Linter · {errors} error · {warns} warning
+        {openQuestions > 0 && <span className="font-normal text-muted">(sebagian bisa hilang setelah {openQuestions} pertanyaan dijawab)</span>}
+      </summary>
+      <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug">
+        {issues.map((i, k) => {
+          const rule = LINT_RULE_BY_ID.get(i.rule)
+          const target = labelOf.get(i.elementId) ?? i.elementId
+          return (
+            <li key={`${i.rule}-${i.elementId}-${k}`} className="flex flex-wrap items-baseline gap-x-2">
+              <span className={`mono-label rounded-[4px] px-1.5 py-0.5 ${i.severity === 'error' ? 'bg-bad/15 text-bad-ink' : 'bg-warn/15 text-warn-ink'}`}>{i.severity === 'error' ? 'Error' : 'Warning'}</span>
+              <a href={lintRuleUrl(i.rule)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-ink underline-offset-2 hover:underline">
+                {rule?.title ?? i.rule} <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              {focusable(i.elementId) ? (
+                <button type="button" onClick={() => onFocus(i.elementId)} className="text-accent-strong underline-offset-2 hover:underline">
+                  {target}
+                </button>
+              ) : (
+                <span className="text-muted">{target}</span>
+              )}
+              <span className="basis-full text-ink-2">{i.message}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
   )
 }

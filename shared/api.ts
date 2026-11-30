@@ -1,5 +1,6 @@
 // Kontrak HTTP antara frontend dan backend (/api/*).
 import type { ProcessDraft } from './ir'
+import type { LintIssue } from './lint'
 import type { DocKind, Graph, Question, Segment } from './types'
 
 export interface IngestResult {
@@ -54,4 +55,6 @@ export interface CompileResult {
   graph: Graph
   xml: string
   warnings: string[]
+  /** Temuan BPMN Linter (aturan bpmn.id/rules) atas XML hasil kompilasi. */
+  lint: LintIssue[]
 }

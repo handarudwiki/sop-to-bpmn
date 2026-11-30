@@ -98,6 +98,7 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
     let open = true
     els.forEach((e) => {
       claim(e.id, `elemen "${e.name}"`)
+      if (!e.name?.trim() && e.kind !== 'gap' && !(e.kind === 'gateway' && e.gatewayType === 'and')) errs.push(`Elemen "${e.id}" wajib punya name (aturan BPMN label-required).`)
       if (!open && !jumpTargets.has(e.id) && !(e.kind === 'event' && e.mode === 'catch' && e.trigger === 'link'))
         errs.push(`Elemen "${e.id}" tidak terjangkau: elemen sebelumnya mengakhiri jalur dan tidak ada branch.next yang menuju ke sini. Pindahkan langkah ini ke dalam path cabang gateway yang memicunya.`)
       open = true
@@ -135,6 +136,7 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
           if (br.filter((b) => b.isDefault).length > 1) errs.push(`Gateway "${e.id}": hanya satu cabang boleh isDefault.`)
           for (const b of br) if (b.isDefault && b.condition) errs.push(`Gateway "${e.id}": cabang default "${b.label}" tidak boleh punya condition.`)
         }
+        if (t === 'complex') errs.push(`Gateway "${e.id}" bertipe complex dilarang (aturan BPMN no-complex-gateway). Pakai xor, or, atau and; untuk aturan "minimal N dari M" catat hasilnya di task lalu pakai xor.`)
         if (t === 'and') for (const b of br) if (b.condition || b.isDefault) errs.push(`Parallel gateway "${e.id}": cabang "${b.label}" tidak boleh punya condition/isDefault.`)
         if (t === 'eventBased')
           for (const b of br) {
@@ -157,6 +159,9 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
             if (!falls) errs.push(`Gateway "${e.id}": cabang "${b.label}" punya next tetapi jalurnya sudah berakhir.`)
             nexts.push({ from: `${e.id}/${b.label}`, target: b.next })
           } else if (falls) anyFall = true
+          // parallel-gateway-balanced: setiap split AND harus disinkronkan oleh join, jadi semua cabang harus bertemu kembali.
+          if (t === 'and' && !b.next && !falls)
+            errs.push(`Parallel gateway "${e.id}": cabang "${b.label}" berakhir sendiri, sehingga split tidak punya join (aturan parallel-gateway-balanced). Semua cabang paralel harus bertemu kembali; taruh end event sesudah gateway, bukan di dalam cabang.`)
         }
         open = anyFall
         return
@@ -252,6 +257,23 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
   for (const n of nexts) if (!ids.has(n.target)) errs.push(`"${n.from}": next "${n.target}" tidak merujuk elemen yang ada.`)
   for (const name of linkThrow) if (!linkCatch.has(name)) errs.push(`Link throw "${name}" tidak punya link catch dengan nama sama.`)
   for (const q of d.questions) if (q.aboutId && !ids.has(q.aboutId)) errs.push(`Pertanyaan "${q.id}": aboutId "${q.aboutId}" tidak ada.`)
+  // lane-has-activity: setiap lane (aktor internal) yang muncul di diagram harus mengerjakan minimal satu aktivitas.
+  const workers = new Set<string>()
+  const users = new Map<string, string>()
+  const scan = (els?: FlowElementIR[]) =>
+    walkAll(els, (e) => {
+      if (!e.actorId) return
+      if (e.kind === 'task' || e.kind === 'subProcess' || e.kind === 'callActivity') workers.add(e.actorId)
+      else if (!users.has(e.actorId)) users.set(e.actorId, e.id)
+    })
+  scan(d.flow)
+  for (const es of d.eventSubProcesses ?? []) (workers.add(es.actorId), scan(es.flow))
+  for (const q of d.questions) for (const o of q.options) scan(o.flow)
+  const first = d.flow[0]
+  if (!(first && ['task', 'subProcess', 'callActivity'].includes(first.kind)) && !users.has(d.start.actorId)) users.set(d.start.actorId, d.start.id)
+  for (const [actor, el] of users)
+    if (!workers.has(actor) && actors.get(actor) && !actors.get(actor)!.external && !parentIds.has(actor))
+      errs.push(`Aktor "${actor}" hanya memegang event/gateway (mis. "${el}") tanpa satu pun task/sub-process (aturan lane-has-activity). Pindahkan elemen itu ke aktor yang mengerjakan langkah di sekitarnya.`)
   return [...new Set(errs)]
 }
 
@@ -262,4 +284,31 @@ function walkAll(els: FlowElementIR[] | undefined, fn: (e: FlowElementIR) => voi
     for (const b of e.branches ?? []) walkAll(b.path, fn)
     for (const b of e.boundaryEvents ?? []) walkAll(b.path, fn)
   }
+}
+
+/**
+ * Aturan message-*-has-*-message-flow (bpmn.id/rules): message start/catch wajib menerima message flow,
+ * message throw/end wajib mengirim message flow. Dicek di tahap 2 karena messages baru ditulis di sana.
+ */
+export function validateMessageFlows(d: ProcessDraft): string[] {
+  const errs: string[] = []
+  const msgs = d.messages ?? []
+  const into = (id: string) => msgs.some((m) => m.to === id)
+  const from = (id: string) => msgs.some((m) => m.from === id)
+  const need = (id: string, dir: 'in' | 'out', what: string) => {
+    if (dir === 'in' && !into(id)) errs.push(`${what} "${id}" bertrigger message tetapi tidak ada message flow masuk (to: "${id}") dari aktor eksternal. Tambahkan di messages, atau ganti trigger bila tidak ada pengirim.`)
+    if (dir === 'out' && !from(id)) errs.push(`${what} "${id}" bertrigger message tetapi tidak ada message flow keluar (from: "${id}") ke aktor eksternal. Tambahkan di messages, atau ganti trigger bila tidak ada penerima.`)
+  }
+  if (d.start.trigger === 'message') need(d.start.id, 'in', 'Start event')
+  for (const es of d.eventSubProcesses ?? []) if (es.trigger === 'message') need(es.id, 'in', 'Event sub-process')
+  const scan = (els?: FlowElementIR[]) =>
+    walkAll(els, (e) => {
+      if (e.trigger !== 'message') return
+      if (e.kind === 'end') need(e.id, 'out', 'End event')
+      else if (e.kind === 'event') need(e.id, (e.mode ?? 'catch') === 'catch' ? 'in' : 'out', 'Intermediate event')
+    })
+  scan(d.flow)
+  for (const es of d.eventSubProcesses ?? []) scan(es.flow)
+  for (const q of d.questions) for (const o of q.options) scan(o.flow)
+  return errs
 }

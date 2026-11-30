@@ -3,7 +3,7 @@ import type { IngestResult } from '../shared/api'
 import type { ProcessDraft } from '../shared/ir'
 import { ARTIFACT_PROMPT, buildUserPrompt, SEGMENT_PROMPT, SYSTEM_PROMPT } from './prompt'
 import { artifactJsonSchema, fromWire, processJsonSchema, segmentsJsonSchema } from './schema'
-import { parseDraft, validateDraft } from './validate'
+import { parseDraft, validateDraft, validateMessageFlows } from './validate'
 
 export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash'
 // Model cadangan dipakai berurutan bila kuota model utama habis (429).
@@ -124,7 +124,7 @@ export async function extractDraft(
       ctx2.push({ role: 'model', parts: [{ text }] }, { role: 'user', parts: [{ text: fixMsg(parsed.errors, 'artifact') }] })
       continue
     }
-    const errs = validateDraft(parsed.draft, segIds)
+    const errs = [...validateDraft(parsed.draft, segIds), ...validateMessageFlows(parsed.draft)]
     const added = errs.filter((e) => !best!.errors.includes(e))
     if (!added.length) {
       draft = parsed.draft
@@ -133,7 +133,7 @@ export async function extractDraft(
     }
     // Simpan versi yang sudah dibersihkan sebagai cadangan bila perbaikan tidak berhasil.
     const cleaned = sanitizeArtifacts(parsed.draft)
-    const cleanedErrs = validateDraft(cleaned, segIds)
+    const cleanedErrs = [...validateDraft(cleaned, segIds), ...validateMessageFlows(cleaned)]
     if (cleanedErrs.length <= errors.length) {
       draft = cleaned
       errors = cleanedErrs

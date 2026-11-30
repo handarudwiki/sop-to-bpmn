@@ -6,7 +6,7 @@ import LatticeLoader from '../rb/LatticeLoader'
 import StatusMark from '../rb/StatusMark'
 import { extract } from '../../lib/api'
 
-const STAGES = ['Membaca dokumen', 'Ekstraksi proses', 'Validasi struktur', 'Data & artifact', 'Pemetaan jabatan', 'Kompilasi BPMN']
+const STAGES = ['Membaca dokumen', 'Ekstraksi proses', 'Validasi struktur', 'Data & artifact', 'Pemetaan jabatan', 'Kompilasi BPMN', 'BPMN Linter']
 
 type Status = 'pending' | 'running' | 'done' | 'error'
 
