@@ -1,0 +1,25 @@
+{
+  "name": "flowforge-demo-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "data": "cd .. && tsx video/scripts/prepare-data.mts --reuse",
+    "voice": "tsx scripts/tts.mts",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts FlowForgeDemo out/flowforge-demo.mp4",
+    "still": "remotion still src/index.ts FlowForgeDemo",
+    "render:mac": "sh scripts/render-chunked.sh"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/google-fonts": "4.0.547",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "typescript": "~6.0.2"
+  }
+}

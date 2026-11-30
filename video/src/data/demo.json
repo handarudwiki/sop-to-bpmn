@@ -1,0 +1,3773 @@
+{
+ "generatedAt": "2026-11-30T09:55:34.549Z",
+ "fileName": "sop-pengajuan-kredit.docx",
+ "title": "Pengajuan Kredit",
+ "processName": "Pengajuan Kredit",
+ "kindLabel": "Prosa",
+ "segments": [
+  {
+   "id": "S1",
+   "text": "Petugas menerima pengajuan kredit."
+  },
+  {
+   "id": "S2",
+   "text": "Petugas memeriksa kelengkapan dokumen."
+  },
+  {
+   "id": "S3",
+   "text": "Jika dokumen tidak lengkap, pengajuan dikembalikan kepada nasabah."
+  },
+  {
+   "id": "S4",
+   "text": "Jika lengkap, analis melakukan penilaian kredit."
+  },
+  {
+   "id": "S5",
+   "text": "Pengajuan yang memenuhi syarat diteruskan untuk persetujuan."
+  }
+ ],
+ "orgRoles": [
+  "Customer Service Officer",
+  "Analis Kredit",
+  "Kepala Cabang",
+  "Teller"
+ ],
+ "attempts": 2,
+ "validatorErrors": [],
+ "stages": [
+  {
+   "stage": "Membaca dokumen",
+   "detail": "",
+   "at": 80
+  },
+  {
+   "stage": "Ekstraksi proses",
+   "detail": "Alur selesai dalam 2 percobaan",
+   "at": 104900
+  },
+  {
+   "stage": "Data & artifact",
+   "detail": "2 data · 2 message flow · 0 anotasi",
+   "at": 179867
+  },
+  {
+   "stage": "BPMN Linter",
+   "detail": "0 temuan setelah pertanyaan dijawab",
+   "at": 179942
+  },
+  {
+   "stage": "Metrik proses",
+   "detail": "6 aktivitas · 2 serah terima · 1 persetujuan · 0 loop perbaikan",
+   "at": 179943
+  },
+  {
+   "stage": "Detektor pola",
+   "detail": "2 kandidat (0 redundan, 0 tidak efisien, 0 ambigu, 2 celah)",
+   "at": 179944
+  },
+  {
+   "stage": "Inspector Agent",
+   "detail": "2 kandidat dikonfirmasi/dikoreksi · 0 ditolak · 2 temuan tambahan",
+   "at": 373787
+  },
+  {
+   "stage": "Rekonsiliasi",
+   "detail": "4 temuan · potensi pangkas 1 langkah, 0 serah terima · 0 dibuang",
+   "at": 373787
+  }
+ ],
+ "actors": [
+  {
+   "id": "a_petugas",
+   "name": "Petugas",
+   "external": false,
+   "orgRole": "Customer Service Officer",
+   "matchScore": 0.85,
+   "matchReason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+   "sourceRefs": [
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "id": "a_analis",
+   "name": "Analis Kredit",
+   "external": false,
+   "orgRole": "Analis Kredit",
+   "matchScore": 1,
+   "matchReason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+   "sourceRefs": [
+    "S4",
+    "S5"
+   ]
+  },
+  {
+   "id": "a_nasabah",
+   "name": "Nasabah",
+   "external": true,
+   "sourceRefs": [
+    "S1",
+    "S3"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "q_persetujuan",
+   "aboutId": "gap_persetujuan",
+   "text": "Siapa pihak yang memberikan persetujuan kredit dan bagaimana alur keputusannya?",
+   "why": "Segmen S5 hanya menyatakan 'diteruskan untuk persetujuan' tanpa menyebutkan pejabat penyetujui maupun hasil akhir persetujuan.",
+   "refs": [
+    "S5"
+   ],
+   "options": [
+    {
+     "id": "opt_persetujuan_kacab",
+     "label": "Diputuskan oleh Kepala Cabang",
+     "hint": "Kepala Cabang memeriksa hasil penilaian analis lalu memberikan keputusan persetujuan."
+    },
+    {
+     "id": "opt_persetujuan_selesai",
+     "label": "Pengajuan Berakhir pada Penerusan Persetujuan",
+     "hint": "Proses selesai setelah berkas diteruskan ke pihak penyetujui (proses terpisah)."
+    }
+   ]
+  },
+  {
+   "id": "q_tidak_memenuhi",
+   "aboutId": "gap_tidak_memenuhi",
+   "text": "Apa yang terjadi jika permohonan kredit tidak memenuhi syarat saat penilaian?",
+   "why": "Segmen S5 tidak menjelaskan tindak lanjut bagi pengajuan yang tidak memenuhi syarat.",
+   "refs": [
+    "S5"
+   ],
+   "options": [
+    {
+     "id": "opt_tidak_memenuhi_ditolak",
+     "label": "Pengajuan Kredit Ditolak",
+     "hint": "Pengajuan langsung dihentikan dan dinyatakan ditolak."
+    },
+    {
+     "id": "opt_tidak_memenuhi_kembali",
+     "label": "Informasikan Penolakan ke Nasabah",
+     "hint": "Petugas menginformasikan penolakan kredit kepada nasabah."
+    }
+   ]
+  }
+ ],
+ "answered": {
+  "q_persetujuan": "opt_persetujuan_kacab",
+  "q_tidak_memenuhi": "opt_tidak_memenuhi_ditolak"
+ },
+ "open": {
+  "graph": {
+   "lanes": [
+    {
+     "id": "Lane_a_petugas",
+     "name": "Petugas",
+     "role": "Customer Service Officer",
+     "score": 0.85,
+     "reason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+     "refs": [
+      "S1",
+      "S2",
+      "S3"
+     ]
+    },
+    {
+     "id": "Lane_a_analis",
+     "name": "Analis Kredit",
+     "role": "Analis Kredit",
+     "score": 1,
+     "reason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+     "refs": [
+      "S4",
+      "S5"
+     ]
+    }
+   ],
+   "pools": [
+    {
+     "id": "Participant_a_nasabah",
+     "name": "Nasabah",
+     "refs": [
+      "S1",
+      "S3"
+     ],
+     "position": "top"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "start_1",
+     "kind": "start",
+     "label": "Pengajuan Kredit Diterima",
+     "lane": "Lane_a_petugas",
+     "col": 0,
+     "refs": [
+      "S1"
+     ],
+     "trigger": "message",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "label": "Terima Pengajuan Kredit",
+     "lane": "Lane_a_petugas",
+     "col": 1,
+     "refs": [
+      "S1"
+     ],
+     "id": "t_terima_pengajuan",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ]
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "label": "Periksa Kelengkapan Dokumen",
+     "lane": "Lane_a_petugas",
+     "col": 2,
+     "refs": [
+      "S2"
+     ],
+     "id": "t_periksa_dokumen",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "g_dokumen_lengkap",
+     "kind": "xor",
+     "label": "Dokumen Lengkap?",
+     "lane": "Lane_a_petugas",
+     "col": 3,
+     "refs": [
+      "S3",
+      "S4"
+     ],
+     "row": 0
+    },
+    {
+     "label": "Kembalikan Pengajuan kepada Nasabah",
+     "lane": "Lane_a_petugas",
+     "col": 4,
+     "refs": [
+      "S3"
+     ],
+     "id": "t_kembalikan_dokumen",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "catatan_kekurangan",
+       "label": "Catatan Kekurangan Dokumen",
+       "type": "INPUT_TEXTAREA",
+       "required": true,
+       "refs": [
+        "S3"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "e_dikembalikan",
+     "kind": "end",
+     "label": "Pengajuan Dikembalikan ke Nasabah",
+     "lane": "Lane_a_petugas",
+     "col": 5,
+     "refs": [
+      "S3"
+     ],
+     "trigger": "none",
+     "row": 0
+    },
+    {
+     "label": "Lakukan Penilaian Kredit",
+     "lane": "Lane_a_analis",
+     "col": 4,
+     "refs": [
+      "S4"
+     ],
+     "id": "t_penilaian_kredit",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "hasil_penilaian",
+       "label": "Hasil Penilaian Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "memenuhi_syarat",
+        "tidak_memenuhi_syarat"
+       ],
+       "refs": [
+        "S4",
+        "S5"
+       ]
+      },
+      {
+       "name": "catatan_analisis",
+       "label": "Catatan Hasil Analisis",
+       "type": "INPUT_TEXTAREA",
+       "required": false,
+       "refs": [
+        "S4"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "g_memenuhi_syarat",
+     "kind": "xor",
+     "label": "Memenuhi Syarat?",
+     "lane": "Lane_a_analis",
+     "col": 5,
+     "refs": [
+      "S5"
+     ],
+     "row": 0
+    },
+    {
+     "label": "Teruskan Pengajuan untuk Persetujuan",
+     "lane": "Lane_a_analis",
+     "col": 6,
+     "refs": [
+      "S5"
+     ],
+     "id": "t_teruskan_persetujuan",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "hasil_penilaian",
+       "label": "Hasil Penilaian Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "memenuhi_syarat",
+        "tidak_memenuhi_syarat"
+       ],
+       "refs": [
+        "S4",
+        "S5"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "catatan_analisis",
+       "label": "Catatan Hasil Analisis",
+       "type": "INPUT_TEXTAREA",
+       "required": false,
+       "refs": [
+        "S4"
+       ],
+       "readonly": true
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "Gap_gap_persetujuan",
+     "kind": "placeholder",
+     "label": "Proses Persetujuan Kredit Tidak Dijelaskan",
+     "lane": "Lane_a_analis",
+     "col": 7,
+     "refs": [],
+     "question": "q_persetujuan",
+     "row": 0
+    },
+    {
+     "id": "Gap_gap_tidak_memenuhi",
+     "kind": "placeholder",
+     "label": "Penanganan Pengajuan Tidak Memenuhi Syarat Tidak Dijelaskan",
+     "lane": "Lane_a_analis",
+     "col": 6,
+     "refs": [],
+     "question": "q_tidak_memenuhi",
+     "row": 1
+    },
+    {
+     "id": "do_dokumen_pengajuan",
+     "kind": "dataObject",
+     "label": "Dokumen Pengajuan Kredit",
+     "lane": "Lane_a_petugas",
+     "col": 1,
+     "refs": [
+      "S1",
+      "S2"
+     ],
+     "dataIo": "input",
+     "isCollection": false,
+     "row": 1
+    },
+    {
+     "id": "do_hasil_penilaian",
+     "kind": "dataObject",
+     "label": "Hasil Penilaian Kredit",
+     "lane": "Lane_a_analis",
+     "col": 4,
+     "refs": [
+      "S4"
+     ],
+     "isCollection": false,
+     "row": 1
+    }
+   ],
+   "edges": [
+    {
+     "id": "Flow_1",
+     "from": "start_1",
+     "to": "t_terima_pengajuan"
+    },
+    {
+     "id": "Flow_2",
+     "from": "t_terima_pengajuan",
+     "to": "t_periksa_dokumen"
+    },
+    {
+     "id": "Flow_3",
+     "from": "t_periksa_dokumen",
+     "to": "g_dokumen_lengkap"
+    },
+    {
+     "id": "Flow_4",
+     "from": "g_dokumen_lengkap",
+     "to": "t_kembalikan_dokumen",
+     "label": "Tidak Lengkap",
+     "cond": {
+      "field": "dokumen_lengkap",
+      "op": "==",
+      "value": "tidak"
+     },
+     "refs": [
+      "S3"
+     ]
+    },
+    {
+     "id": "Flow_5",
+     "from": "t_kembalikan_dokumen",
+     "to": "e_dikembalikan"
+    },
+    {
+     "id": "Flow_6",
+     "from": "g_dokumen_lengkap",
+     "to": "t_penilaian_kredit",
+     "label": "Lengkap",
+     "cond": {
+      "field": "dokumen_lengkap",
+      "op": "==",
+      "value": "ya"
+     },
+     "refs": [
+      "S4"
+     ]
+    },
+    {
+     "id": "Flow_7",
+     "from": "t_penilaian_kredit",
+     "to": "g_memenuhi_syarat"
+    },
+    {
+     "id": "Flow_8",
+     "from": "g_memenuhi_syarat",
+     "to": "t_teruskan_persetujuan",
+     "label": "Memenuhi Syarat",
+     "cond": {
+      "field": "hasil_penilaian",
+      "op": "==",
+      "value": "memenuhi_syarat"
+     },
+     "refs": [
+      "S5"
+     ]
+    },
+    {
+     "id": "Flow_9",
+     "from": "t_teruskan_persetujuan",
+     "to": "Gap_gap_persetujuan"
+    },
+    {
+     "id": "Flow_10",
+     "from": "g_memenuhi_syarat",
+     "to": "Gap_gap_tidak_memenuhi",
+     "label": "Tidak Memenuhi Syarat",
+     "isDefault": true,
+     "refs": [
+      "S5"
+     ]
+    }
+   ],
+   "msgs": [
+    {
+     "id": "m_pengajuan_kredit",
+     "from": "Participant_a_nasabah",
+     "to": "start_1",
+     "label": "Berkas Pengajuan Kredit",
+     "refs": [
+      "S1"
+     ]
+    },
+    {
+     "id": "m_pengembalian_dokumen",
+     "from": "t_kembalikan_dokumen",
+     "to": "Participant_a_nasabah",
+     "label": "Pengembalian Dokumen Pengajuan",
+     "refs": [
+      "S3"
+     ]
+    }
+   ],
+   "assocs": [
+    {
+     "id": "DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan",
+     "from": "do_dokumen_pengajuan",
+     "to": "t_periksa_dokumen",
+     "kind": "dataInput"
+    },
+    {
+     "id": "DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan",
+     "from": "do_dokumen_pengajuan",
+     "to": "t_penilaian_kredit",
+     "kind": "dataInput"
+    },
+    {
+     "id": "DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan",
+     "from": "t_terima_pengajuan",
+     "to": "do_dokumen_pengajuan",
+     "kind": "dataOutput"
+    },
+    {
+     "id": "DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian",
+     "from": "t_penilaian_kredit",
+     "to": "do_hasil_penilaian",
+     "kind": "dataOutput"
+    }
+   ],
+   "groups": []
+  },
+  "layout": {
+   "width": 1406,
+   "height": 656,
+   "contentX": 174,
+   "main": {
+    "x": 16,
+    "y": 100,
+    "w": 1374,
+    "h": 540
+   },
+   "lanes": [
+    {
+     "lane": {
+      "id": "Lane_a_petugas",
+      "name": "Petugas",
+      "role": "Customer Service Officer",
+      "score": 0.85,
+      "reason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+      "refs": [
+       "S1",
+       "S2",
+       "S3"
+      ]
+     },
+     "x": 46,
+     "y": 100,
+     "w": 1344,
+     "h": 270,
+     "depth": 0,
+     "leaf": true
+    },
+    {
+     "lane": {
+      "id": "Lane_a_analis",
+      "name": "Analis Kredit",
+      "role": "Analis Kredit",
+      "score": 1,
+      "reason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+      "refs": [
+       "S4",
+       "S5"
+      ]
+     },
+     "x": 46,
+     "y": 370,
+     "w": 1344,
+     "h": 270,
+     "depth": 0,
+     "leaf": true
+    }
+   ],
+   "pools": [
+    {
+     "pool": {
+      "id": "Participant_a_nasabah",
+      "name": "Nasabah",
+      "refs": [
+       "S1",
+       "S3"
+      ],
+      "position": "top"
+     },
+     "x": 16,
+     "y": 16,
+     "w": 1374,
+     "h": 54
+    }
+   ],
+   "nodes": [
+    {
+     "node": {
+      "id": "start_1",
+      "kind": "start",
+      "label": "Pengajuan Kredit Diterima",
+      "lane": "Lane_a_petugas",
+      "col": 0,
+      "refs": [
+       "S1"
+      ],
+      "trigger": "message",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 250,
+     "cy": 168,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "label": "Terima Pengajuan Kredit",
+      "lane": "Lane_a_petugas",
+      "col": 1,
+      "refs": [
+       "S1"
+      ],
+      "id": "t_terima_pengajuan",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ]
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 402,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "label": "Periksa Kelengkapan Dokumen",
+      "lane": "Lane_a_petugas",
+      "col": 2,
+      "refs": [
+       "S2"
+      ],
+      "id": "t_periksa_dokumen",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 554,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "g_dokumen_lengkap",
+      "kind": "xor",
+      "label": "Dokumen Lengkap?",
+      "lane": "Lane_a_petugas",
+      "col": 3,
+      "refs": [
+       "S3",
+       "S4"
+      ],
+      "row": 0
+     },
+     "cx": 706,
+     "cy": 168,
+     "hw": 23,
+     "hh": 23
+    },
+    {
+     "node": {
+      "label": "Kembalikan Pengajuan kepada Nasabah",
+      "lane": "Lane_a_petugas",
+      "col": 4,
+      "refs": [
+       "S3"
+      ],
+      "id": "t_kembalikan_dokumen",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "catatan_kekurangan",
+        "label": "Catatan Kekurangan Dokumen",
+        "type": "INPUT_TEXTAREA",
+        "required": true,
+        "refs": [
+         "S3"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 858,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "e_dikembalikan",
+      "kind": "end",
+      "label": "Pengajuan Dikembalikan ke Nasabah",
+      "lane": "Lane_a_petugas",
+      "col": 5,
+      "refs": [
+       "S3"
+      ],
+      "trigger": "none",
+      "row": 0
+     },
+     "cx": 1010,
+     "cy": 168,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "label": "Lakukan Penilaian Kredit",
+      "lane": "Lane_a_analis",
+      "col": 4,
+      "refs": [
+       "S4"
+      ],
+      "id": "t_penilaian_kredit",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "hasil_penilaian",
+        "label": "Hasil Penilaian Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "memenuhi_syarat",
+         "tidak_memenuhi_syarat"
+        ],
+        "refs": [
+         "S4",
+         "S5"
+        ]
+       },
+       {
+        "name": "catatan_analisis",
+        "label": "Catatan Hasil Analisis",
+        "type": "INPUT_TEXTAREA",
+        "required": false,
+        "refs": [
+         "S4"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 858,
+     "cy": 438,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "g_memenuhi_syarat",
+      "kind": "xor",
+      "label": "Memenuhi Syarat?",
+      "lane": "Lane_a_analis",
+      "col": 5,
+      "refs": [
+       "S5"
+      ],
+      "row": 0
+     },
+     "cx": 1010,
+     "cy": 438,
+     "hw": 23,
+     "hh": 23
+    },
+    {
+     "node": {
+      "label": "Teruskan Pengajuan untuk Persetujuan",
+      "lane": "Lane_a_analis",
+      "col": 6,
+      "refs": [
+       "S5"
+      ],
+      "id": "t_teruskan_persetujuan",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "hasil_penilaian",
+        "label": "Hasil Penilaian Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "memenuhi_syarat",
+         "tidak_memenuhi_syarat"
+        ],
+        "refs": [
+         "S4",
+         "S5"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "catatan_analisis",
+        "label": "Catatan Hasil Analisis",
+        "type": "INPUT_TEXTAREA",
+        "required": false,
+        "refs": [
+         "S4"
+        ],
+        "readonly": true
+       }
+      ],
+      "row": 0
+     },
+     "cx": 1162,
+     "cy": 438,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "Gap_gap_persetujuan",
+      "kind": "placeholder",
+      "label": "Proses Persetujuan Kredit Tidak Dijelaskan",
+      "lane": "Lane_a_analis",
+      "col": 7,
+      "refs": [],
+      "question": "q_persetujuan",
+      "row": 0
+     },
+     "cx": 1314,
+     "cy": 438,
+     "hw": 60,
+     "hh": 27
+    },
+    {
+     "node": {
+      "id": "Gap_gap_tidak_memenuhi",
+      "kind": "placeholder",
+      "label": "Penanganan Pengajuan Tidak Memenuhi Syarat Tidak Dijelaskan",
+      "lane": "Lane_a_analis",
+      "col": 6,
+      "refs": [],
+      "question": "q_tidak_memenuhi",
+      "row": 1
+     },
+     "cx": 1162,
+     "cy": 558,
+     "hw": 60,
+     "hh": 27
+    },
+    {
+     "node": {
+      "id": "do_dokumen_pengajuan",
+      "kind": "dataObject",
+      "label": "Dokumen Pengajuan Kredit",
+      "lane": "Lane_a_petugas",
+      "col": 1,
+      "refs": [
+       "S1",
+       "S2"
+      ],
+      "dataIo": "input",
+      "isCollection": false,
+      "row": 1
+     },
+     "cx": 402,
+     "cy": 288,
+     "hw": 18,
+     "hh": 24
+    },
+    {
+     "node": {
+      "id": "do_hasil_penilaian",
+      "kind": "dataObject",
+      "label": "Hasil Penilaian Kredit",
+      "lane": "Lane_a_analis",
+      "col": 4,
+      "refs": [
+       "S4"
+      ],
+      "isCollection": false,
+      "row": 1
+     },
+     "cx": 858,
+     "cy": 558,
+     "hw": 18,
+     "hh": 24
+    }
+   ],
+   "edges": [
+    {
+     "edge": {
+      "id": "Flow_1",
+      "from": "start_1",
+      "to": "t_terima_pengajuan"
+     },
+     "pts": [
+      [
+       267,
+       168
+      ],
+      [
+       336,
+       168
+      ]
+     ],
+     "labelAt": [
+      275,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_2",
+      "from": "t_terima_pengajuan",
+      "to": "t_periksa_dokumen"
+     },
+     "pts": [
+      [
+       468,
+       168
+      ],
+      [
+       488,
+       168
+      ]
+     ],
+     "labelAt": [
+      476,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_3",
+      "from": "t_periksa_dokumen",
+      "to": "g_dokumen_lengkap"
+     },
+     "pts": [
+      [
+       620,
+       168
+      ],
+      [
+       683,
+       168
+      ]
+     ],
+     "labelAt": [
+      628,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_4",
+      "from": "g_dokumen_lengkap",
+      "to": "t_kembalikan_dokumen",
+      "label": "Tidak Lengkap",
+      "cond": {
+       "field": "dokumen_lengkap",
+       "op": "==",
+       "value": "tidak"
+      },
+      "refs": [
+       "S3"
+      ]
+     },
+     "pts": [
+      [
+       729,
+       168
+      ],
+      [
+       792,
+       168
+      ]
+     ],
+     "labelAt": [
+      737,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_5",
+      "from": "t_kembalikan_dokumen",
+      "to": "e_dikembalikan"
+     },
+     "pts": [
+      [
+       924,
+       168
+      ],
+      [
+       993,
+       168
+      ]
+     ],
+     "labelAt": [
+      932,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_6",
+      "from": "g_dokumen_lengkap",
+      "to": "t_penilaian_kredit",
+      "label": "Lengkap",
+      "cond": {
+       "field": "dokumen_lengkap",
+       "op": "==",
+       "value": "ya"
+      },
+      "refs": [
+       "S4"
+      ]
+     },
+     "pts": [
+      [
+       706,
+       191
+      ],
+      [
+       706,
+       438
+      ],
+      [
+       792,
+       438
+      ]
+     ],
+     "labelAt": [
+      714,
+      206
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_7",
+      "from": "t_penilaian_kredit",
+      "to": "g_memenuhi_syarat"
+     },
+     "pts": [
+      [
+       924,
+       438
+      ],
+      [
+       987,
+       438
+      ]
+     ],
+     "labelAt": [
+      932,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_8",
+      "from": "g_memenuhi_syarat",
+      "to": "t_teruskan_persetujuan",
+      "label": "Memenuhi Syarat",
+      "cond": {
+       "field": "hasil_penilaian",
+       "op": "==",
+       "value": "memenuhi_syarat"
+      },
+      "refs": [
+       "S5"
+      ]
+     },
+     "pts": [
+      [
+       1033,
+       438
+      ],
+      [
+       1096,
+       438
+      ]
+     ],
+     "labelAt": [
+      1041,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_9",
+      "from": "t_teruskan_persetujuan",
+      "to": "Gap_gap_persetujuan"
+     },
+     "pts": [
+      [
+       1228,
+       438
+      ],
+      [
+       1254,
+       438
+      ]
+     ],
+     "labelAt": [
+      1236,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_10",
+      "from": "g_memenuhi_syarat",
+      "to": "Gap_gap_tidak_memenuhi",
+      "label": "Tidak Memenuhi Syarat",
+      "isDefault": true,
+      "refs": [
+       "S5"
+      ]
+     },
+     "pts": [
+      [
+       1010,
+       461
+      ],
+      [
+       1010,
+       558
+      ],
+      [
+       1102,
+       558
+      ]
+     ],
+     "labelAt": [
+      1018,
+      476
+     ],
+     "labelAnchor": "start"
+    }
+   ],
+   "msgs": [
+    {
+     "id": "m_pengajuan_kredit",
+     "label": "Berkas Pengajuan Kredit",
+     "pts": [
+      [
+       250,
+       70
+      ],
+      [
+       250,
+       151
+      ]
+     ],
+     "labelAt": [
+      258,
+      86
+     ]
+    },
+    {
+     "id": "m_pengembalian_dokumen",
+     "label": "Pengembalian Dokumen Pengajuan",
+     "pts": [
+      [
+       858,
+       137
+      ],
+      [
+       858,
+       70
+      ]
+     ],
+     "labelAt": [
+      866,
+      86
+     ]
+    }
+   ],
+   "assocs": [
+    {
+     "assoc": {
+      "id": "DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan",
+      "from": "do_dokumen_pengajuan",
+      "to": "t_periksa_dokumen",
+      "kind": "dataInput"
+     },
+     "pts": [
+      [
+       420,
+       273.7894736842105
+      ],
+      [
+       514.7333333333333,
+       199
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan",
+      "from": "do_dokumen_pengajuan",
+      "to": "t_penilaian_kredit",
+      "kind": "dataInput"
+     },
+     "pts": [
+      [
+       420,
+       293.92105263157896
+      ],
+      [
+       792,
+       416.2894736842105
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan",
+      "from": "t_terima_pengajuan",
+      "to": "do_dokumen_pengajuan",
+      "kind": "dataOutput"
+     },
+     "pts": [
+      [
+       402,
+       199
+      ],
+      [
+       402,
+       264
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian",
+      "from": "t_penilaian_kredit",
+      "to": "do_hasil_penilaian",
+      "kind": "dataOutput"
+     },
+     "pts": [
+      [
+       858,
+       469
+      ],
+      [
+       858,
+       534
+      ]
+     ]
+    }
+   ],
+   "groups": []
+  },
+  "lint": [
+   {
+    "rule": "no-implicit-end",
+    "severity": "error",
+    "elementId": "t_teruskan_persetujuan",
+    "message": "Element is an implicit end"
+   },
+   {
+    "rule": "start-event-reachable",
+    "severity": "error",
+    "elementId": "t_penilaian_kredit",
+    "message": "Element is on a path that never reaches an end event (dead-end)"
+   },
+   {
+    "rule": "start-event-reachable",
+    "severity": "error",
+    "elementId": "g_memenuhi_syarat",
+    "message": "Element is on a path that never reaches an end event (dead-end)"
+   },
+   {
+    "rule": "start-event-reachable",
+    "severity": "error",
+    "elementId": "t_teruskan_persetujuan",
+    "message": "Element is on a path that never reaches an end event (dead-end)"
+   },
+   {
+    "rule": "task-has-outgoing",
+    "severity": "error",
+    "elementId": "t_teruskan_persetujuan",
+    "message": "Task has no outgoing sequence flow — process flow dead-ends here"
+   },
+   {
+    "rule": "superfluous-gateway",
+    "severity": "warn",
+    "elementId": "g_memenuhi_syarat",
+    "message": "Gateway is superfluous. It only has one source and target."
+   }
+  ]
+ },
+ "done": {
+  "graph": {
+   "lanes": [
+    {
+     "id": "Lane_a_petugas",
+     "name": "Petugas",
+     "role": "Customer Service Officer",
+     "score": 0.85,
+     "reason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+     "refs": [
+      "S1",
+      "S2",
+      "S3"
+     ]
+    },
+    {
+     "id": "Lane_a_analis",
+     "name": "Analis Kredit",
+     "role": "Analis Kredit",
+     "score": 1,
+     "reason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+     "refs": [
+      "S4",
+      "S5"
+     ]
+    },
+    {
+     "id": "Lane_a_kacab",
+     "name": "Kepala Cabang",
+     "role": "Kepala Cabang",
+     "score": 1,
+     "reason": "Pengambil keputusan persetujuan kredit di tingkat cabang adalah Kepala Cabang",
+     "refs": [],
+     "by": "q_persetujuan"
+    }
+   ],
+   "pools": [
+    {
+     "id": "Participant_a_nasabah",
+     "name": "Nasabah",
+     "refs": [
+      "S1",
+      "S3"
+     ],
+     "position": "top"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "start_1",
+     "kind": "start",
+     "label": "Pengajuan Kredit Diterima",
+     "lane": "Lane_a_petugas",
+     "col": 0,
+     "refs": [
+      "S1"
+     ],
+     "trigger": "message",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "label": "Terima Pengajuan Kredit",
+     "lane": "Lane_a_petugas",
+     "col": 1,
+     "refs": [
+      "S1"
+     ],
+     "id": "t_terima_pengajuan",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ]
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "label": "Periksa Kelengkapan Dokumen",
+     "lane": "Lane_a_petugas",
+     "col": 2,
+     "refs": [
+      "S2"
+     ],
+     "id": "t_periksa_dokumen",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "g_dokumen_lengkap",
+     "kind": "xor",
+     "label": "Dokumen Lengkap?",
+     "lane": "Lane_a_petugas",
+     "col": 3,
+     "refs": [
+      "S3",
+      "S4"
+     ],
+     "row": 0
+    },
+    {
+     "label": "Kembalikan Pengajuan kepada Nasabah",
+     "lane": "Lane_a_petugas",
+     "col": 4,
+     "refs": [
+      "S3"
+     ],
+     "id": "t_kembalikan_dokumen",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "catatan_kekurangan",
+       "label": "Catatan Kekurangan Dokumen",
+       "type": "INPUT_TEXTAREA",
+       "required": true,
+       "refs": [
+        "S3"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "e_dikembalikan",
+     "kind": "end",
+     "label": "Pengajuan Dikembalikan ke Nasabah",
+     "lane": "Lane_a_petugas",
+     "col": 5,
+     "refs": [
+      "S3"
+     ],
+     "trigger": "none",
+     "row": 0
+    },
+    {
+     "label": "Lakukan Penilaian Kredit",
+     "lane": "Lane_a_analis",
+     "col": 4,
+     "refs": [
+      "S4"
+     ],
+     "id": "t_penilaian_kredit",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "hasil_penilaian",
+       "label": "Hasil Penilaian Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "memenuhi_syarat",
+        "tidak_memenuhi_syarat"
+       ],
+       "refs": [
+        "S4",
+        "S5"
+       ]
+      },
+      {
+       "name": "catatan_analisis",
+       "label": "Catatan Hasil Analisis",
+       "type": "INPUT_TEXTAREA",
+       "required": false,
+       "refs": [
+        "S4"
+       ]
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "g_memenuhi_syarat",
+     "kind": "xor",
+     "label": "Memenuhi Syarat?",
+     "lane": "Lane_a_analis",
+     "col": 5,
+     "refs": [
+      "S5"
+     ],
+     "row": 0
+    },
+    {
+     "label": "Teruskan Pengajuan untuk Persetujuan",
+     "lane": "Lane_a_analis",
+     "col": 6,
+     "refs": [
+      "S5"
+     ],
+     "id": "t_teruskan_persetujuan",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "hasil_penilaian",
+       "label": "Hasil Penilaian Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "memenuhi_syarat",
+        "tidak_memenuhi_syarat"
+       ],
+       "refs": [
+        "S4",
+        "S5"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "catatan_analisis",
+       "label": "Catatan Hasil Analisis",
+       "type": "INPUT_TEXTAREA",
+       "required": false,
+       "refs": [
+        "S4"
+       ],
+       "readonly": true
+      }
+     ],
+     "row": 0
+    },
+    {
+     "label": "Putuskan Persetujuan Kredit",
+     "lane": "Lane_a_kacab",
+     "col": 7,
+     "refs": [],
+     "by": "q_persetujuan",
+     "id": "t_putuskan_kacab",
+     "kind": "task",
+     "taskType": "user",
+     "form": [
+      {
+       "name": "dokumen_pengajuan",
+       "label": "Dokumen Pengajuan Kredit",
+       "type": "INPUT_FILE_UPLOAD",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nama_pemohon",
+       "label": "Nama Pemohon",
+       "type": "INPUT_TEXT",
+       "required": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "nominal_kredit",
+       "label": "Nominal Kredit yang Diajukan",
+       "type": "INPUT_NUMBER",
+       "required": true,
+       "currency": true,
+       "refs": [
+        "S1"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "dokumen_lengkap",
+       "label": "Apakah Dokumen Lengkap?",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "refs": [
+        "S2"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "hasil_penilaian",
+       "label": "Hasil Penilaian Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "memenuhi_syarat",
+        "tidak_memenuhi_syarat"
+       ],
+       "refs": [
+        "S4",
+        "S5"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "catatan_analisis",
+       "label": "Catatan Hasil Analisis",
+       "type": "INPUT_TEXTAREA",
+       "required": false,
+       "refs": [
+        "S4"
+       ],
+       "readonly": true
+      },
+      {
+       "name": "keputusan_kredit",
+       "label": "Keputusan Kredit",
+       "type": "INPUT_SELECT",
+       "required": true,
+       "options": [
+        "disetujui",
+        "ditolak"
+       ],
+       "refs": []
+      }
+     ],
+     "row": 0
+    },
+    {
+     "id": "e_persetujuan_kacab_selesai",
+     "kind": "end",
+     "label": "Keputusan Persetujuan Selesai",
+     "lane": "Lane_a_kacab",
+     "col": 8,
+     "refs": [],
+     "by": "q_persetujuan",
+     "trigger": "none",
+     "row": 0
+    },
+    {
+     "id": "e_penilaian_ditolak",
+     "kind": "end",
+     "label": "Pengajuan Kredit Ditolak",
+     "lane": "Lane_a_analis",
+     "col": 6,
+     "refs": [],
+     "by": "q_tidak_memenuhi",
+     "trigger": "none",
+     "row": 1
+    },
+    {
+     "id": "do_dokumen_pengajuan",
+     "kind": "dataObject",
+     "label": "Dokumen Pengajuan Kredit",
+     "lane": "Lane_a_petugas",
+     "col": 1,
+     "refs": [
+      "S1",
+      "S2"
+     ],
+     "dataIo": "input",
+     "isCollection": false,
+     "row": 1
+    },
+    {
+     "id": "do_hasil_penilaian",
+     "kind": "dataObject",
+     "label": "Hasil Penilaian Kredit",
+     "lane": "Lane_a_analis",
+     "col": 4,
+     "refs": [
+      "S4"
+     ],
+     "isCollection": false,
+     "row": 1
+    }
+   ],
+   "edges": [
+    {
+     "id": "Flow_1",
+     "from": "start_1",
+     "to": "t_terima_pengajuan"
+    },
+    {
+     "id": "Flow_2",
+     "from": "t_terima_pengajuan",
+     "to": "t_periksa_dokumen"
+    },
+    {
+     "id": "Flow_3",
+     "from": "t_periksa_dokumen",
+     "to": "g_dokumen_lengkap"
+    },
+    {
+     "id": "Flow_4",
+     "from": "g_dokumen_lengkap",
+     "to": "t_kembalikan_dokumen",
+     "label": "Tidak Lengkap",
+     "cond": {
+      "field": "dokumen_lengkap",
+      "op": "==",
+      "value": "tidak"
+     },
+     "refs": [
+      "S3"
+     ]
+    },
+    {
+     "id": "Flow_5",
+     "from": "t_kembalikan_dokumen",
+     "to": "e_dikembalikan"
+    },
+    {
+     "id": "Flow_6",
+     "from": "g_dokumen_lengkap",
+     "to": "t_penilaian_kredit",
+     "label": "Lengkap",
+     "cond": {
+      "field": "dokumen_lengkap",
+      "op": "==",
+      "value": "ya"
+     },
+     "refs": [
+      "S4"
+     ]
+    },
+    {
+     "id": "Flow_7",
+     "from": "t_penilaian_kredit",
+     "to": "g_memenuhi_syarat"
+    },
+    {
+     "id": "Flow_8",
+     "from": "g_memenuhi_syarat",
+     "to": "t_teruskan_persetujuan",
+     "label": "Memenuhi Syarat",
+     "cond": {
+      "field": "hasil_penilaian",
+      "op": "==",
+      "value": "memenuhi_syarat"
+     },
+     "refs": [
+      "S5"
+     ]
+    },
+    {
+     "id": "Flow_9",
+     "from": "t_teruskan_persetujuan",
+     "to": "t_putuskan_kacab",
+     "by": "q_persetujuan"
+    },
+    {
+     "id": "Flow_10",
+     "from": "t_putuskan_kacab",
+     "to": "e_persetujuan_kacab_selesai",
+     "by": "q_persetujuan"
+    },
+    {
+     "id": "Flow_11",
+     "from": "g_memenuhi_syarat",
+     "to": "e_penilaian_ditolak",
+     "label": "Tidak Memenuhi Syarat",
+     "isDefault": true,
+     "refs": [
+      "S5"
+     ],
+     "by": "q_tidak_memenuhi"
+    }
+   ],
+   "msgs": [
+    {
+     "id": "m_pengajuan_kredit",
+     "from": "Participant_a_nasabah",
+     "to": "start_1",
+     "label": "Berkas Pengajuan Kredit",
+     "refs": [
+      "S1"
+     ]
+    },
+    {
+     "id": "m_pengembalian_dokumen",
+     "from": "t_kembalikan_dokumen",
+     "to": "Participant_a_nasabah",
+     "label": "Pengembalian Dokumen Pengajuan",
+     "refs": [
+      "S3"
+     ]
+    }
+   ],
+   "assocs": [
+    {
+     "id": "DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan",
+     "from": "do_dokumen_pengajuan",
+     "to": "t_periksa_dokumen",
+     "kind": "dataInput"
+    },
+    {
+     "id": "DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan",
+     "from": "do_dokumen_pengajuan",
+     "to": "t_penilaian_kredit",
+     "kind": "dataInput"
+    },
+    {
+     "id": "DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan",
+     "from": "t_terima_pengajuan",
+     "to": "do_dokumen_pengajuan",
+     "kind": "dataOutput"
+    },
+    {
+     "id": "DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian",
+     "from": "t_penilaian_kredit",
+     "to": "do_hasil_penilaian",
+     "kind": "dataOutput"
+    }
+   ],
+   "groups": []
+  },
+  "layout": {
+   "width": 1558,
+   "height": 776,
+   "contentX": 174,
+   "main": {
+    "x": 16,
+    "y": 100,
+    "w": 1526,
+    "h": 660
+   },
+   "lanes": [
+    {
+     "lane": {
+      "id": "Lane_a_petugas",
+      "name": "Petugas",
+      "role": "Customer Service Officer",
+      "score": 0.85,
+      "reason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+      "refs": [
+       "S1",
+       "S2",
+       "S3"
+      ]
+     },
+     "x": 46,
+     "y": 100,
+     "w": 1496,
+     "h": 270,
+     "depth": 0,
+     "leaf": true
+    },
+    {
+     "lane": {
+      "id": "Lane_a_analis",
+      "name": "Analis Kredit",
+      "role": "Analis Kredit",
+      "score": 1,
+      "reason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+      "refs": [
+       "S4",
+       "S5"
+      ]
+     },
+     "x": 46,
+     "y": 370,
+     "w": 1496,
+     "h": 270,
+     "depth": 0,
+     "leaf": true
+    },
+    {
+     "lane": {
+      "id": "Lane_a_kacab",
+      "name": "Kepala Cabang",
+      "role": "Kepala Cabang",
+      "score": 1,
+      "reason": "Pengambil keputusan persetujuan kredit di tingkat cabang adalah Kepala Cabang",
+      "refs": [],
+      "by": "q_persetujuan"
+     },
+     "x": 46,
+     "y": 640,
+     "w": 1496,
+     "h": 120,
+     "depth": 0,
+     "leaf": true
+    }
+   ],
+   "pools": [
+    {
+     "pool": {
+      "id": "Participant_a_nasabah",
+      "name": "Nasabah",
+      "refs": [
+       "S1",
+       "S3"
+      ],
+      "position": "top"
+     },
+     "x": 16,
+     "y": 16,
+     "w": 1526,
+     "h": 54
+    }
+   ],
+   "nodes": [
+    {
+     "node": {
+      "id": "start_1",
+      "kind": "start",
+      "label": "Pengajuan Kredit Diterima",
+      "lane": "Lane_a_petugas",
+      "col": 0,
+      "refs": [
+       "S1"
+      ],
+      "trigger": "message",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 250,
+     "cy": 168,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "label": "Terima Pengajuan Kredit",
+      "lane": "Lane_a_petugas",
+      "col": 1,
+      "refs": [
+       "S1"
+      ],
+      "id": "t_terima_pengajuan",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ]
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 402,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "label": "Periksa Kelengkapan Dokumen",
+      "lane": "Lane_a_petugas",
+      "col": 2,
+      "refs": [
+       "S2"
+      ],
+      "id": "t_periksa_dokumen",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 554,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "g_dokumen_lengkap",
+      "kind": "xor",
+      "label": "Dokumen Lengkap?",
+      "lane": "Lane_a_petugas",
+      "col": 3,
+      "refs": [
+       "S3",
+       "S4"
+      ],
+      "row": 0
+     },
+     "cx": 706,
+     "cy": 168,
+     "hw": 23,
+     "hh": 23
+    },
+    {
+     "node": {
+      "label": "Kembalikan Pengajuan kepada Nasabah",
+      "lane": "Lane_a_petugas",
+      "col": 4,
+      "refs": [
+       "S3"
+      ],
+      "id": "t_kembalikan_dokumen",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "catatan_kekurangan",
+        "label": "Catatan Kekurangan Dokumen",
+        "type": "INPUT_TEXTAREA",
+        "required": true,
+        "refs": [
+         "S3"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 858,
+     "cy": 168,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "e_dikembalikan",
+      "kind": "end",
+      "label": "Pengajuan Dikembalikan ke Nasabah",
+      "lane": "Lane_a_petugas",
+      "col": 5,
+      "refs": [
+       "S3"
+      ],
+      "trigger": "none",
+      "row": 0
+     },
+     "cx": 1010,
+     "cy": 168,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "label": "Lakukan Penilaian Kredit",
+      "lane": "Lane_a_analis",
+      "col": 4,
+      "refs": [
+       "S4"
+      ],
+      "id": "t_penilaian_kredit",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "hasil_penilaian",
+        "label": "Hasil Penilaian Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "memenuhi_syarat",
+         "tidak_memenuhi_syarat"
+        ],
+        "refs": [
+         "S4",
+         "S5"
+        ]
+       },
+       {
+        "name": "catatan_analisis",
+        "label": "Catatan Hasil Analisis",
+        "type": "INPUT_TEXTAREA",
+        "required": false,
+        "refs": [
+         "S4"
+        ]
+       }
+      ],
+      "row": 0
+     },
+     "cx": 858,
+     "cy": 438,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "g_memenuhi_syarat",
+      "kind": "xor",
+      "label": "Memenuhi Syarat?",
+      "lane": "Lane_a_analis",
+      "col": 5,
+      "refs": [
+       "S5"
+      ],
+      "row": 0
+     },
+     "cx": 1010,
+     "cy": 438,
+     "hw": 23,
+     "hh": 23
+    },
+    {
+     "node": {
+      "label": "Teruskan Pengajuan untuk Persetujuan",
+      "lane": "Lane_a_analis",
+      "col": 6,
+      "refs": [
+       "S5"
+      ],
+      "id": "t_teruskan_persetujuan",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "hasil_penilaian",
+        "label": "Hasil Penilaian Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "memenuhi_syarat",
+         "tidak_memenuhi_syarat"
+        ],
+        "refs": [
+         "S4",
+         "S5"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "catatan_analisis",
+        "label": "Catatan Hasil Analisis",
+        "type": "INPUT_TEXTAREA",
+        "required": false,
+        "refs": [
+         "S4"
+        ],
+        "readonly": true
+       }
+      ],
+      "row": 0
+     },
+     "cx": 1162,
+     "cy": 438,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "label": "Putuskan Persetujuan Kredit",
+      "lane": "Lane_a_kacab",
+      "col": 7,
+      "refs": [],
+      "by": "q_persetujuan",
+      "id": "t_putuskan_kacab",
+      "kind": "task",
+      "taskType": "user",
+      "form": [
+       {
+        "name": "dokumen_pengajuan",
+        "label": "Dokumen Pengajuan Kredit",
+        "type": "INPUT_FILE_UPLOAD",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nama_pemohon",
+        "label": "Nama Pemohon",
+        "type": "INPUT_TEXT",
+        "required": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "nominal_kredit",
+        "label": "Nominal Kredit yang Diajukan",
+        "type": "INPUT_NUMBER",
+        "required": true,
+        "currency": true,
+        "refs": [
+         "S1"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "dokumen_lengkap",
+        "label": "Apakah Dokumen Lengkap?",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "ya",
+         "tidak"
+        ],
+        "refs": [
+         "S2"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "hasil_penilaian",
+        "label": "Hasil Penilaian Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "memenuhi_syarat",
+         "tidak_memenuhi_syarat"
+        ],
+        "refs": [
+         "S4",
+         "S5"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "catatan_analisis",
+        "label": "Catatan Hasil Analisis",
+        "type": "INPUT_TEXTAREA",
+        "required": false,
+        "refs": [
+         "S4"
+        ],
+        "readonly": true
+       },
+       {
+        "name": "keputusan_kredit",
+        "label": "Keputusan Kredit",
+        "type": "INPUT_SELECT",
+        "required": true,
+        "options": [
+         "disetujui",
+         "ditolak"
+        ],
+        "refs": []
+       }
+      ],
+      "row": 0
+     },
+     "cx": 1314,
+     "cy": 708,
+     "hw": 66,
+     "hh": 31
+    },
+    {
+     "node": {
+      "id": "e_persetujuan_kacab_selesai",
+      "kind": "end",
+      "label": "Keputusan Persetujuan Selesai",
+      "lane": "Lane_a_kacab",
+      "col": 8,
+      "refs": [],
+      "by": "q_persetujuan",
+      "trigger": "none",
+      "row": 0
+     },
+     "cx": 1466,
+     "cy": 708,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "id": "e_penilaian_ditolak",
+      "kind": "end",
+      "label": "Pengajuan Kredit Ditolak",
+      "lane": "Lane_a_analis",
+      "col": 6,
+      "refs": [],
+      "by": "q_tidak_memenuhi",
+      "trigger": "none",
+      "row": 1
+     },
+     "cx": 1162,
+     "cy": 558,
+     "hw": 17,
+     "hh": 17
+    },
+    {
+     "node": {
+      "id": "do_dokumen_pengajuan",
+      "kind": "dataObject",
+      "label": "Dokumen Pengajuan Kredit",
+      "lane": "Lane_a_petugas",
+      "col": 1,
+      "refs": [
+       "S1",
+       "S2"
+      ],
+      "dataIo": "input",
+      "isCollection": false,
+      "row": 1
+     },
+     "cx": 402,
+     "cy": 288,
+     "hw": 18,
+     "hh": 24
+    },
+    {
+     "node": {
+      "id": "do_hasil_penilaian",
+      "kind": "dataObject",
+      "label": "Hasil Penilaian Kredit",
+      "lane": "Lane_a_analis",
+      "col": 4,
+      "refs": [
+       "S4"
+      ],
+      "isCollection": false,
+      "row": 1
+     },
+     "cx": 858,
+     "cy": 558,
+     "hw": 18,
+     "hh": 24
+    }
+   ],
+   "edges": [
+    {
+     "edge": {
+      "id": "Flow_1",
+      "from": "start_1",
+      "to": "t_terima_pengajuan"
+     },
+     "pts": [
+      [
+       267,
+       168
+      ],
+      [
+       336,
+       168
+      ]
+     ],
+     "labelAt": [
+      275,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_2",
+      "from": "t_terima_pengajuan",
+      "to": "t_periksa_dokumen"
+     },
+     "pts": [
+      [
+       468,
+       168
+      ],
+      [
+       488,
+       168
+      ]
+     ],
+     "labelAt": [
+      476,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_3",
+      "from": "t_periksa_dokumen",
+      "to": "g_dokumen_lengkap"
+     },
+     "pts": [
+      [
+       620,
+       168
+      ],
+      [
+       683,
+       168
+      ]
+     ],
+     "labelAt": [
+      628,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_4",
+      "from": "g_dokumen_lengkap",
+      "to": "t_kembalikan_dokumen",
+      "label": "Tidak Lengkap",
+      "cond": {
+       "field": "dokumen_lengkap",
+       "op": "==",
+       "value": "tidak"
+      },
+      "refs": [
+       "S3"
+      ]
+     },
+     "pts": [
+      [
+       729,
+       168
+      ],
+      [
+       792,
+       168
+      ]
+     ],
+     "labelAt": [
+      737,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_5",
+      "from": "t_kembalikan_dokumen",
+      "to": "e_dikembalikan"
+     },
+     "pts": [
+      [
+       924,
+       168
+      ],
+      [
+       993,
+       168
+      ]
+     ],
+     "labelAt": [
+      932,
+      161
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_6",
+      "from": "g_dokumen_lengkap",
+      "to": "t_penilaian_kredit",
+      "label": "Lengkap",
+      "cond": {
+       "field": "dokumen_lengkap",
+       "op": "==",
+       "value": "ya"
+      },
+      "refs": [
+       "S4"
+      ]
+     },
+     "pts": [
+      [
+       706,
+       191
+      ],
+      [
+       706,
+       438
+      ],
+      [
+       792,
+       438
+      ]
+     ],
+     "labelAt": [
+      714,
+      206
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_7",
+      "from": "t_penilaian_kredit",
+      "to": "g_memenuhi_syarat"
+     },
+     "pts": [
+      [
+       924,
+       438
+      ],
+      [
+       987,
+       438
+      ]
+     ],
+     "labelAt": [
+      932,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_8",
+      "from": "g_memenuhi_syarat",
+      "to": "t_teruskan_persetujuan",
+      "label": "Memenuhi Syarat",
+      "cond": {
+       "field": "hasil_penilaian",
+       "op": "==",
+       "value": "memenuhi_syarat"
+      },
+      "refs": [
+       "S5"
+      ]
+     },
+     "pts": [
+      [
+       1033,
+       438
+      ],
+      [
+       1096,
+       438
+      ]
+     ],
+     "labelAt": [
+      1041,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_9",
+      "from": "t_teruskan_persetujuan",
+      "to": "t_putuskan_kacab",
+      "by": "q_persetujuan"
+     },
+     "pts": [
+      [
+       1228,
+       438
+      ],
+      [
+       1238,
+       438
+      ],
+      [
+       1238,
+       708
+      ],
+      [
+       1248,
+       708
+      ]
+     ],
+     "labelAt": [
+      1236,
+      431
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_10",
+      "from": "t_putuskan_kacab",
+      "to": "e_persetujuan_kacab_selesai",
+      "by": "q_persetujuan"
+     },
+     "pts": [
+      [
+       1380,
+       708
+      ],
+      [
+       1449,
+       708
+      ]
+     ],
+     "labelAt": [
+      1388,
+      701
+     ],
+     "labelAnchor": "start"
+    },
+    {
+     "edge": {
+      "id": "Flow_11",
+      "from": "g_memenuhi_syarat",
+      "to": "e_penilaian_ditolak",
+      "label": "Tidak Memenuhi Syarat",
+      "isDefault": true,
+      "refs": [
+       "S5"
+      ],
+      "by": "q_tidak_memenuhi"
+     },
+     "pts": [
+      [
+       1010,
+       461
+      ],
+      [
+       1010,
+       558
+      ],
+      [
+       1145,
+       558
+      ]
+     ],
+     "labelAt": [
+      1018,
+      476
+     ],
+     "labelAnchor": "start"
+    }
+   ],
+   "msgs": [
+    {
+     "id": "m_pengajuan_kredit",
+     "label": "Berkas Pengajuan Kredit",
+     "pts": [
+      [
+       250,
+       70
+      ],
+      [
+       250,
+       151
+      ]
+     ],
+     "labelAt": [
+      258,
+      86
+     ]
+    },
+    {
+     "id": "m_pengembalian_dokumen",
+     "label": "Pengembalian Dokumen Pengajuan",
+     "pts": [
+      [
+       858,
+       137
+      ],
+      [
+       858,
+       70
+      ]
+     ],
+     "labelAt": [
+      866,
+      86
+     ]
+    }
+   ],
+   "assocs": [
+    {
+     "assoc": {
+      "id": "DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan",
+      "from": "do_dokumen_pengajuan",
+      "to": "t_periksa_dokumen",
+      "kind": "dataInput"
+     },
+     "pts": [
+      [
+       420,
+       273.7894736842105
+      ],
+      [
+       514.7333333333333,
+       199
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan",
+      "from": "do_dokumen_pengajuan",
+      "to": "t_penilaian_kredit",
+      "kind": "dataInput"
+     },
+     "pts": [
+      [
+       420,
+       293.92105263157896
+      ],
+      [
+       792,
+       416.2894736842105
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan",
+      "from": "t_terima_pengajuan",
+      "to": "do_dokumen_pengajuan",
+      "kind": "dataOutput"
+     },
+     "pts": [
+      [
+       402,
+       199
+      ],
+      [
+       402,
+       264
+      ]
+     ]
+    },
+    {
+     "assoc": {
+      "id": "DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian",
+      "from": "t_penilaian_kredit",
+      "to": "do_hasil_penilaian",
+      "kind": "dataOutput"
+     },
+     "pts": [
+      [
+       858,
+       469
+      ],
+      [
+       858,
+       534
+      ]
+     ]
+    }
+   ],
+   "groups": []
+  },
+  "lint": [],
+  "warnings": []
+ },
+ "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:alurkerja=\"http://alurkerja.id/schema/bpmn\" xmlns:userAssignment=\"https://alurkerja.com/userAssignment\" id=\"Definitions_demo\" targetNamespace=\"http://bpmn.io/schema/bpmn\" exporter=\"FlowForge\" exporterVersion=\"0.2\">\n  <bpmn:collaboration id=\"Collaboration_1\">\n    <bpmn:participant id=\"Participant_main\" name=\"Pengajuan Kredit\" processRef=\"Process_demo\" />\n    <bpmn:participant id=\"Participant_a_nasabah\" name=\"Nasabah\" />\n    <bpmn:messageFlow id=\"m_pengajuan_kredit\" name=\"Berkas Pengajuan Kredit\" sourceRef=\"Participant_a_nasabah\" targetRef=\"start_1\" />\n    <bpmn:messageFlow id=\"m_pengembalian_dokumen\" name=\"Pengembalian Dokumen Pengajuan\" sourceRef=\"t_kembalikan_dokumen\" targetRef=\"Participant_a_nasabah\" />\n  </bpmn:collaboration>\n  <bpmn:message id=\"Message_pengajuan_kredit_diterima\" name=\"Pengajuan Kredit Diterima\" />\n  <bpmn:process id=\"Process_demo\" name=\"Pengajuan Kredit\" isExecutable=\"true\">\n    <bpmn:ioSpecification id=\"Process_demo_io\">\n      <bpmn:dataInput id=\"do_dokumen_pengajuan\" name=\"Dokumen Pengajuan Kredit\" />\n      <bpmn:inputSet id=\"Process_demo_is\">\n        <bpmn:dataInputRefs>do_dokumen_pengajuan</bpmn:dataInputRefs>\n      </bpmn:inputSet>\n      <bpmn:outputSet id=\"Process_demo_os\">\n      </bpmn:outputSet>\n    </bpmn:ioSpecification>\n    <bpmn:laneSet id=\"LaneSet_1\">\n      <bpmn:lane id=\"Lane_a_petugas\" name=\"Customer Service Officer\">\n        <bpmn:documentation>Aktor di SOP: Petugas</bpmn:documentation>\n        <bpmn:flowNodeRef>start_1</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>t_terima_pengajuan</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>t_periksa_dokumen</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>g_dokumen_lengkap</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>t_kembalikan_dokumen</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>e_dikembalikan</bpmn:flowNodeRef>\n      </bpmn:lane>\n      <bpmn:lane id=\"Lane_a_analis\" name=\"Analis Kredit\">\n        <bpmn:documentation>Aktor di SOP: Analis Kredit</bpmn:documentation>\n        <bpmn:flowNodeRef>t_penilaian_kredit</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>g_memenuhi_syarat</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>t_teruskan_persetujuan</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>e_penilaian_ditolak</bpmn:flowNodeRef>\n      </bpmn:lane>\n      <bpmn:lane id=\"Lane_a_kacab\" name=\"Kepala Cabang\">\n        <bpmn:documentation>Aktor di SOP: Kepala Cabang</bpmn:documentation>\n        <bpmn:flowNodeRef>t_putuskan_kacab</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>e_persetujuan_kacab_selesai</bpmn:flowNodeRef>\n      </bpmn:lane>\n    </bpmn:laneSet>\n    <bpmn:startEvent id=\"start_1\" name=\"Pengajuan Kredit Diterima\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Pengajuan Kredit Diterima&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:false,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S1 &quot;Petugas menerima pengajuan kredit.&quot;</bpmn:documentation>\n      <bpmn:outgoing>Flow_1</bpmn:outgoing>\n      <bpmn:messageEventDefinition id=\"start_1_med\" messageRef=\"Message_pengajuan_kredit_diterima\" />\n    </bpmn:startEvent>\n    <bpmn:userTask id=\"t_terima_pengajuan\" name=\"Terima Pengajuan Kredit\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Terima Pengajuan Kredit&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:false,&#34;constraints&#34;:{&#34;required&#34;:true}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:false,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S1 &quot;Petugas menerima pengajuan kredit.&quot;</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_1</bpmn:incoming>\n      <bpmn:outgoing>Flow_2</bpmn:outgoing>\n      <bpmn:dataOutputAssociation id=\"DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan\">\n        <bpmn:targetRef>do_dokumen_pengajuan</bpmn:targetRef>\n      </bpmn:dataOutputAssociation>\n    </bpmn:userTask>\n    <bpmn:userTask id=\"t_periksa_dokumen\" name=\"Periksa Kelengkapan Dokumen\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Periksa Kelengkapan Dokumen&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nama_pemohon==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nominal_kredit==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Apakah Dokumen Lengkap?&#34;,&#34;id&#34;:&#34;Apakah Dokumen Lengkap?&#34;},&#34;name&#34;:&#34;dokumen_lengkap&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:false,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;ya&#34;,&#34;label&#34;:&#34;Ya&#34;},{&#34;key&#34;:&#34;tidak&#34;,&#34;label&#34;:&#34;Tidak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S2 &quot;Petugas memeriksa kelengkapan dokumen.&quot;</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_2</bpmn:incoming>\n      <bpmn:outgoing>Flow_3</bpmn:outgoing>\n      <bpmn:property id=\"Property_t_periksa_dokumen\" name=\"__targetRef_placeholder\" />\n      <bpmn:dataInputAssociation id=\"DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan\">\n        <bpmn:sourceRef>do_dokumen_pengajuan</bpmn:sourceRef>\n        <bpmn:targetRef>Property_t_periksa_dokumen</bpmn:targetRef>\n      </bpmn:dataInputAssociation>\n    </bpmn:userTask>\n    <bpmn:exclusiveGateway id=\"g_dokumen_lengkap\" name=\"Dokumen Lengkap?\">\n      <bpmn:documentation>Sumber: S3 &quot;Jika dokumen tidak lengkap, pengajuan dikembalikan kepada nasabah.&quot; · S4 &quot;Jika lengkap, analis melakukan penilaian kredit.&quot;</bpmn:documentation>\n      <bpmn:incoming>Flow_3</bpmn:incoming>\n      <bpmn:outgoing>Flow_4</bpmn:outgoing>\n      <bpmn:outgoing>Flow_6</bpmn:outgoing>\n    </bpmn:exclusiveGateway>\n    <bpmn:userTask id=\"t_kembalikan_dokumen\" name=\"Kembalikan Pengajuan kepada Nasabah\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Kembalikan Pengajuan kepada Nasabah&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nama_pemohon==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nominal_kredit==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Apakah Dokumen Lengkap?&#34;,&#34;id&#34;:&#34;Apakah Dokumen Lengkap?&#34;},&#34;name&#34;:&#34;dokumen_lengkap&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;ya&#34;,&#34;label&#34;:&#34;Ya&#34;},{&#34;key&#34;:&#34;tidak&#34;,&#34;label&#34;:&#34;Tidak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_lengkap==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Catatan Kekurangan Dokumen&#34;,&#34;id&#34;:&#34;Catatan Kekurangan Dokumen&#34;},&#34;name&#34;:&#34;catatan_kekurangan&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXTAREA&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:false,&#34;constraints&#34;:{&#34;required&#34;:true}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S3 &quot;Jika dokumen tidak lengkap, pengajuan dikembalikan kepada nasabah.&quot;</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_4</bpmn:incoming>\n      <bpmn:outgoing>Flow_5</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:endEvent id=\"e_dikembalikan\" name=\"Pengajuan Dikembalikan ke Nasabah\">\n      <bpmn:documentation>Sumber: S3 &quot;Jika dokumen tidak lengkap, pengajuan dikembalikan kepada nasabah.&quot;</bpmn:documentation>\n      <bpmn:incoming>Flow_5</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:userTask id=\"t_penilaian_kredit\" name=\"Lakukan Penilaian Kredit\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Lakukan Penilaian Kredit&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nama_pemohon==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nominal_kredit==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Apakah Dokumen Lengkap?&#34;,&#34;id&#34;:&#34;Apakah Dokumen Lengkap?&#34;},&#34;name&#34;:&#34;dokumen_lengkap&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;ya&#34;,&#34;label&#34;:&#34;Ya&#34;},{&#34;key&#34;:&#34;tidak&#34;,&#34;label&#34;:&#34;Tidak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_lengkap==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Hasil Penilaian Kredit&#34;,&#34;id&#34;:&#34;Hasil Penilaian Kredit&#34;},&#34;name&#34;:&#34;hasil_penilaian&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:false,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;memenuhi_syarat&#34;,&#34;label&#34;:&#34;Memenuhi_syarat&#34;},{&#34;key&#34;:&#34;tidak_memenuhi_syarat&#34;,&#34;label&#34;:&#34;Tidak_memenuhi_syarat&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true}},{&#34;label&#34;:{&#34;en&#34;:&#34;Catatan Hasil Analisis&#34;,&#34;id&#34;:&#34;Catatan Hasil Analisis&#34;},&#34;name&#34;:&#34;catatan_analisis&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXTAREA&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:false,&#34;constraints&#34;:{}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S4 &quot;Jika lengkap, analis melakukan penilaian kredit.&quot;</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_6</bpmn:incoming>\n      <bpmn:outgoing>Flow_7</bpmn:outgoing>\n      <bpmn:property id=\"Property_t_penilaian_kredit\" name=\"__targetRef_placeholder\" />\n      <bpmn:dataInputAssociation id=\"DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan\">\n        <bpmn:sourceRef>do_dokumen_pengajuan</bpmn:sourceRef>\n        <bpmn:targetRef>Property_t_penilaian_kredit</bpmn:targetRef>\n      </bpmn:dataInputAssociation>\n      <bpmn:dataOutputAssociation id=\"DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian\">\n        <bpmn:targetRef>do_hasil_penilaian</bpmn:targetRef>\n      </bpmn:dataOutputAssociation>\n    </bpmn:userTask>\n    <bpmn:exclusiveGateway id=\"g_memenuhi_syarat\" name=\"Memenuhi Syarat?\" default=\"Flow_11\">\n      <bpmn:documentation>Sumber: S5 &quot;Pengajuan yang memenuhi syarat diteruskan untuk persetujuan.&quot;</bpmn:documentation>\n      <bpmn:incoming>Flow_7</bpmn:incoming>\n      <bpmn:outgoing>Flow_8</bpmn:outgoing>\n      <bpmn:outgoing>Flow_11</bpmn:outgoing>\n    </bpmn:exclusiveGateway>\n    <bpmn:userTask id=\"t_teruskan_persetujuan\" name=\"Teruskan Pengajuan untuk Persetujuan\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Teruskan Pengajuan untuk Persetujuan&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nama_pemohon==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nominal_kredit==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Apakah Dokumen Lengkap?&#34;,&#34;id&#34;:&#34;Apakah Dokumen Lengkap?&#34;},&#34;name&#34;:&#34;dokumen_lengkap&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;ya&#34;,&#34;label&#34;:&#34;Ya&#34;},{&#34;key&#34;:&#34;tidak&#34;,&#34;label&#34;:&#34;Tidak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_lengkap==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Hasil Penilaian Kredit&#34;,&#34;id&#34;:&#34;Hasil Penilaian Kredit&#34;},&#34;name&#34;:&#34;hasil_penilaian&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;memenuhi_syarat&#34;,&#34;label&#34;:&#34;Memenuhi_syarat&#34;},{&#34;key&#34;:&#34;tidak_memenuhi_syarat&#34;,&#34;label&#34;:&#34;Tidak_memenuhi_syarat&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;hasil_penilaian==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Catatan Hasil Analisis&#34;,&#34;id&#34;:&#34;Catatan Hasil Analisis&#34;},&#34;name&#34;:&#34;catatan_analisis&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXTAREA&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{},&#34;logic&#34;:{&#34;expression&#34;:&#34;catatan_analisis==\\&#34;\\&#34;&#34;}}]}]}]}]\">\n      <bpmn:documentation>Sumber: S5 &quot;Pengajuan yang memenuhi syarat diteruskan untuk persetujuan.&quot;</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_8</bpmn:incoming>\n      <bpmn:outgoing>Flow_9</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:userTask id=\"t_putuskan_kacab\" name=\"Putuskan Persetujuan Kredit\" camunda:assignee=\"${initiator}\" userAssignment:assigneeType=\"create_using_expression\" alurkerja:form=\"[{&#34;ui_type&#34;:&#34;MAIN_DIV&#34;,&#34;className&#34;:&#34;!p-2&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;title&#34;:&#34;Putuskan Persetujuan Kredit&#34;,&#34;description&#34;:&#34;&#34;,&#34;ui_type&#34;:&#34;FORM_MAIN&#34;,&#34;className&#34;:&#34;w-full&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;DIV&#34;,&#34;className&#34;:&#34;flex flex-col&#34;,&#34;element_actions&#34;:{&#34;delete&#34;:false},&#34;children&#34;:[{&#34;ui_type&#34;:&#34;INPUT_FILE_UPLOAD&#34;,&#34;label&#34;:{&#34;en&#34;:&#34;Dokumen Pengajuan Kredit&#34;,&#34;id&#34;:&#34;Dokumen Pengajuan Kredit&#34;},&#34;name&#34;:&#34;dokumen_pengajuan&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;multiple_file&#34;:false,&#34;max_file_size&#34;:&#34;50&#34;,&#34;extensions&#34;:&#34;jpg,png,pdf,docx,xlsx&#34;,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_pengajuan==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nama Pemohon&#34;,&#34;id&#34;:&#34;Nama Pemohon&#34;},&#34;name&#34;:&#34;nama_pemohon&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nama_pemohon==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Nominal Kredit yang Diajukan&#34;,&#34;id&#34;:&#34;Nominal Kredit yang Diajukan&#34;},&#34;name&#34;:&#34;nominal_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_NUMBER&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;separator&#34;:{&#34;currency&#34;:&#34;Rp&#34;,&#34;separator&#34;:{&#34;type&#34;:&#34;separator_thousand&#34;,&#34;thousand&#34;:&#34;,&#34;,&#34;decimal&#34;:&#34;&#34;}},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;nominal_kredit==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Apakah Dokumen Lengkap?&#34;,&#34;id&#34;:&#34;Apakah Dokumen Lengkap?&#34;},&#34;name&#34;:&#34;dokumen_lengkap&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;ya&#34;,&#34;label&#34;:&#34;Ya&#34;},{&#34;key&#34;:&#34;tidak&#34;,&#34;label&#34;:&#34;Tidak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;dokumen_lengkap==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Hasil Penilaian Kredit&#34;,&#34;id&#34;:&#34;Hasil Penilaian Kredit&#34;},&#34;name&#34;:&#34;hasil_penilaian&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:true,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;memenuhi_syarat&#34;,&#34;label&#34;:&#34;Memenuhi_syarat&#34;},{&#34;key&#34;:&#34;tidak_memenuhi_syarat&#34;,&#34;label&#34;:&#34;Tidak_memenuhi_syarat&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true},&#34;logic&#34;:{&#34;expression&#34;:&#34;hasil_penilaian==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Catatan Hasil Analisis&#34;,&#34;id&#34;:&#34;Catatan Hasil Analisis&#34;},&#34;name&#34;:&#34;catatan_analisis&#34;,&#34;form_field_type&#34;:&#34;INPUT_TEXTAREA&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;&#34;,&#34;defaultValue&#34;:null,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;disabled&#34;:true,&#34;constraints&#34;:{},&#34;logic&#34;:{&#34;expression&#34;:&#34;catatan_analisis==\\&#34;\\&#34;&#34;}},{&#34;label&#34;:{&#34;en&#34;:&#34;Keputusan Kredit&#34;,&#34;id&#34;:&#34;Keputusan Kredit&#34;},&#34;name&#34;:&#34;keputusan_kredit&#34;,&#34;form_field_type&#34;:&#34;INPUT_SELECT&#34;,&#34;ui_type&#34;:&#34;INPUT&#34;,&#34;placeholder&#34;:&#34;Select...&#34;,&#34;tooltip&#34;:{&#34;enable&#34;:false,&#34;message&#34;:&#34;&#34;},&#34;defaultValue&#34;:null,&#34;select_searchable&#34;:false,&#34;multiple&#34;:false,&#34;disabled&#34;:false,&#34;select_options&#34;:{&#34;url&#34;:&#34;&#34;,&#34;method&#34;:&#34;&#34;,&#34;option_key&#34;:&#34;key&#34;,&#34;option_label&#34;:&#34;label&#34;,&#34;options&#34;:[{&#34;key&#34;:&#34;disetujui&#34;,&#34;label&#34;:&#34;Disetujui&#34;},{&#34;key&#34;:&#34;ditolak&#34;,&#34;label&#34;:&#34;Ditolak&#34;}]},&#34;constraints&#34;:{&#34;required&#34;:true}}]}]}]}]\">\n      <bpmn:documentation>Sumber: jawaban analis (P_PERSETUJUAN)</bpmn:documentation>\n      <bpmn:extensionElements>\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"create\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"assignment\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"update\" />\n        <camunda:taskListener delegateExpression=\"${globalTaskListener}\" event=\"complete\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>Flow_9</bpmn:incoming>\n      <bpmn:outgoing>Flow_10</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:endEvent id=\"e_persetujuan_kacab_selesai\" name=\"Keputusan Persetujuan Selesai\">\n      <bpmn:documentation>Sumber: jawaban analis (P_PERSETUJUAN)</bpmn:documentation>\n      <bpmn:incoming>Flow_10</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:endEvent id=\"e_penilaian_ditolak\" name=\"Pengajuan Kredit Ditolak\">\n      <bpmn:documentation>Sumber: jawaban analis (P_TIDAK_MEMENUHI)</bpmn:documentation>\n      <bpmn:incoming>Flow_11</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:dataObject id=\"DataObject_do_hasil_penilaian\" />\n    <bpmn:dataObjectReference id=\"do_hasil_penilaian\" name=\"Hasil Penilaian Kredit\" dataObjectRef=\"DataObject_do_hasil_penilaian\">\n      <bpmn:documentation>Sumber: S4 &quot;Jika lengkap, analis melakukan penilaian kredit.&quot;</bpmn:documentation>\n    </bpmn:dataObjectReference>\n    <bpmn:sequenceFlow id=\"Flow_1\" sourceRef=\"start_1\" targetRef=\"t_terima_pengajuan\" />\n    <bpmn:sequenceFlow id=\"Flow_2\" sourceRef=\"t_terima_pengajuan\" targetRef=\"t_periksa_dokumen\" />\n    <bpmn:sequenceFlow id=\"Flow_3\" sourceRef=\"t_periksa_dokumen\" targetRef=\"g_dokumen_lengkap\" />\n    <bpmn:sequenceFlow id=\"Flow_4\" name=\"Tidak Lengkap\" sourceRef=\"g_dokumen_lengkap\" targetRef=\"t_kembalikan_dokumen\">\n      <bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${dokumen_lengkap==\"tidak\"}</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>\n    <bpmn:sequenceFlow id=\"Flow_5\" sourceRef=\"t_kembalikan_dokumen\" targetRef=\"e_dikembalikan\" />\n    <bpmn:sequenceFlow id=\"Flow_6\" name=\"Lengkap\" sourceRef=\"g_dokumen_lengkap\" targetRef=\"t_penilaian_kredit\">\n      <bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${dokumen_lengkap==\"ya\"}</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>\n    <bpmn:sequenceFlow id=\"Flow_7\" sourceRef=\"t_penilaian_kredit\" targetRef=\"g_memenuhi_syarat\" />\n    <bpmn:sequenceFlow id=\"Flow_8\" name=\"Memenuhi Syarat\" sourceRef=\"g_memenuhi_syarat\" targetRef=\"t_teruskan_persetujuan\">\n      <bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${hasil_penilaian==\"memenuhi_syarat\"}</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>\n    <bpmn:sequenceFlow id=\"Flow_9\" sourceRef=\"t_teruskan_persetujuan\" targetRef=\"t_putuskan_kacab\" />\n    <bpmn:sequenceFlow id=\"Flow_10\" sourceRef=\"t_putuskan_kacab\" targetRef=\"e_persetujuan_kacab_selesai\" />\n    <bpmn:sequenceFlow id=\"Flow_11\" name=\"Tidak Memenuhi Syarat\" sourceRef=\"g_memenuhi_syarat\" targetRef=\"e_penilaian_ditolak\" />\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_1\">\n    <bpmndi:BPMNPlane id=\"BPMNDiagram_1_plane\" bpmnElement=\"Collaboration_1\">\n      <bpmndi:BPMNShape id=\"Participant_main_di\" bpmnElement=\"Participant_main\" isHorizontal=\"true\"><dc:Bounds x=\"16\" y=\"100\" width=\"1526\" height=\"660\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Lane_a_petugas_di\" bpmnElement=\"Lane_a_petugas\" isHorizontal=\"true\"><dc:Bounds x=\"46\" y=\"100\" width=\"1496\" height=\"270\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Lane_a_analis_di\" bpmnElement=\"Lane_a_analis\" isHorizontal=\"true\"><dc:Bounds x=\"46\" y=\"370\" width=\"1496\" height=\"270\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Lane_a_kacab_di\" bpmnElement=\"Lane_a_kacab\" isHorizontal=\"true\"><dc:Bounds x=\"46\" y=\"640\" width=\"1496\" height=\"120\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Participant_a_nasabah_di\" bpmnElement=\"Participant_a_nasabah\" isHorizontal=\"true\"><dc:Bounds x=\"16\" y=\"16\" width=\"1526\" height=\"54\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"start_1_di\" bpmnElement=\"start_1\"><dc:Bounds x=\"233\" y=\"151\" width=\"34\" height=\"34\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_terima_pengajuan_di\" bpmnElement=\"t_terima_pengajuan\"><dc:Bounds x=\"336\" y=\"137\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_periksa_dokumen_di\" bpmnElement=\"t_periksa_dokumen\"><dc:Bounds x=\"488\" y=\"137\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"g_dokumen_lengkap_di\" bpmnElement=\"g_dokumen_lengkap\" isMarkerVisible=\"true\"><dc:Bounds x=\"683\" y=\"145\" width=\"46\" height=\"46\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_kembalikan_dokumen_di\" bpmnElement=\"t_kembalikan_dokumen\"><dc:Bounds x=\"792\" y=\"137\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"e_dikembalikan_di\" bpmnElement=\"e_dikembalikan\"><dc:Bounds x=\"993\" y=\"151\" width=\"34\" height=\"34\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_penilaian_kredit_di\" bpmnElement=\"t_penilaian_kredit\"><dc:Bounds x=\"792\" y=\"407\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"g_memenuhi_syarat_di\" bpmnElement=\"g_memenuhi_syarat\" isMarkerVisible=\"true\"><dc:Bounds x=\"987\" y=\"415\" width=\"46\" height=\"46\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_teruskan_persetujuan_di\" bpmnElement=\"t_teruskan_persetujuan\"><dc:Bounds x=\"1096\" y=\"407\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"t_putuskan_kacab_di\" bpmnElement=\"t_putuskan_kacab\"><dc:Bounds x=\"1248\" y=\"677\" width=\"132\" height=\"62\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"e_persetujuan_kacab_selesai_di\" bpmnElement=\"e_persetujuan_kacab_selesai\"><dc:Bounds x=\"1449\" y=\"691\" width=\"34\" height=\"34\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"e_penilaian_ditolak_di\" bpmnElement=\"e_penilaian_ditolak\"><dc:Bounds x=\"1145\" y=\"541\" width=\"34\" height=\"34\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"do_dokumen_pengajuan_di\" bpmnElement=\"do_dokumen_pengajuan\"><dc:Bounds x=\"384\" y=\"264\" width=\"36\" height=\"48\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"do_hasil_penilaian_di\" bpmnElement=\"do_hasil_penilaian\"><dc:Bounds x=\"840\" y=\"534\" width=\"36\" height=\"48\" /></bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"Flow_1_di\" bpmnElement=\"Flow_1\"><di:waypoint x=\"267\" y=\"168\" /><di:waypoint x=\"336\" y=\"168\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_2_di\" bpmnElement=\"Flow_2\"><di:waypoint x=\"468\" y=\"168\" /><di:waypoint x=\"488\" y=\"168\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_3_di\" bpmnElement=\"Flow_3\"><di:waypoint x=\"620\" y=\"168\" /><di:waypoint x=\"683\" y=\"168\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_4_di\" bpmnElement=\"Flow_4\"><di:waypoint x=\"729\" y=\"168\" /><di:waypoint x=\"792\" y=\"168\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_5_di\" bpmnElement=\"Flow_5\"><di:waypoint x=\"924\" y=\"168\" /><di:waypoint x=\"993\" y=\"168\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_6_di\" bpmnElement=\"Flow_6\"><di:waypoint x=\"706\" y=\"191\" /><di:waypoint x=\"706\" y=\"438\" /><di:waypoint x=\"792\" y=\"438\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_7_di\" bpmnElement=\"Flow_7\"><di:waypoint x=\"924\" y=\"438\" /><di:waypoint x=\"987\" y=\"438\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_8_di\" bpmnElement=\"Flow_8\"><di:waypoint x=\"1033\" y=\"438\" /><di:waypoint x=\"1096\" y=\"438\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_9_di\" bpmnElement=\"Flow_9\"><di:waypoint x=\"1228\" y=\"438\" /><di:waypoint x=\"1238\" y=\"438\" /><di:waypoint x=\"1238\" y=\"708\" /><di:waypoint x=\"1248\" y=\"708\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_10_di\" bpmnElement=\"Flow_10\"><di:waypoint x=\"1380\" y=\"708\" /><di:waypoint x=\"1449\" y=\"708\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Flow_11_di\" bpmnElement=\"Flow_11\"><di:waypoint x=\"1010\" y=\"461\" /><di:waypoint x=\"1010\" y=\"558\" /><di:waypoint x=\"1145\" y=\"558\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan_di\" bpmnElement=\"DataInputAssociation_t_periksa_dokumen_do_dokumen_pengajuan\"><di:waypoint x=\"420\" y=\"274\" /><di:waypoint x=\"515\" y=\"199\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan_di\" bpmnElement=\"DataInputAssociation_t_penilaian_kredit_do_dokumen_pengajuan\"><di:waypoint x=\"420\" y=\"294\" /><di:waypoint x=\"792\" y=\"416\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan_di\" bpmnElement=\"DataOutputAssociation_t_terima_pengajuan_do_dokumen_pengajuan\"><di:waypoint x=\"402\" y=\"199\" /><di:waypoint x=\"402\" y=\"264\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian_di\" bpmnElement=\"DataOutputAssociation_t_penilaian_kredit_do_hasil_penilaian\"><di:waypoint x=\"858\" y=\"469\" /><di:waypoint x=\"858\" y=\"534\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"m_pengajuan_kredit_di\" bpmnElement=\"m_pengajuan_kredit\"><di:waypoint x=\"250\" y=\"70\" /><di:waypoint x=\"250\" y=\"151\" /></bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"m_pengembalian_dokumen_di\" bpmnElement=\"m_pengembalian_dokumen\"><di:waypoint x=\"858\" y=\"137\" /><di:waypoint x=\"858\" y=\"70\" /></bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>",
+ "inspector": {
+  "answersKey": "q_persetujuan=opt_persetujuan_kacab&q_tidak_memenuhi=opt_tidak_memenuhi_ditolak",
+  "checkedAt": "2026-11-30T09:55:34.548Z",
+  "metrics": {
+   "activities": 6,
+   "userTasks": 6,
+   "handoffs": 2,
+   "approvals": 1,
+   "verifications": 1,
+   "reworkLoops": 0,
+   "slaMinutes": 0,
+   "slaCoverage": 0,
+   "openQuestions": 0
+  },
+  "findings": [
+   {
+    "kind": "celah",
+    "pattern": "lainnya",
+    "impact": "tinggi",
+    "title": "Absensi gateway keputusan pada tahap persetujuan Kepala Cabang",
+    "issue": "Langkah Putuskan Persetujuan Kredit oleh Kepala Cabang langsung bermuara ke akhir proses tanpa menyediakan gateway untuk penolakan kredit.",
+    "suggestion": "Tambahkan gateway keputusan setelah langkah Putuskan Persetujuan Kredit di lane Kepala Cabang untuk memisahkan alur pengesahan dan penolakan kredit.",
+    "nodeIds": [
+     "t_putuskan_kacab",
+     "e_persetujuan_kacab_selesai"
+    ],
+    "removableIds": [],
+    "refs": [],
+    "origin": "ai",
+    "review": {
+     "verdict": "dikonfirmasi",
+     "note": "Ditambahkan Inspector Agent."
+    },
+    "id": "I1",
+    "saving": {
+     "steps": 0,
+     "handoffs": 0,
+     "minutes": null
+    }
+   },
+   {
+    "kind": "tidak_efisien",
+    "pattern": "lainnya",
+    "impact": "sedang",
+    "title": "Langkah administratif penerusan berkas redundan",
+    "issue": "Langkah Teruskan Pengajuan untuk Persetujuan di lane Analis Kredit hanya memindahkan dokumen ke Kepala Cabang tanpa memberikan nilai tambah atau analisis baru.",
+    "suggestion": "Hapus langkah Teruskan Pengajuan untuk Persetujuan di lane Analis Kredit dan hubungkan langsung gateway Memenuhi Syarat? ke langkah Putuskan Persetujuan Kredit di lane Kepala Cabang.",
+    "nodeIds": [
+     "t_teruskan_persetujuan"
+    ],
+    "removableIds": [
+     "t_teruskan_persetujuan"
+    ],
+    "refs": [
+     "S5"
+    ],
+    "origin": "ai",
+    "review": {
+     "verdict": "dikonfirmasi",
+     "note": "Ditambahkan Inspector Agent."
+    },
+    "id": "I2",
+    "saving": {
+     "steps": 1,
+     "handoffs": 0,
+     "minutes": null
+    }
+   },
+   {
+    "kind": "celah",
+    "pattern": "tanpa_batas_waktu",
+    "impact": "sedang",
+    "title": "SOP tidak mencantumkan batas waktu",
+    "issue": "Tidak ada satu pun langkah yang punya batas waktu, sehingga lamanya proses dan bottleneck tidak bisa diukur.",
+    "suggestion": "Tetapkan SLA per langkah (mis. \"1 hari kerja\") dan pasang timer boundary event untuk eskalasi bila terlewati.",
+    "nodeIds": [
+     "t_terima_pengajuan",
+     "t_periksa_dokumen",
+     "t_kembalikan_dokumen",
+     "t_penilaian_kredit",
+     "t_teruskan_persetujuan",
+     "t_putuskan_kacab"
+    ],
+    "removableIds": [],
+    "refs": [
+     "S1",
+     "S2",
+     "S3",
+     "S4",
+     "S5"
+    ],
+    "saving": {
+     "steps": 0,
+     "handoffs": 0,
+     "minutes": null
+    },
+    "origin": "sistem",
+    "review": {
+     "verdict": "dikonfirmasi",
+     "note": "Ketiadaan batas waktu operasional di seluruh langkah membuat durasi pemrosesan tidak terukur dan berisiko menimbulkan bottleneck."
+    },
+    "id": "I3"
+   },
+   {
+    "kind": "celah",
+    "pattern": "penolakan_tanpa_pemberitahuan",
+    "impact": "sedang",
+    "title": "Penolakan \"Pengajuan Kredit Ditolak\" tidak diberitahukan",
+    "issue": "Alur berakhir di \"Pengajuan Kredit Ditolak\" tanpa langkah yang memberi tahu pemohon atau pihak terkait, sehingga mereka tidak tahu hasil dan alasannya.",
+    "suggestion": "Tambahkan send task \"Kirim Pemberitahuan Penolakan\" berisi alasan penolakan sebelum end event, atau ubah end event menjadi message end ke pihak eksternal.",
+    "nodeIds": [
+     "e_penilaian_ditolak"
+    ],
+    "removableIds": [],
+    "refs": [],
+    "saving": {
+     "steps": 0,
+     "handoffs": 0,
+     "minutes": null
+    },
+    "origin": "sistem",
+    "review": {
+     "verdict": "dikonfirmasi",
+     "note": "Proses penolakan kredit saat ini berhenti tanpa memberikan informasi atau konfirmasi resmi kepada pemohon."
+    },
+    "id": "I4"
+   }
+  ],
+  "potential": {
+   "steps": 1,
+   "handoffs": 0,
+   "minutes": null
+  },
+  "rejected": [],
+  "model": "gemini-3.5-flash",
+  "log": [
+   {
+    "stage": "Metrik proses",
+    "detail": "6 aktivitas · 2 serah terima · 1 persetujuan · 0 loop perbaikan"
+   },
+   {
+    "stage": "Detektor pola",
+    "detail": "2 kandidat (0 redundan, 0 tidak efisien, 0 ambigu, 2 celah)"
+   },
+   {
+    "stage": "Inspector Agent",
+    "detail": "2 kandidat dikonfirmasi/dikoreksi · 0 ditolak · 2 temuan tambahan"
+   },
+   {
+    "stage": "Rekonsiliasi",
+    "detail": "4 temuan · potensi pangkas 1 langkah, 0 serah terima · 0 dibuang"
+   }
+  ]
+ }
+}
