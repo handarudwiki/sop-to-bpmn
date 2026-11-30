@@ -69,6 +69,8 @@ export interface Regulation {
   note?: string
   fileName?: string
   uploadedAt?: string
+  /** Pengunggah regulasi internal. */
+  uploadedBy?: { id: string; name: string }
   clauses: Clause[]
 }
 

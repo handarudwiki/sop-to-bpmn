@@ -1,10 +1,51 @@
 import type { Answers, CompileResult, ExtractEvent, Extraction, IngestResult } from '@shared/api'
-import type { ComplianceEvent, ComplianceReport, Regulation, RegulationSummary } from '@shared/compliance'
+import type { Company, Me, Member, Role } from '@shared/auth'
+import type { ComplianceEvent, ComplianceReport, Regulation, RegulationSummary, Sector } from '@shared/compliance'
+import type { OrgPosition, OrgStructure } from '@shared/org'
+
+/** Sesi habis/tidak ada: AuthProvider mendengarkan event ini dan menampilkan halaman masuk. */
+export const UNAUTHORIZED = 'ff:unauthorized'
 
 async function json<T>(res: Response): Promise<T> {
+  if (res.status === 204) return undefined as T
   const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
+  if (res.status === 401 && !res.url.includes('/api/auth/login')) window.dispatchEvent(new Event(UNAUTHORIZED))
   if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`)
   return body as T
+}
+
+const send = (method: string, body?: unknown, signal?: AbortSignal): RequestInit => ({
+  method,
+  headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+  signal,
+})
+
+// ── Login & perusahaan ──
+
+export const me = async (): Promise<Me | null> => {
+  const res = await fetch('/api/auth/me')
+  if (res.status === 401) return null
+  return json(res)
+}
+export const login = async (email: string, password: string): Promise<Me> => json(await fetch('/api/auth/login', send('POST', { email, password })))
+export const register = async (b: { companyName: string; sector: Sector; name: string; email: string; password: string }): Promise<Me> =>
+  json(await fetch('/api/auth/register', send('POST', b)))
+export const logout = async (): Promise<void> => json(await fetch('/api/auth/logout', send('POST')))
+export const updateCompany = async (b: { name: string; sector: Sector }): Promise<Company> => json(await fetch('/api/company', send('PATCH', b)))
+export const listMembers = async (): Promise<Member[]> => (await json<{ members: Member[] }>(await fetch('/api/company/members'))).members
+export const addMember = async (b: { name: string; email: string; password: string; role: Role }): Promise<Member> => json(await fetch('/api/company/members', send('POST', b)))
+export const removeMember = async (id: string): Promise<void> => json(await fetch(`/api/company/members/${encodeURIComponent(id)}`, send('DELETE')))
+
+// ── Struktur organisasi ──
+
+export const getOrg = async (signal?: AbortSignal): Promise<OrgStructure> => json(await fetch('/api/org', { signal }))
+export const saveOrg = async (b: { positions: OrgPosition[]; source: OrgStructure['source']; fileName?: string }): Promise<OrgStructure> =>
+  json(await fetch('/api/org', send('PUT', b)))
+export async function extractOrg(file: File): Promise<{ positions: OrgPosition[]; warnings: string[] }> {
+  const fd = new FormData()
+  fd.append('file', file)
+  return json(await fetch('/api/org/extract', { method: 'POST', body: fd }))
 }
 
 /** POST yang membalas NDJSON (progres bertahap), diakhiri event `result` atau `error`. */
@@ -84,8 +125,7 @@ export async function uploadRegulation(file: File, signal?: AbortSignal): Promis
 }
 
 export async function deleteRegulation(id: string): Promise<void> {
-  const res = await fetch(`/api/regulations/${encodeURIComponent(id)}`, { method: 'DELETE' })
-  if (!res.ok) await json(res)
+  return json(await fetch(`/api/regulations/${encodeURIComponent(id)}`, send('DELETE')))
 }
 
 export async function checkCompliance(

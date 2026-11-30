@@ -71,7 +71,7 @@ export const ARTIFACT_PROMPT = `Tahap 2. Berdasarkan SOP dan IR alur yang baru A
 - groups: hanya bila SOP menyebut fase/tahapan bernama (members = id elemen).
 Jangan mengarang: kosongkan array bila SOP tidak menyebutnya. Setiap item wajib punya sourceRefs.`
 
-export function buildUserPrompt(ing: IngestResult, orgRoles: string[]) {
+export function buildUserPrompt(ing: IngestResult, orgRoles: string[], aliases: Record<string, string[]> = {}) {
   const lines = ing.segments.map((s) => {
     if (ing.kind === 'sop-ap') {
       const cols = [`Kegiatan: ${s.text}`, s.actor && `Pelaksana: ${s.actor}`, s.kelengkapan && `Kelengkapan: ${s.kelengkapan}`, s.waktu && `Waktu: ${s.waktu}`, s.output && `Output: ${s.output}`]
@@ -85,7 +85,9 @@ export function buildUserPrompt(ing: IngestResult, orgRoles: string[]) {
     ing.identity.length ? `Identitas SOP:\n${ing.identity.map((i) => `- ${i.label}: ${i.value}`).join('\n')}` : '',
     ing.context ? `Konteks (tidak bernomor, tidak bisa dirujuk sebagai sourceRefs):\n${ing.context}` : '',
     `Segmen bernomor:\n${lines.join('\n')}`,
-    orgRoles.length ? `Daftar jabatan di Struktur Organisasi workspace:\n${orgRoles.map((r) => `- ${r}`).join('\n')}` : 'Daftar jabatan tidak diberikan: biarkan orgRole kosong.',
+    orgRoles.length
+      ? `Daftar jabatan di Struktur Organisasi workspace (isi orgRole dengan nama jabatan persis, tanpa keterangan dalam kurung):\n${orgRoles.map((r) => `- ${r}${aliases[r]?.length ? ` (sebutan lain: ${aliases[r].join(', ')})` : ''}`).join('\n')}`
+      : 'Daftar jabatan tidak diberikan: biarkan orgRole kosong.',
     'Tulis IR lengkap.',
   ]
     .filter(Boolean)

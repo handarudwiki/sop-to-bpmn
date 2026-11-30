@@ -20,6 +20,7 @@ import {
   type Severity,
 } from '../shared/compliance'
 import type { Answers } from '../shared/api'
+import { isApproval } from '../shared/raci'
 import { isActivity, isGateway, type Graph, type PNode, type Segment } from '../shared/types'
 import { currentModel, generateJson, type Progress } from './gemini'
 import { summarize } from './regulations'
@@ -45,7 +46,6 @@ const CONCEPT_RE: Record<Concept, RegExp> = {
   komunikasi_eksternal: /\bkirim|mengirim|email|pemberitahuan|notifikasi|menyampaikan|informasikan|memberitahu|menyerahkan/,
 }
 
-const APPROVE_RE = /setuj|otorisasi|mengesahkan|sahkan|menandatangan|tanda ?tangan|paraf|memutus|putusan|approv/
 const EXECUTE_RE = /\binput|entri|membuat|\bbuat|menyusun|\bsusun|mengajukan|\bajukan|mencatat|memproses|\bproses|membayar|\bbayar|transfer|mencairkan|\bcair|menerbitkan|registrasi|mendaftar/
 const PII_RE = /\bktp\b|\bnik\b|data pribadi|rekening|tanggal lahir|kartu keluarga|slip gaji|nomor (telepon|hp)|npwp/
 
@@ -199,7 +199,7 @@ export function structuralHints(kg: ProcessKg): string[] {
   const byLane = new Map<string, PNodeCtx[]>()
   for (const a of acts) byLane.set(a.lane, [...(byLane.get(a.lane) ?? []), a])
   for (const [lane, list] of byLane) {
-    const approve = list.filter((a) => APPROVE_RE.test(a.node.label.toLowerCase()))
+    const approve = list.filter((a) => isApproval(a.node.label))
     const exec = list.filter((a) => !approve.includes(a) && EXECUTE_RE.test(a.node.label.toLowerCase()))
     if (approve.length && exec.length) {
       hints.push(
@@ -209,7 +209,7 @@ export function structuralHints(kg: ProcessKg): string[] {
     }
   }
   const decisions = kg.nodes.filter((n) => isGateway(n.node.kind) && n.node.label)
-  if (decisions.length && !acts.some((a) => APPROVE_RE.test(a.node.label.toLowerCase())))
+  if (decisions.length && !acts.some((a) => isApproval(a.node.label)))
     hints.push(`Ada ${decisions.length} gateway keputusan, tetapi tidak ada aktivitas persetujuan/otorisasi eksplisit di alur.`)
   const pii = kg.nodes.filter((n) => PII_RE.test(n.text.toLowerCase()))
   if (pii.length) hints.push(`Elemen yang memproses data pribadi: ${pii.map((n) => `${n.key} "${n.node.label}"`).join(', ')}.`)

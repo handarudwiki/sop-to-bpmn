@@ -1,4 +1,7 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowRight, Building2, LogOut, Workflow } from 'lucide-react'
+import { useAuth } from '../lib/auth'
+
+export type View = 'landing' | 'workspace' | 'perusahaan'
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
@@ -20,24 +23,45 @@ export function Logo() {
   )
 }
 
-export function Nav({ view }: { view: 'landing' | 'workspace' }) {
-  if (view === 'workspace') {
+export function Nav({ view }: { view: View }) {
+  const { me, signOut } = useAuth()
+  if (view !== 'landing') {
+    const tab = (href: string, active: boolean, icon: React.ReactNode, label: string) => (
+      <a
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors ${active ? 'bg-ink text-accent-ink' : 'text-ink-2 hover:bg-paper-2'}`}
+      >
+        {icon} {label}
+      </a>
+    )
     return (
       <header className="sticky top-0 z-40 border-b border-rule bg-paper/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <a href="#/" aria-label="FlowForge, beranda">
               <Logo />
             </a>
-            <span className="hidden h-5 w-px bg-rule-2 sm:block" aria-hidden="true" />
-            <span className="hidden text-[13.5px] text-muted sm:block">Workspace</span>
+            {me && (
+              <nav className="flex items-center gap-1" aria-label="Workspace">
+                {tab('#/workspace', view === 'workspace', <Workflow size={14} aria-hidden="true" />, 'SOP ke BPMN')}
+                {tab('#/perusahaan', view === 'perusahaan', <Building2 size={14} aria-hidden="true" />, 'Perusahaan')}
+              </nav>
+            )}
           </div>
-          <div className="flex items-center gap-3">
-            <span className="mono-label hidden rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-muted sm:inline">Ekstraksi Gemini · BPMN 2.0</span>
-            <a href="#/" className="btn btn-ghost">
-              <ArrowLeft size={15} aria-hidden="true" /> Beranda
-            </a>
-          </div>
+          {me && (
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hidden min-w-0 text-right leading-tight sm:block">
+                <span className="block truncate text-[13px] font-medium text-ink">{me.company.name}</span>
+                <span className="block truncate font-mono text-[11px] text-muted">
+                  {me.user.name} · {me.user.role}
+                </span>
+              </span>
+              <button onClick={() => void signOut()} className="btn btn-ghost" aria-label="Keluar">
+                <LogOut size={15} aria-hidden="true" /> <span className="hidden sm:inline">Keluar</span>
+              </button>
+            </div>
+          )}
         </div>
       </header>
     )
@@ -67,11 +91,11 @@ export function Nav({ view }: { view: 'landing' | 'workspace' }) {
   )
 }
 
-export function Footer({ view }: { view: 'landing' | 'workspace' }) {
+export function Footer({ view }: { view: View }) {
   return (
     <footer className="border-t border-rule">
       <div
-        className={`mx-auto flex ${view === 'workspace' ? 'max-w-[1600px]' : 'max-w-[1200px]'} flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6`}
+        className={`mx-auto flex ${view !== 'landing' ? 'max-w-[1600px]' : 'max-w-[1200px]'} flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6`}
       >
         <span className="flex items-center gap-3">
           <LogoMark size={22} />

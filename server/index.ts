@@ -12,11 +12,16 @@ import type { Question } from '../shared/types'
 import { toBpmnXml } from './bpmn'
 import { compileDraft, sid, varName } from './compile'
 import { currentModel, extractDraft, MODEL } from './gemini'
-import { ingestFile, ingestText } from './ingest'
+import { findPosition } from '../shared/org'
+import { authRouter, requireAdmin, requireAuth } from './auth'
 import { checkCompliance } from './compliance'
+import { ingestFile, ingestText } from './ingest'
+import { extractOrg, getOrg, saveOrg } from './org'
 import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
 
 const app = express()
+// Di balik Cloudflare Tunnel / reverse proxy lokal: percayai X-Forwarded-* dari loopback (untuk req.ip dan cookie Secure).
+app.set('trust proxy', 'loopback')
 app.use(express.json({ limit: '5mb' }))
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } })
 
@@ -54,6 +59,10 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, model: currentModel(), primaryModel: MODEL, gemini: Boolean(process.env.GEMINI_API_KEY) })
 })
 
+// Login, sesi, perusahaan, dan anggota. Semua /api/* setelah baris ini wajib login.
+app.use(authRouter)
+app.use('/api', requireAuth)
+
 // Tahap 1: dokumen → segmen bernomor.
 app.post('/api/ingest', upload.single('file'), async (req, res, next) => {
   try {
@@ -79,7 +88,11 @@ app.post('/api/ingest', upload.single('file'), async (req, res, next) => {
 app.post('/api/extract', async (req, res) => {
   const parsed = ExtractSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: 'Permintaan tidak valid', issues: parsed.error.issues.slice(0, 5) })
-  const { ingest, orgRoles } = parsed.data
+  const { ingest } = parsed.data
+  // Struktur organisasi perusahaan menggantikan daftar jabatan dari klien bila sudah ada.
+  const positions = (await getOrg(req.auth!.company.id)).positions
+  const orgRoles = positions.length ? positions.map((p) => p.title) : parsed.data.orgRoles
+  const aliases = Object.fromEntries(positions.filter((p) => p.aliases.length).map((p) => [p.title, p.aliases]))
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache')
   const send = (ev: ExtractEvent) => res.write(`${JSON.stringify(ev)}\n`)
@@ -88,8 +101,10 @@ app.post('/api/extract', async (req, res) => {
   res.on('close', () => !res.writableFinished && abort.abort())
   try {
     send({ type: 'stage', stage: 'Membaca dokumen', status: 'done', detail: ingest.log[0]?.detail })
-    const out = await extractDraft(ingest, orgRoles, (stage, status, detail) => send({ type: 'stage', stage, status, detail }), abort.signal)
+    const out = await extractDraft(ingest, orgRoles, (stage, status, detail) => send({ type: 'stage', stage, status, detail }), abort.signal, aliases)
     const d = out.draft
+    // Samakan orgRole dengan judul jabatan resmi (model kadang menulis singkatannya).
+    if (positions.length) for (const a of d.actors) if (a.orgRole) a.orgRole = findPosition(positions, a.orgRole)?.title ?? a.orgRole
     const internal = d.actors.filter((a) => !a.external).length
     const external = d.actors.length - internal
     let gateways = 0
@@ -168,9 +183,9 @@ app.post('/api/compile', (req, res) => {
 // ── Governance & Compliance Guardrail ──
 
 // Pustaka regulasi: eksternal bawaan + internal unggahan perusahaan.
-app.get('/api/regulations', async (_req, res, next) => {
+app.get('/api/regulations', async (req, res, next) => {
   try {
-    res.json({ regulations: (await listRegulations()).map(summarize) })
+    res.json({ regulations: (await listRegulations(req.auth!.company.id)).map(summarize) })
   } catch (e) {
     next(e)
   }
@@ -178,7 +193,7 @@ app.get('/api/regulations', async (_req, res, next) => {
 
 app.get('/api/regulations/:id', async (req, res, next) => {
   try {
-    const reg = (await listRegulations()).find((r) => r.id === req.params.id)
+    const reg = (await listRegulations(req.auth!.company.id)).find((r) => r.id === req.params.id)
     if (!reg) return res.status(404).json({ error: 'Regulasi tidak ditemukan.' })
     res.json(reg)
   } catch (e) {
@@ -190,8 +205,8 @@ app.get('/api/regulations/:id', async (req, res, next) => {
 app.post('/api/regulations', upload.single('file'), async (req, res, next) => {
   try {
     const reg = req.file
-      ? await ingestRegulation({ buffer: req.file.buffer, fileName: Buffer.from(req.file.originalname, 'latin1').toString('utf8') })
-      : await ingestRegulation({
+      ? await ingestRegulation(req.auth!, { buffer: req.file.buffer, fileName: Buffer.from(req.file.originalname, 'latin1').toString('utf8') })
+      : await ingestRegulation(req.auth!, {
           ...z.object({ text: z.string().min(1).max(150_000), fileName: z.string().max(200).default('Teks regulasi internal') }).parse(req.body),
         })
     res.status(201).json(summarize(reg))
@@ -200,9 +215,15 @@ app.post('/api/regulations', upload.single('file'), async (req, res, next) => {
   }
 })
 
-app.delete('/api/regulations/:id', async (req, res) => {
-  if (!(await deleteRegulation(req.params.id))) return res.status(404).json({ error: 'Regulasi internal tidak ditemukan (regulasi eksternal bawaan tidak bisa dihapus).' })
-  res.status(204).end()
+app.delete('/api/regulations/:id', async (req, res, next) => {
+  try {
+    const r = await deleteRegulation(req.auth!, String(req.params.id))
+    if (r === 'not-found') return res.status(404).json({ error: 'Regulasi internal tidak ditemukan (regulasi eksternal bawaan tidak bisa dihapus).' })
+    if (r === 'forbidden') return res.status(403).json({ error: 'Hanya admin atau pengunggahnya yang dapat menghapus regulasi ini.' })
+    res.status(204).end()
+  } catch (e) {
+    next(e)
+  }
 })
 
 const ComplianceSchema = CompileSchema.extend({ regulationIds: z.array(z.string().max(120)).min(1).max(100) })
@@ -213,7 +234,7 @@ app.post('/api/compliance', async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Permintaan tidak valid', issues: parsed.error.issues.slice(0, 5) })
   const { extraction: x, answers, regulationIds } = parsed.data
   const wanted = new Set(regulationIds)
-  const regulations = (await listRegulations()).filter((r) => wanted.has(r.id))
+  const regulations = (await listRegulations(req.auth!.company.id)).filter((r) => wanted.has(r.id))
   if (!regulations.length) return res.status(400).json({ error: 'Pilih minimal satu regulasi.' })
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache')
@@ -235,6 +256,38 @@ app.post('/api/compliance', async (req, res) => {
     send({ type: 'error', message: e instanceof Error ? e.message : String(e) })
   }
   res.end()
+})
+
+// ── Struktur organisasi perusahaan (untuk pemetaan lane dan RACI) ──
+
+app.get('/api/org', async (req, res, next) => {
+  try {
+    res.json(await getOrg(req.auth!.company.id))
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.put('/api/org', requireAdmin, async (req, res, next) => {
+  try {
+    const out = await saveOrg(req.auth!, req.body)
+    if ('errors' in out) return res.status(400).json({ error: out.errors[0], errors: out.errors })
+    res.json(out)
+  } catch (e) {
+    next(e)
+  }
+})
+
+// Ekstraksi draf dari dokumen/bagan. Tidak menyimpan apa pun; admin meninjau lalu PUT /api/org.
+app.post('/api/org/extract', requireAdmin, upload.single('file'), async (req, res, next) => {
+  try {
+    const out = req.file
+      ? await extractOrg({ buffer: req.file.buffer, fileName: Buffer.from(req.file.originalname, 'latin1').toString('utf8') })
+      : await extractOrg({ ...z.object({ text: z.string().min(1).max(120_000) }).parse(req.body), fileName: 'Teks struktur organisasi' })
+    res.json(out)
+  } catch (e) {
+    next(e)
+  }
 })
 
 // Produksi: sajikan hasil build Vite dari server yang sama.

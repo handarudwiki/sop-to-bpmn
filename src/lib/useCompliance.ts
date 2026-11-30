@@ -6,16 +6,17 @@ import { checkCompliance, deleteRegulation, listRegulations, uploadRegulation } 
 export type StageState = Record<string, { status: 'running' | 'done' | 'error'; detail?: string }>
 
 /** Tebak sektor dari isi SOP untuk pilihan regulasi eksternal awal. Pengguna tetap bisa mengubahnya. */
-function guessSectors(x: Extraction): Set<Sector> {
+function guessSectors(x: Extraction, company?: Sector): Set<Sector> {
   const text = `${x.processName} ${x.segments.map((s) => `${s.text} ${s.actor ?? ''}`).join(' ')}`.toLowerCase()
   const s = new Set<Sector>(['umum'])
+  if (company) s.add(company)
   if (/nasabah|kredit|rekening|bank|pembiayaan|teller|transfer|debitur/.test(text)) s.add('perbankan')
   if (/pemohon|dinas|kasubbag|kepala bagian|surat keterangan|instansi|kecamatan|kelurahan|masyarakat|loket|asn\b/.test(text) || x.kind === 'sop-ap') s.add('pemerintah')
   return s
 }
 
 /** State fitur kepatuhan. Disimpan di Review supaya hasil tidak hilang saat berpindah tab. */
-export function useCompliance(extraction: Extraction, answers: Answers) {
+export function useCompliance(extraction: Extraction, answers: Answers, companySector?: Sector) {
   const [regs, setRegs] = useState<RegulationSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -32,7 +33,7 @@ export function useCompliance(extraction: Extraction, answers: Answers) {
     listRegulations(c.signal)
       .then((list) => {
         setRegs(list)
-        const sectors = guessSectors(extraction)
+        const sectors = guessSectors(extraction, companySector)
         setSelected(new Set(list.filter((r) => r.source === 'internal' || r.sectors.some((s) => sectors.has(s))).map((r) => r.id)))
       })
       .catch((e: unknown) => !c.signal.aborted && setLoadError(e instanceof Error ? e.message : String(e)))
@@ -40,6 +41,7 @@ export function useCompliance(extraction: Extraction, answers: Answers) {
       c.abort()
       ctl.current?.abort()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [extraction])
 
   const toggle = useCallback((id: string) => {

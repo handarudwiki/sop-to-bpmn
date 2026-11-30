@@ -1,5 +1,6 @@
 // Uji end-to-end: ingest → extract (Gemini) → compile → validasi XML dengan bpmn-moddle.
 // Pakai: node scripts/e2e.mjs <file|teks.txt> [jabatan1,jabatan2,...]
+// Login: E2E_EMAIL + E2E_PASSWORD, atau tanpa keduanya skrip mendaftarkan perusahaan uji baru.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { BpmnModdle } from 'bpmn-moddle'
@@ -8,6 +9,20 @@ const API = process.env.API || 'http://localhost:8787'
 const [file, roles = ''] = process.argv.slice(2)
 const orgRoles = roles ? roles.split(',').map((s) => s.trim()) : []
 
+// Semua /api/* butuh sesi: masuk dulu, lalu kirim cookie di setiap permintaan.
+async function session() {
+  const email = process.env.E2E_EMAIL ?? `e2e-${Date.now()}@flowforge.test`
+  const password = process.env.E2E_PASSWORD ?? `e2e-${Math.random().toString(36).slice(2)}`
+  const url = process.env.E2E_EMAIL ? `${API}/api/auth/login` : `${API}/api/auth/register`
+  const body = process.env.E2E_EMAIL ? { email, password } : { companyName: 'Perusahaan Uji E2E', sector: 'umum', name: 'E2E', email, password }
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  if (!res.ok) throw new Error(`login gagal: ${res.status} ${await res.text()}`)
+  console.log(`masuk sebagai ${email}`)
+  return res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ')
+}
+const cookie = await session()
+const realFetch = globalThis.fetch
+globalThis.fetch = (u, init = {}) => realFetch(u, { ...init, headers: { ...init.headers, cookie } })
 const fd = new FormData()
 fd.append('file', new Blob([readFileSync(file)]), basename(file))
 const ingest = await (await fetch(`${API}/api/ingest`, { method: 'POST', body: fd })).json()

@@ -9,6 +9,7 @@ import {
   type Severity,
 } from '@shared/compliance'
 import type { Graph, PNode } from '@shared/types'
+import { isAdmin, useAuth } from '../../lib/auth'
 import type { ComplianceState } from '../../lib/useCompliance'
 import { kindLabel } from '../../lib/notation'
 
@@ -103,6 +104,8 @@ export default function ComplianceTab({ state, graph, onFocusNode }: { state: Co
 }
 
 function RegulationLibrary({ state }: { state: ComplianceState }) {
+  const { me } = useAuth()
+  const canDelete = (r: RegulationSummary) => isAdmin(me) || r.uploadedBy?.id === me?.user.id
   const input = useRef<HTMLInputElement>(null)
   const { regs, selected } = state
   const ext = regs?.filter((r) => r.source === 'eksternal') ?? []
@@ -150,7 +153,9 @@ function RegulationLibrary({ state }: { state: ComplianceState }) {
           <h3 className="flex items-center gap-2 text-[14px] font-semibold">
             <Building2 size={15} className="text-muted" aria-hidden="true" /> Regulasi internal
           </h3>
-          <span className="mono-label text-muted">perusahaan</span>
+          <span className="mono-label max-w-[50%] truncate text-muted" title={me?.company.name}>
+            {me?.company.name}
+          </span>
         </header>
         <div className="p-3">
           <button
@@ -200,14 +205,18 @@ function RegulationLibrary({ state }: { state: ComplianceState }) {
                 r={r}
                 on={selected.has(r.id)}
                 onToggle={() => state.toggle(r.id)}
-                onDelete={() => {
-                  if (confirm(`Hapus "${r.title}" dari pustaka regulasi internal?`)) void state.remove(r.id)
-                }}
+                onDelete={
+                  canDelete(r)
+                    ? () => {
+                        if (confirm(`Hapus "${r.title}" dari pustaka regulasi internal perusahaan?`)) void state.remove(r.id)
+                      }
+                    : undefined
+                }
               />
             ))}
           </ul>
         ) : (
-          <p className="px-4 pb-3 text-[12px] leading-snug text-muted">Belum ada. Ketentuan yang diunggah disimpan di server dan bisa dipakai untuk SOP lain.</p>
+          <p className="px-4 pb-3 text-[12px] leading-snug text-muted">Belum ada. Ketentuan yang diunggah hanya terlihat oleh anggota perusahaan ini dan bisa dipakai untuk SOP lain.</p>
         )}
       </div>
 
@@ -229,6 +238,7 @@ function RegRow({ r, on, onToggle, onDelete }: { r: RegulationSummary; on: boole
         <span className="mt-0.5 block font-mono text-[10.5px] text-muted">
           {r.clauseCount} {r.source === 'internal' ? 'ketentuan' : 'pasal'} · {r.sectors.join(', ')}
           {r.fileName && ` · ${r.fileName}`}
+          {r.uploadedBy && ` · ${r.uploadedBy.name}`}
         </span>
       </label>
       {onDelete && (

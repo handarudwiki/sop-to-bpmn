@@ -1,53 +1,61 @@
-// Pustaka regulasi: eksternal bawaan (catalog.ts) + regulasi internal perusahaan yang diunggah.
-// Regulasi internal disimpan sebagai JSON di data/regulations/ supaya bisa dipakai ulang lintas SOP.
-import mammoth from 'mammoth'
+// Pustaka regulasi: eksternal bawaan (catalog.ts, sama untuk semua perusahaan) + regulasi internal milik satu perusahaan.
+// Regulasi internal disimpan di tabel Regulation dan SELALU difilter dengan companyId dari sesi login.
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import path from 'node:path'
-import { extractText } from 'unpdf'
 import { z } from 'zod'
-import { CONCEPTS, type Regulation, type RegulationSummary } from '../shared/compliance'
+import type { Me } from '../shared/auth'
+import { CONCEPTS, type Clause, type Regulation, type RegulationSummary } from '../shared/compliance'
 import { EXTERNAL_REGULATIONS } from './catalog'
 import { varName } from './compile'
+import { prisma } from './db'
+import { cleanText, docParts, readDoc } from './docs'
 import { generateJson } from './gemini'
 
-const DIR = path.resolve(import.meta.dirname, '../data/regulations')
-const ID_RE = /^int-[a-z0-9_-]{1,80}$/
 const MAX_CHARS = 150_000
 
 export const summarize = ({ clauses, ...r }: Regulation): RegulationSummary => ({ ...r, clauseCount: clauses.length })
 
-async function readInternal(): Promise<Regulation[]> {
-  let files: string[]
-  try {
-    files = (await readdir(DIR)).filter((f) => f.endsWith('.json'))
-  } catch {
-    return []
-  }
-  const out: Regulation[] = []
-  for (const f of files) {
-    try {
-      out.push(JSON.parse(await readFile(path.join(DIR, f), 'utf8')) as Regulation)
-    } catch (e) {
-      console.warn(`Regulasi internal ${f} tidak terbaca:`, e)
-    }
-  }
-  return out.sort((a, b) => (b.uploadedAt ?? '').localeCompare(a.uploadedAt ?? ''))
+type Row = {
+  id: string
+  code: string
+  title: string
+  issuer: string
+  sectors: Regulation['sectors']
+  note: string | null
+  fileName: string | null
+  clauses: unknown
+  uploadedAt: Date
+  uploader: { id: string; name: string } | null
 }
 
-export async function listRegulations(): Promise<Regulation[]> {
-  return [...EXTERNAL_REGULATIONS, ...(await readInternal())]
+const select = { id: true, code: true, title: true, issuer: true, sectors: true, note: true, fileName: true, clauses: true, uploadedAt: true, uploader: { select: { id: true, name: true } } } as const
+
+const fromRow = (r: Row): Regulation => ({
+  id: r.id,
+  source: 'internal',
+  code: r.code,
+  title: r.title,
+  issuer: r.issuer,
+  sectors: r.sectors,
+  note: r.note ?? undefined,
+  fileName: r.fileName ?? undefined,
+  uploadedAt: r.uploadedAt.toISOString(),
+  uploadedBy: r.uploader ?? undefined,
+  clauses: r.clauses as Clause[],
+})
+
+/** Regulasi yang boleh dilihat satu perusahaan: semua eksternal bawaan + internal miliknya. */
+export async function listRegulations(companyId: string): Promise<Regulation[]> {
+  const rows = await prisma().regulation.findMany({ where: { companyId }, orderBy: { uploadedAt: 'desc' }, select })
+  return [...EXTERNAL_REGULATIONS, ...rows.map(fromRow)]
 }
 
-export async function deleteRegulation(id: string): Promise<boolean> {
-  // Hanya regulasi internal yang bisa dihapus; ID divalidasi supaya tidak bisa keluar dari folder data.
-  if (!ID_RE.test(id)) return false
-  try {
-    await unlink(path.join(DIR, `${id}.json`))
-    return true
-  } catch {
-    return false
-  }
+/** Admin boleh menghapus semua regulasi internal perusahaannya; anggota hanya unggahannya sendiri. */
+export async function deleteRegulation(me: Me, id: string): Promise<'ok' | 'not-found' | 'forbidden'> {
+  const r = await prisma().regulation.findFirst({ where: { id, companyId: me.company.id }, select: { uploadedBy: true } })
+  if (!r) return 'not-found'
+  if (me.user.role !== 'admin' && r.uploadedBy !== me.user.id) return 'forbidden'
+  await prisma().regulation.deleteMany({ where: { id, companyId: me.company.id } })
+  return 'ok'
 }
 
 // ── Ingest dokumen regulasi internal ──
@@ -106,26 +114,14 @@ const REG_PROMPT = `Anda analis kepatuhan. Dokumen yang diberikan adalah regulas
   - tags: 1–4 konsep yang paling relevan.
 Jangan mengarang ketentuan yang tidak ada di dokumen.`
 
-async function rawText(buf: Buffer, fileName: string): Promise<{ text: string; pdf?: Buffer }> {
-  const ext = fileName.toLowerCase().split('.').pop()
-  if (ext === 'docx') return { text: (await mammoth.extractRawText({ buffer: buf })).value }
-  if (ext === 'pdf') {
-    const { text } = await extractText(new Uint8Array(buf), { mergePages: true })
-    // PDF hasil pindai tidak punya lapisan teks: biarkan Gemini membaca PDF-nya langsung.
-    return text.replace(/\s+/g, '').length < 200 ? { text: '', pdf: buf } : { text }
+export async function ingestRegulation(me: Me, input: { buffer?: Buffer; fileName: string; text?: string }): Promise<Regulation> {
+  const doc = input.buffer ? await readDoc(input.buffer, input.fileName) : { text: input.text ?? '' }
+  if ('text' in doc) {
+    const n = cleanText(doc.text).length
+    if (n < 40) throw new Error('Dokumen regulasi kosong atau terlalu pendek.')
+    if (n > MAX_CHARS) throw new Error(`Dokumen terlalu panjang (${n.toLocaleString('id-ID')} karakter, maks. ${MAX_CHARS.toLocaleString('id-ID')}). Pecah per bab.`)
   }
-  if (ext === 'txt' || ext === 'md') return { text: buf.toString('utf8') }
-  throw new Error('Format belum didukung. Gunakan .docx, .pdf, atau .txt.')
-}
-
-export async function ingestRegulation(input: { buffer?: Buffer; fileName: string; text?: string }): Promise<Regulation> {
-  const src = input.buffer ? await rawText(input.buffer, input.fileName) : { text: input.text ?? '' }
-  const text = src.text.replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim()
-  if (!src.pdf && text.length < 40) throw new Error('Dokumen regulasi kosong atau terlalu pendek.')
-  if (text.length > MAX_CHARS) throw new Error(`Dokumen terlalu panjang (${text.length.toLocaleString('id-ID')} karakter, maks. ${MAX_CHARS.toLocaleString('id-ID')}). Pecah per bab.`)
-  const parts = src.pdf
-    ? [{ inlineData: { mimeType: 'application/pdf', data: src.pdf.toString('base64') } }, { text: 'Ubah regulasi internal ini sesuai skema.' }]
-    : [{ text: `Nama file: ${input.fileName}\n\n${text}` }]
+  const parts = docParts(doc, input.fileName, 'Ubah regulasi internal ini sesuai skema.')
   const { json } = await generateJson([{ role: 'user', parts }], REG_PROMPT, regJsonSchema)
   const parsed = RegWire.safeParse(json)
   if (!parsed.success) throw new Error('Gemini mengembalikan struktur regulasi yang tidak sesuai skema.')
@@ -141,19 +137,20 @@ export async function ingestRegulation(input: { buffer?: Buffer; fileName: strin
       return { id, ref: c.ref.trim() || `Ketentuan ${i + 1}`, title: c.title.trim(), text: c.text.trim(), kind: c.kind, tags: [...new Set(c.tags)] }
     })
   if (!clauses.length) throw new Error('Tidak ada ketentuan (kewajiban/larangan/batas) yang terbaca dari dokumen ini.')
-  const reg: Regulation = {
-    id: `int-${varName(w.code || w.title).replace(/_/g, '-').slice(0, 40)}-${randomUUID().slice(0, 6)}`,
-    source: 'internal',
-    code: w.code?.trim() || w.title.trim().slice(0, 40),
-    title: w.title.trim(),
-    issuer: w.issuer?.trim() || 'Internal perusahaan',
-    sectors: w.sectors.length ? [...new Set(w.sectors)] : ['umum'],
-    note: 'Diekstraksi Gemini dari dokumen yang diunggah. Periksa ketentuan sebelum dipakai.',
-    fileName: input.fileName,
-    uploadedAt: new Date().toISOString(),
-    clauses,
-  }
-  await mkdir(DIR, { recursive: true })
-  await writeFile(path.join(DIR, `${reg.id}.json`), JSON.stringify(reg, null, 2))
-  return reg
+  const row = await prisma().regulation.create({
+    data: {
+      id: `int-${varName(w.code || w.title).replace(/_/g, '-').slice(0, 40)}-${randomUUID().slice(0, 8)}`,
+      companyId: me.company.id,
+      uploadedBy: me.user.id,
+      code: w.code?.trim() || w.title.trim().slice(0, 40),
+      title: w.title.trim(),
+      issuer: w.issuer?.trim() || me.company.name,
+      sectors: w.sectors.length ? [...new Set(w.sectors)] : ['umum'],
+      note: 'Diekstraksi Gemini dari dokumen yang diunggah. Periksa ketentuan sebelum dipakai.',
+      fileName: input.fileName,
+      clauses,
+    },
+    select,
+  })
+  return fromRow(row)
 }

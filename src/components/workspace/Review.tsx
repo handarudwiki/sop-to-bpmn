@@ -11,12 +11,14 @@ import Diagram from '../Diagram'
 import { kindLabel } from '../../lib/notation'
 import { graphStats } from '../../lib/graph'
 import { compile } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
 import { useCompliance } from '../../lib/useCompliance'
 import ComplianceTab from './ComplianceTab'
+import RaciTab from './RaciTab'
 import { FormTab, MappingTab, NotationTab, XmlTab } from './Tabs'
 
 const ease = [0.16, 1, 0.3, 1] as const
-type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'kepatuhan' | 'xml'
+type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'raci' | 'kepatuhan' | 'xml'
 
 const fileSlug = (s: string) =>
   s
@@ -34,7 +36,8 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [flashQ, setFlashQ] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('diagram')
-  const compliance = useCompliance(extraction, answers)
+  const { me } = useAuth()
+  const compliance = useCompliance(extraction, answers, me?.company.sector)
 
   // Kompilasi ulang (deterministik, tanpa LLM) setiap kali jawaban berubah.
   useEffect(() => {
@@ -178,6 +181,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                   { value: 'notasi', label: 'Notasi' },
                   { value: 'form', label: 'Form' },
                   { value: 'jabatan', label: 'Jabatan' },
+                  { value: 'raci', label: 'RACI' },
                   { value: 'kepatuhan', label: flags.size ? `Kepatuhan · ${flags.size}` : 'Kepatuhan' },
                   { value: 'xml', label: 'BPMN XML' },
                 ]}
@@ -230,6 +234,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                   {tab === 'notasi' && <NotationTab graph={graph} />}
                   {tab === 'form' && <FormTab graph={graph} />}
                   {tab === 'jabatan' && <MappingTab orgRoles={extraction.orgRoles} graph={graph} />}
+                  {tab === 'raci' && <RaciTab graph={graph} processName={extraction.processName} onFocusNode={focusNode} />}
                   {tab === 'kepatuhan' && <ComplianceTab state={compliance} graph={graph} onFocusNode={focusNode} />}
                   {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
                 </motion.div>

@@ -80,8 +80,14 @@ const fixMsg = (errors: string[], what: string) =>
  * Tahap 1 (alur) dan tahap 2 (artifact/data), masing-masing Extract → Validate → perbaiki maks. 3 kali.
  * Berhenti lebih awal bila set error yang sama muncul 2 kali berturut-turut.
  */
-export async function extractDraft(ing: IngestResult, orgRoles: string[], progress: Progress, signal?: AbortSignal): Promise<ExtractOutcome> {
-  const contents: Content[] = [{ role: 'user', parts: [{ text: buildUserPrompt(ing, orgRoles) }] }]
+export async function extractDraft(
+  ing: IngestResult,
+  orgRoles: string[],
+  progress: Progress,
+  signal?: AbortSignal,
+  aliases: Record<string, string[]> = {},
+): Promise<ExtractOutcome> {
+  const contents: Content[] = [{ role: 'user', parts: [{ text: buildUserPrompt(ing, orgRoles, aliases) }] }]
   const segIds = ing.segments.map((s) => s.id)
 
   // Tahap 1: aktor, alur, pertanyaan.

@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardPaste, Download, FileText, RefreshCw, Table2, Type, Upload, Users } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Building2, CheckCircle2, ClipboardPaste, Download, FileText, RefreshCw, Table2, Type, Upload, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { IngestResult } from '@shared/api'
 import type { Scenario } from '@shared/types'
 import JellyRadio from '../rb/JellyRadio'
 import { scenarios } from '../../data/scenarios'
 import { ingestFile, ingestText } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
 
 interface Props {
   ingest: IngestResult | null
@@ -45,15 +46,19 @@ export default function InputStep({ ingest, orgRoles, onIngest, onOrgRoles, onSt
   const [text, setText] = useState('')
   const [rolesText, setRolesText] = useState(orgRoles.join('\n'))
   const ctl = useRef<AbortController | null>(null)
+  const { org } = useAuth()
+  // Struktur organisasi perusahaan dipakai bila sudah disimpan; server juga memakainya, jadi daftar manual hanya cadangan.
+  const companyRoles = org?.positions.map((p) => p.title) ?? []
+  const companyKey = companyRoles.join('\n')
 
   useEffect(() => {
     onOrgRoles(
-      rolesText
-        .split(/\n|,/)
+      (companyKey || rolesText)
+        .split(companyKey ? /\n/ : /\n|,/)
         .map((s) => s.trim())
         .filter(Boolean),
     )
-  }, [rolesText, onOrgRoles])
+  }, [rolesText, companyKey, onOrgRoles])
 
   const run = async (src: Source, job: (signal: AbortSignal) => Promise<IngestResult>) => {
     ctl.current?.abort()
@@ -271,21 +276,48 @@ export default function InputStep({ ingest, orgRoles, onIngest, onOrgRoles, onSt
           )}
         </AnimatePresence>
 
-        <div className="rounded-[16px] border border-rule bg-surface p-4">
-          <label htmlFor="org-roles" className="flex items-center gap-2 text-[14px] font-semibold">
-            <Users size={15} className="text-muted" aria-hidden="true" /> Jabatan di Struktur Organisasi
-            <span className="font-normal text-muted">(opsional)</span>
-          </label>
-          <p className="mt-1 text-[12.5px] text-muted">Satu jabatan per baris. Dipakai untuk memetakan aktor di SOP ke nama lane yang dikenali Check SOP Lanes.</p>
-          <textarea
-            id="org-roles"
-            value={rolesText}
-            onChange={(e) => setRolesText(e.target.value)}
-            rows={4}
-            placeholder={'Customer Service Officer\nAnalis Kredit\nKepala Cabang'}
-            className="mt-2 block w-full resize-y rounded-[10px] border border-rule-2 bg-paper px-3 py-2 text-[13.5px] text-ink outline-none placeholder:text-faint focus:border-accent-line"
-          />
-        </div>
+        {companyRoles.length ? (
+          <div className="rounded-[16px] border border-rule bg-surface p-4">
+            <p className="flex items-center gap-2 text-[14px] font-semibold">
+              <Building2 size={15} className="text-muted" aria-hidden="true" /> Struktur organisasi perusahaan
+              <span className="font-normal text-muted">· {companyRoles.length} jabatan</span>
+            </p>
+            <p className="mt-1 text-[12.5px] text-muted">Aktor di SOP dipetakan ke jabatan ini (termasuk singkatannya). Atasan langsung dipakai untuk matriks RACI.</p>
+            <ul className="mt-2.5 flex flex-wrap gap-1.5">
+              {companyRoles.slice(0, 12).map((r) => (
+                <li key={r} className="rounded-full border border-rule-2 bg-paper px-2.5 py-1 text-[12px] text-ink-2">
+                  {r}
+                </li>
+              ))}
+              {companyRoles.length > 12 && <li className="px-1 py-1 text-[12px] text-muted">+{companyRoles.length - 12} lagi</li>}
+            </ul>
+            <a href="#/perusahaan" className="mt-2.5 inline-block text-[12.5px] font-medium text-accent-strong hover:underline">
+              Kelola struktur organisasi
+            </a>
+          </div>
+        ) : (
+          <div className="rounded-[16px] border border-rule bg-surface p-4">
+            <label htmlFor="org-roles" className="flex items-center gap-2 text-[14px] font-semibold">
+              <Users size={15} className="text-muted" aria-hidden="true" /> Jabatan di Struktur Organisasi
+              <span className="font-normal text-muted">(opsional)</span>
+            </label>
+            <p className="mt-1 text-[12.5px] text-muted">
+              Satu jabatan per baris. Lebih baik simpan{' '}
+              <a href="#/perusahaan" className="font-medium text-accent-strong hover:underline">
+                struktur organisasi perusahaan
+              </a>{' '}
+              sekali, lalu dipakai otomatis untuk semua SOP dan RACI.
+            </p>
+            <textarea
+              id="org-roles"
+              value={rolesText}
+              onChange={(e) => setRolesText(e.target.value)}
+              rows={4}
+              placeholder={'Customer Service Officer\nAnalis Kredit\nKepala Cabang'}
+              className="mt-2 block w-full resize-y rounded-[10px] border border-rule-2 bg-paper px-3 py-2 text-[13.5px] text-ink outline-none placeholder:text-faint focus:border-accent-line"
+            />
+          </div>
+        )}
 
         <button onClick={onStart} disabled={!ready} className="btn btn-primary w-full justify-center py-4 text-[15px]">
           Ekstrak proses dengan Gemini <ArrowRight size={16} aria-hidden="true" />
