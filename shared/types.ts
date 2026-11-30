@@ -7,6 +7,9 @@ export type FieldType =
   | 'INPUT_TEXTAREA'
   | 'INPUT_NUMBER'
   | 'INPUT_DATE'
+  | 'INPUT_EMAIL'
+  | 'INPUT_RADIO'
+  | 'INPUT_CHECKBOX'
   | 'INPUT_SELECT'
   | 'INPUT_FILE_UPLOAD'
 
@@ -16,6 +19,10 @@ export interface FormField {
   type: FieldType
   required: boolean
   options?: string[]
+  /** INPUT_NUMBER berformat Rupiah (separator ribuan). */
+  currency?: boolean
+  /** Salinan field dari langkah sebelumnya, tampil read-only (pola form AlurKerja). */
+  readonly?: boolean
   refs: Ref[]
 }
 

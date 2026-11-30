@@ -1,5 +1,5 @@
 // Validator struktural IR. Pesan error dikirim apa adanya ke LLM untuk diperbaiki (maks. 3 kali).
-import { ProcessDraftSchema, stripNulls, type FlowElementIR, type ProcessDraft } from '../shared/ir'
+import { ProcessDraftSchema, stripNulls, type DataItemIR, type FlowElementIR, type ProcessDraft } from '../shared/ir'
 import type { EventTrigger } from '../shared/types'
 
 // Kombinasi posisi × trigger yang valid (matriks event BPMN 2.0).
@@ -46,11 +46,19 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
   }
   for (const a of d.actors) checkRefs(a.id, a.sourceRefs, 'Aktor')
 
-  const fields = new Set<string>()
-  for (const x of d.start.inputs ?? []) fields.add(x.name)
-  walkAll(d.flow, (e) => e.inputs?.forEach((x) => fields.add(x.name)))
-  for (const q of d.questions) for (const o of q.options) walkAll(o.flow, (e) => e.inputs?.forEach((x) => fields.add(x.name)))
-  for (const es of d.eventSubProcesses ?? []) walkAll(es.flow, (e) => e.inputs?.forEach((x) => fields.add(x.name)))
+  const fieldDefs = new Map<string, DataItemIR>()
+  const addFields = (xs?: DataItemIR[]) =>
+    xs?.forEach((x) => {
+      const prev = fieldDefs.get(x.name)
+      if (prev && prev.type !== x.type) errs.push(`Field "${x.name}" dipakai dengan tipe berbeda (${prev.type} dan ${x.type}). Di AlurKerja field bernama sama adalah satu variabel proses; samakan tipenya.`)
+      if ((x.type === 'select' || x.type === 'radio') && (x.options?.length ?? 0) < 2) errs.push(`Field ${x.type} "${x.name}" wajib punya minimal 2 options.`)
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(x.name)) errs.push(`Nama field "${x.name}" harus berupa nama variabel (huruf, angka, garis bawah; tanpa spasi), mis. "status_verifikasi".`)
+      if (!prev) fieldDefs.set(x.name, x)
+    })
+  addFields(d.start.inputs)
+  walkAll(d.flow, (e) => addFields(e.inputs))
+  for (const q of d.questions) for (const o of q.options) walkAll(o.flow, (e) => addFields(e.inputs))
+  for (const es of d.eventSubProcesses ?? []) walkAll(es.flow, (e) => addFields(e.inputs))
 
   // Target `next` (loop maupun lompatan maju) membuat elemen tetap terjangkau walau elemen sebelumnya mengakhiri jalur.
   const jumpTargets = new Set<string>()
@@ -81,8 +89,15 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
     else if (a.external) errs.push(`${what} "${e.id}" dikerjakan aktor eksternal "${a.id}". Pihak eksternal adalah pool black-box; pakai message flow, bukan task di lane.`)
     else if (parentIds.has(a.id)) errs.push(`${what} "${e.id}" ditaruh di lane induk "${a.id}". Taruh di salah satu lane anaknya.`)
   }
-  const condOk = (owner: string, c?: { field: string }) => {
-    if (c && !fields.has(c.field)) errs.push(`Kondisi di "${owner}" memakai field "${c.field}" yang tidak ada di inputs task mana pun. Tambahkan field itu ke inputs task sebelum gateway.`)
+  const condOk = (owner: string, c?: { field: string; value?: unknown }) => {
+    if (!c) return
+    const f = fieldDefs.get(c.field)
+    if (!f) return void errs.push(`Kondisi di "${owner}" memakai field "${c.field}" yang tidak ada di inputs task mana pun. Tambahkan field itu ke inputs task sebelum gateway.`)
+    // Nilai kondisi harus cocok dengan key opsi form, karena AlurKerja menyimpan key opsi sebagai nilai variabel.
+    if ((f.type === 'select' || f.type === 'radio') && f.options?.length && !f.options.map(String).includes(String(c.value)))
+      errs.push(`Kondisi di "${owner}" membandingkan "${c.field}" dengan "${String(c.value)}", padahal options field itu: ${f.options.map((o) => `"${o}"`).join(', ')}. Pakai salah satu nilai options persis.`)
+    if (f.type === 'checkbox' && !['true', 'false'].includes(String(c.value).toLowerCase())) errs.push(`Kondisi di "${owner}": field checkbox "${c.field}" hanya bernilai true/false.`)
+    if (f.type === 'number' && isNaN(Number(c.value))) errs.push(`Kondisi di "${owner}": field number "${c.field}" harus dibandingkan dengan angka, bukan "${String(c.value)}".`)
   }
   const triggerOk = (pos: keyof typeof VALID, e: { id: string; trigger?: EventTrigger; triggers?: EventTrigger[]; timer?: unknown; condition?: unknown }) => {
     const t = e.trigger ?? 'none'
@@ -90,7 +105,7 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
     if (t === 'timer' && !e.timer) errs.push(`Event "${e.id}" bertrigger timer wajib punya timer {type, value ISO 8601}.`)
     if (t === 'conditional' && !e.condition) errs.push(`Event "${e.id}" bertrigger conditional wajib punya condition.`)
     if ((t === 'multiple' || t === 'parallelMultiple') && (e.triggers?.length ?? 0) < 2) errs.push(`Event "${e.id}" bertrigger ${t} wajib punya minimal 2 triggers.`)
-    if (e.condition) condOk(e.id, e.condition as { field: string })
+    if (e.condition) condOk(e.id, e.condition as { field: string; value?: unknown })
   }
 
   /** Cek satu urutan; kembalikan true bila alur bisa "jatuh" ke elemen sesudahnya. */
@@ -267,7 +282,10 @@ export function validateDraft(d: ProcessDraft, segmentIds: string[]): string[] {
       else if (!users.has(e.actorId)) users.set(e.actorId, e.id)
     })
   scan(d.flow)
-  for (const es of d.eventSubProcesses ?? []) (workers.add(es.actorId), scan(es.flow))
+  for (const es of d.eventSubProcesses ?? []) {
+    workers.add(es.actorId)
+    scan(es.flow)
+  }
   for (const q of d.questions) for (const o of q.options) scan(o.flow)
   const first = d.flow[0]
   if (!(first && ['task', 'subProcess', 'callActivity'].includes(first.kind)) && !users.has(d.start.actorId)) users.set(d.start.actorId, d.start.id)

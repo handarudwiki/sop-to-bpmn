@@ -21,15 +21,29 @@ export const varName = (s: string) =>
     .replace(/^_+|_+$/g, '')
     .replace(/^(\d)/, '_$1') || 'field'
 
-export const toCond = (c?: ConditionIR): Condition | undefined =>
-  c ? { field: varName(c.field), op: OPS[c.op] ?? '==', value: c.value } : undefined
+/**
+ * Kondisi IR → kondisi graph. Nilai disesuaikan dengan tipe field form-nya, karena AlurKerja menyimpan
+ * select/radio/text sebagai string, number sebagai angka, dan checkbox sebagai boolean.
+ */
+export const toCond = (c?: ConditionIR, types?: Map<string, DataItemIR['type']>): Condition | undefined => {
+  if (!c) return undefined
+  const t = types?.get(varName(c.field))
+  let value = c.value
+  if (t === 'number' && typeof value === 'string' && value.trim() !== '' && !isNaN(Number(value))) value = Number(value)
+  else if (t === 'checkbox' && typeof value !== 'boolean') value = String(value).toLowerCase() === 'true' || String(value).toLowerCase() === 'ya'
+  else if (t && t !== 'number' && t !== 'checkbox') value = String(value)
+  return { field: varName(c.field), op: OPS[c.op] ?? '==', value }
+}
 
 const FIELD: Record<DataItemIR['type'], FieldType> = {
   text: 'INPUT_TEXT',
   longtext: 'INPUT_TEXTAREA',
   number: 'INPUT_NUMBER',
   date: 'INPUT_DATE',
+  email: 'INPUT_EMAIL',
   select: 'INPUT_SELECT',
+  radio: 'INPUT_RADIO',
+  checkbox: 'INPUT_CHECKBOX',
   file: 'INPUT_FILE_UPLOAD',
 }
 const toForm = (inputs?: DataItemIR[]): FormField[] | undefined =>
@@ -39,7 +53,8 @@ const toForm = (inputs?: DataItemIR[]): FormField[] | undefined =>
         label: d.label || d.name,
         type: FIELD[d.type] ?? 'INPUT_TEXT',
         required: d.required,
-        options: d.type === 'select' ? (d.options ?? []).map((o) => String(o)) : undefined,
+        options: d.type === 'select' || d.type === 'radio' ? (d.options ?? []).map((o) => String(o)) : undefined,
+        currency: d.type === 'number' && d.currency ? true : undefined,
         refs: d.sourceRefs,
       }))
     : undefined
@@ -175,6 +190,7 @@ interface Ctx {
   ids: Set<string>
   entry: Map<string, string> // IR id → node id (target untuk `next`)
   flowSeq: { n: number }
+  fieldTypes: Map<string, DataItemIR['type']> // nama variabel field → tipe
 }
 
 class Builder {
@@ -308,7 +324,7 @@ class Builder {
             trigger: trig,
             triggers: el.triggers,
             timer: el.timer,
-            condition: toCond(el.condition),
+            condition: toCond(el.condition, this.ctx.fieldTypes),
             linkName: el.linkName ?? (trig === 'link' ? el.name : undefined),
             code: el.code,
           },
@@ -342,7 +358,7 @@ class Builder {
           const start: Exit = {
             from: split,
             label: br.label,
-            cond: type === 'and' || type === 'eventBased' ? undefined : toCond(br.condition),
+            cond: type === 'and' || type === 'eventBased' ? undefined : toCond(br.condition, this.ctx.fieldTypes),
             isDefault: br.isDefault || br === autoDefault,
             refs: br.sourceRefs,
             by: elBy,
@@ -404,7 +420,7 @@ class Builder {
       triggers: bd.triggers,
       interrupting: bd.trigger === 'error' || bd.trigger === 'cancel' || bd.trigger === 'compensation' ? true : bd.interrupting,
       timer: bd.timer,
-      condition: toCond(bd.condition),
+      condition: toCond(bd.condition, this.ctx.fieldTypes),
       code: bd.code,
     })
     this.ctx.entry.set(bd.id, id)
@@ -475,6 +491,7 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
     ids: new Set(),
     entry: new Map(),
     flowSeq: { n: 0 },
+    fieldTypes: collectFieldTypes(draft),
   }
   const internalActors = draft.actors.filter((a) => !a.external)
   const externalActors = draft.actors.filter((a) => a.external)
@@ -523,7 +540,7 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
     trigger: st.trigger,
     triggers: st.triggers,
     timer: st.timer,
-    condition: toCond(st.condition),
+    condition: toCond(st.condition, ctx.fieldTypes),
     form: toForm(st.inputs),
   })
   ctx.entry.set(st.id, startId)
@@ -555,7 +572,7 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
         trigger: es.trigger,
         interrupting: es.interrupting,
         timer: es.timer,
-        condition: toCond(es.condition),
+        condition: toCond(es.condition, ctx.fieldTypes),
         code: es.code,
         refs: es.sourceRefs,
       }),
@@ -667,6 +684,7 @@ export function compileDraft(draft0: ProcessDraft, answers: Answers, orgRoles: s
   finalLanes.sort((a, z) => Number(startChain.has(z.id)) - Number(startChain.has(a.id)))
 
   addExecWarnings(b.nodes, ctx.warnings)
+  inheritReadonlyFields({ nodes: b.nodes, edges: b.edges }, [])
   return {
     graph: { lanes: finalLanes, pools, nodes: b.nodes, edges: b.edges, msgs, assocs: b.assocs, groups },
     warnings: [...ctx.warnings],
@@ -696,4 +714,60 @@ function addExecWarnings(nodes: PNode[], w: Set<string>) {
   if (loop.length) w.add(`Marker loop standar ${list(loop)} diabaikan Camunda 7; pertimbangkan multi-instance atau gateway loop.`)
   const impl = has((n) => n.kind === 'task' && ['service', 'send', 'script', 'businessRule'].includes(n.taskType ?? ''))
   if (impl.length) w.add(`Task otomatis ${list(impl)} diberi implementasi placeholder (external task / skrip / decisionRef). Lengkapi di Studio.`)
+}
+
+function collectFieldTypes(d: ProcessDraft): Map<string, DataItemIR['type']> {
+  const m = new Map<string, DataItemIR['type']>()
+  const add = (xs?: DataItemIR[]) => xs?.forEach((x) => m.set(varName(x.name), x.type))
+  add(d.start.inputs)
+  walk(d.flow, (e) => add(e.inputs))
+  for (const es of d.eventSubProcesses ?? []) walk(es.flow, (e) => add(e.inputs))
+  return m
+}
+
+const isUserTask = (n: PNode) => n.kind === 'task' && (n.taskType ?? 'user') === 'user'
+
+/**
+ * Pola form AlurKerja (template resmi & contract.bpmn): user task menampilkan ulang field dari langkah sebelumnya
+ * sebagai read-only di atas field miliknya sendiri, supaya pelaksana melihat data yang ia proses.
+ * Field yang diisi ulang di task ini (nama sama) tetap editable dan tidak diduplikasi.
+ */
+function inheritReadonlyFields(g: Pick<Graph, 'nodes' | 'edges'>, inherited: FormField[]) {
+  const own = new Map(g.nodes.map((n) => [n.id, (n.form ?? []).filter((f) => !f.readonly)]))
+  const pred = new Map<string, string[]>()
+  const link = (from: string, to: string) => pred.set(to, [...(pred.get(to) ?? []), from])
+  for (const e of g.edges) link(e.from, e.to)
+  for (const n of g.nodes) if (n.kind === 'boundary' && n.attachedTo) link(n.attachedTo, n.id)
+  const pos = new Map(g.nodes.map((n, i) => [n.id, [n.col, n.row ?? 0, i]]))
+  const upstreamFields = (id: string): FormField[] => {
+    const seen = new Set<string>()
+    const q = [...(pred.get(id) ?? [])]
+    while (q.length) {
+      const x = q.shift()!
+      if (seen.has(x) || x === id) continue
+      seen.add(x)
+      q.push(...(pred.get(x) ?? []))
+    }
+    const order = [...seen].sort((a, z) => {
+      const [ac, ar, ai] = pos.get(a) ?? [0, 0, 0]
+      const [zc, zr, zi] = pos.get(z) ?? [0, 0, 0]
+      return ac - zc || ar - zr || ai - zi
+    })
+    return [...inherited, ...order.flatMap((x) => own.get(x) ?? [])]
+  }
+  for (const n of g.nodes) {
+    const up = upstreamFields(n.id)
+    if (isUserTask(n)) {
+      const mine = own.get(n.id) ?? []
+      const names = new Set(mine.map((f) => f.name))
+      const ro: FormField[] = []
+      for (const f of up) {
+        if (names.has(f.name)) continue
+        names.add(f.name)
+        ro.push({ ...f, readonly: true })
+      }
+      if (ro.length || mine.length) n.form = [...ro, ...mine]
+    }
+    if (n.children) inheritReadonlyFields(n.children, up)
+  }
 }

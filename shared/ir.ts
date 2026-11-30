@@ -17,12 +17,17 @@ export const TimerIR = z.object({
   value: z.string(),
 })
 
+// Tipe field mengikuti form AlurKerja: text, textarea, number, date, email, select, radio, checkbox, file upload.
+export const FIELD_KINDS = ['text', 'longtext', 'number', 'date', 'email', 'select', 'radio', 'checkbox', 'file'] as const
+
 export const DataItemIR = z.object({
   name: z.string(),
   label: z.string(),
-  type: z.enum(['text', 'longtext', 'number', 'date', 'select', 'file']),
+  type: z.enum(FIELD_KINDS),
   required: z.boolean(),
   options: z.array(z.string()).optional(),
+  /** Untuk type number: nilai uang (Rupiah). */
+  currency: z.boolean().optional(),
   sourceRefs: refs,
 })
 export type DataItemIR = z.infer<typeof DataItemIR>

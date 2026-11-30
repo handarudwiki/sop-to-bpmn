@@ -3,7 +3,7 @@
 // - properti non-rekursif selalu required, nilai kosong = null;
 // - atribut per jenis elemen dikelompokkan (task / event / gateway / sub) supaya cabang grammar sedikit;
 // - hanya array rekursif (flow, branches, boundaryEvents) yang opsional (syarat ref loop di Gemini).
-import type { BoundaryIR, BranchIR, FlowElementIR, ProcessDraft } from '../shared/ir'
+import { FIELD_KINDS, type BoundaryIR, type BranchIR, type FlowElementIR, type ProcessDraft } from '../shared/ir'
 import { EVENT_TRIGGERS, GATEWAY_KINDS, TASK_TYPES } from '../shared/types'
 
 const S = { type: 'string' }
@@ -24,7 +24,7 @@ const $defs = {
   trigger: { type: 'string', enum: [...EVENT_TRIGGERS] },
   timer: nObj({ type: { type: 'string', enum: ['duration', 'date', 'cycle'] }, value: S }),
   cond: nObj({ field: S, op: { type: 'string', enum: ['eq', 'ne', 'gt', 'ge', 'lt', 'le'] }, value: S }),
-  field: obj({ name: S, label: S, type: { type: 'string', enum: ['text', 'longtext', 'number', 'date', 'select', 'file'] }, required: { type: 'boolean' }, options: nStrs, sourceRefs: refs }),
+  field: obj({ name: S, label: S, type: { type: 'string', enum: [...FIELD_KINDS] }, required: { type: 'boolean' }, options: nStrs, currency: nB, sourceRefs: refs }),
   actor: obj({ id: S, name: S, external: { type: 'boolean' }, parentId: nS, orgRole: nS, matchScore: { type: ['number', 'null'] }, matchReason: nS, sourceRefs: refs }),
   ev: obj({
     trigger: ref('trigger'),

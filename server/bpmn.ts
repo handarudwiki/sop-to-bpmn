@@ -11,40 +11,55 @@ export interface XmlContext {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+// Isi elemen teks (ekspresi kondisi): cukup & dan <, supaya tertulis seperti di Studio: ${proposal=="revisi"}.
+const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 // alurkerja:form wajib memakai &#34; (bukan &quot;) agar bisa di-deploy.
 const encForm = (v: unknown) => JSON.stringify(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&#34;')
 
+// Bentuk field mengikuti form yang dibuat AlurKerja Studio (skill alurkerja-form, hibah-ekraf-template.bpmn, contract.bpmn).
+const optionsOf = (f: FormField) => ({
+  url: '',
+  method: '',
+  option_key: 'key',
+  option_label: 'label',
+  options: (f.options ?? []).map((o) => ({ key: o, label: o ? o[0].toUpperCase() + o.slice(1) : o })),
+})
+const NO_DATE_LIMIT = { minDate: { fromField: false, isToday: false, value: '' }, maxDate: { fromField: false, isToday: false, value: null } }
+
 function fieldJson(f: FormField) {
-  const base = {
-    label: { en: f.label, id: f.label },
-    name: f.name,
-    tooltip: { enable: false, message: '' },
-    disabled: false,
-    constraints: { required: f.required },
+  const label = { en: f.label, id: f.label }
+  const tooltip = { enable: false, message: '' }
+  const disabled = !!f.readonly
+  const constraints = f.required ? { required: true } : {}
+  // Field read-only dari langkah sebelumnya: pola Studio menambahkan logic `nama==""`.
+  const logic = f.readonly ? { logic: { expression: `${f.name}==""` } } : {}
+  if (f.type === 'INPUT_FILE_UPLOAD')
+    return { ui_type: 'INPUT_FILE_UPLOAD', label, name: f.name, tooltip, disabled, multiple_file: false, max_file_size: '50', extensions: 'jpg,png,pdf,docx,xlsx', constraints, ...logic }
+  const input = { label, name: f.name, form_field_type: f.type, ui_type: 'INPUT' }
+  switch (f.type) {
+    case 'INPUT_SELECT':
+      return { ...input, placeholder: 'Select...', tooltip, defaultValue: null, select_searchable: false, multiple: false, disabled, select_options: optionsOf(f), constraints, ...logic }
+    case 'INPUT_RADIO':
+      return { ...input, orientation: 'horizontal', defaultValue: null, tooltip, disabled, select_options: optionsOf(f), constraints, ...logic }
+    case 'INPUT_DATE':
+      return { ...input, placeholder: '', format: 'dd/MM/yyyy', dateValidation: NO_DATE_LIMIT, defaultValue: null, tooltip, disabled, constraints, ...logic }
+    case 'INPUT_NUMBER':
+      return {
+        ...input,
+        placeholder: '',
+        defaultValue: null,
+        tooltip,
+        disabled,
+        separator: f.currency ? { currency: 'Rp', separator: { type: 'separator_thousand', thousand: ',', decimal: '' } } : { currency: '', separator: { type: '', thousand: '', decimal: '' } },
+        constraints,
+        ...logic,
+      }
+    case 'INPUT_CHECKBOX':
+      return { ...input, defaultValue: null, tooltip, disabled, constraints, ...logic }
+    default: // INPUT_TEXT, INPUT_TEXTAREA, INPUT_EMAIL
+      return { ...input, placeholder: '', defaultValue: null, tooltip, disabled, constraints, ...logic }
   }
-  if (f.type === 'INPUT_FILE_UPLOAD') {
-    return { ...base, ui_type: 'INPUT_FILE_UPLOAD', multiple_file: false, max_file_size: '10', extensions: 'pdf' }
-  }
-  if (f.type === 'INPUT_SELECT') {
-    return {
-      ...base,
-      form_field_type: 'INPUT_SELECT',
-      ui_type: 'INPUT',
-      placeholder: 'Select...',
-      defaultValue: null,
-      select_searchable: false,
-      multiple: false,
-      select_options: {
-        url: '',
-        method: '',
-        option_key: 'key',
-        option_label: 'label',
-        options: (f.options ?? []).map((o) => ({ key: o, label: o ? o[0].toUpperCase() + o.slice(1) : o })),
-      },
-    }
-  }
-  return { ...base, form_field_type: f.type, ui_type: 'INPUT', placeholder: '', defaultValue: null }
 }
 
 function formAttr(n: PNode) {
@@ -69,8 +84,9 @@ function formAttr(n: PNode) {
   return ` alurkerja:form="${encForm(form)}"`
 }
 
+// Gaya ekspresi AlurKerja: ${proposal=="revisi"}, ${nominal>50000000}, ${setuju==true}.
 const condExpr = (c: NonNullable<PNode['condition']>) =>
-  `\${${c.field} ${c.op} ${typeof c.value === 'string' ? `'${c.value.replace(/'/g, "\\'")}'` : String(c.value)}}`
+  `\${${c.field}${c.op}${typeof c.value === 'string' ? JSON.stringify(c.value) : String(c.value)}}`
 
 const pad = (n: number) => ' '.repeat(n)
 
@@ -130,7 +146,7 @@ export function toBpmnXml(ctx: XmlContext, g: Graph): string {
         const expr = n.condition ? condExpr(n.condition) : `\${${varName(n.id)}_kondisi}`
         out.push(
           `${p}<bpmn:conditionalEventDefinition id="${n.id}_ced">`,
-          `${p}  <bpmn:condition xsi:type="bpmn:tFormalExpression">${esc(expr)}</bpmn:condition>`,
+          `${p}  <bpmn:condition xsi:type="bpmn:tFormalExpression">${escText(expr)}</bpmn:condition>`,
           `${p}</bpmn:conditionalEventDefinition>`,
         )
       } else if (t === 'compensation') out.push(`${p}<bpmn:compensateEventDefinition id="${n.id}_cpd" />`)
@@ -301,7 +317,7 @@ export function toBpmnXml(ctx: XmlContext, g: Graph): string {
       if (f.cond) {
         out.push(
           `${p}<bpmn:sequenceFlow id="${f.id}"${name} sourceRef="${f.from}" targetRef="${f.to}">`,
-          `${p}  <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${esc(condExpr(f.cond))}</bpmn:conditionExpression>`,
+          `${p}  <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${escText(condExpr(f.cond))}</bpmn:conditionExpression>`,
           `${p}</bpmn:sequenceFlow>`,
         )
       } else out.push(`${p}<bpmn:sequenceFlow id="${f.id}"${name} sourceRef="${f.from}" targetRef="${f.to}" />`)

@@ -31,7 +31,9 @@ for (const answers of [{}, { q1: 'a' }, { q1: 'b' }]) {
   if (dangling.length) console.log(dangling)
   console.log('compiler:', warnings)
   console.log('tag BPMN:', tags.join(' '))
-  failed ||= mw.length > 0 || dangling.length > 0
+  const formIssues = checkForms(xml)
+  if (formIssues.length) console.log('form tidak sesuai format AlurKerja:', formIssues.slice(0, 10))
+  failed ||= mw.length > 0 || dangling.length > 0 || formIssues.length > 0
   const out = process.argv[process.argv.indexOf('--write') + 1]
   if (process.argv.includes('--write') && out) writeFileSync(out, xml)
 }
@@ -40,3 +42,54 @@ if (process.argv.includes('--extraction')) {
   writeFileSync(process.argv[process.argv.indexOf('--extraction') + 1], JSON.stringify(ex))
 }
 if (failed) process.exit(1)
+
+/**
+ * Kunci field per tipe, sesuai form yang dibuat AlurKerja Studio (contract.bpmn di alurkerja-id/app-v2 dan skill alurkerja-form).
+ * `logic` boleh ada di tipe mana pun.
+ */
+function checkForms(xml: string): string[] {
+  const base = ['label', 'name', 'form_field_type', 'ui_type', 'defaultValue', 'tooltip', 'disabled', 'constraints']
+  const KEYS: Record<string, string[]> = {
+    INPUT_TEXT: [...base, 'placeholder'],
+    INPUT_TEXTAREA: [...base, 'placeholder'],
+    INPUT_EMAIL: [...base, 'placeholder'],
+    INPUT_NUMBER: [...base, 'placeholder', 'separator'],
+    INPUT_DATE: [...base, 'placeholder', 'format', 'dateValidation'],
+    INPUT_SELECT: [...base, 'placeholder', 'select_searchable', 'multiple', 'select_options'],
+    INPUT_RADIO: [...base, 'orientation', 'select_options'],
+    INPUT_CHECKBOX: base,
+    INPUT_FILE_UPLOAD: ['ui_type', 'label', 'name', 'tooltip', 'disabled', 'multiple_file', 'max_file_size', 'extensions', 'constraints'],
+  }
+  const issues: string[] = []
+  if (xml.includes('alurkerja:form') && !xml.includes('xmlns:alurkerja="http://alurkerja.id/schema/bpmn"')) issues.push('namespace alurkerja tidak ada')
+  for (const m of xml.matchAll(/<bpmn:(\w+) id="([^"]+)"[^>]*? alurkerja:form="([^"]*)"/g)) {
+    const [, tag, id, raw] = m
+    if (raw.includes('&quot;')) issues.push(`${id}: form memakai &quot; (harus &#34;)`)
+    const form = JSON.parse(raw.replace(/&#34;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&'))
+    const main = form[0]
+    if (main?.ui_type !== 'MAIN_DIV' || main.children?.[0]?.ui_type !== 'FORM_MAIN' || main.children[0].children?.[0]?.ui_type !== 'DIV') issues.push(`${id}: struktur bukan MAIN_DIV → FORM_MAIN → DIV`)
+    const fields = main?.children?.[0]?.children?.[0]?.children ?? []
+    let seenEditable = false
+    for (const f of fields) {
+      const type = f.form_field_type ?? f.ui_type
+      const want = KEYS[type]
+      if (!want) {
+        issues.push(`${id}.${f.name}: tipe ${type} tidak dikenal`)
+        continue
+      }
+      const got = Object.keys(f).filter((k) => k !== 'logic').sort()
+      const exp = [...want].sort()
+      if (got.join() !== exp.join()) issues.push(`${id}.${f.name} (${type}): kunci ${got.join(',')} ≠ ${exp.join(',')}`)
+      if (typeof f.label?.en !== 'string' || typeof f.label?.id !== 'string') issues.push(`${id}.${f.name}: label harus {en, id}`)
+      if (f.disabled && f.logic?.expression !== `${f.name}==""`) issues.push(`${id}.${f.name}: field read-only harus memakai logic ${f.name}==""`)
+      if (f.disabled && seenEditable) issues.push(`${id}.${f.name}: field read-only harus di atas field editable`)
+      if (!f.disabled) seenEditable = true
+      if (type === 'INPUT_DATE' && f.format !== 'dd/MM/yyyy') issues.push(`${id}.${f.name}: format tanggal harus dd/MM/yyyy`)
+    }
+    if (tag === 'userTask' && !/camunda:assignee="\$\{initiator\}"/.test(m[0])) issues.push(`${id}: user task tanpa camunda:assignee`)
+  }
+  for (const m of xml.matchAll(/<bpmn:userTask id="([^"]+)"[\s\S]*?<\/bpmn:userTask>/g))
+    for (const ev of ['create', 'assignment', 'update', 'complete'])
+      if (!m[0].includes(`delegateExpression="\${globalTaskListener}" event="${ev}"`)) issues.push(`${m[1]}: taskListener ${ev} tidak ada`)
+  return issues
+}

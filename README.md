@@ -95,7 +95,7 @@ Mengikuti kategori di [bpmn.id/docs/referensi/notasi](https://bpmn.id/docs/refer
 - **Flow:** sequence (normal, conditional, default), message flow, association, data input/output association.
 - **Artifact:** data object (state, input/output, collection), data store, text annotation, group.
 
-Catatan ekspor: hanya user task yang diberi `alurkerja:form`, assignee, dan task listener. Service/send task diekspor sebagai external task (`camunda:topic`), script task dengan skrip placeholder, business rule task dengan `camunda:decisionRef`. Notasi yang tidak dieksekusi Camunda 7 (complex gateway, ad-hoc, event multiple, loop standar) tetap diekspor dan ditandai di panel "catatan sebelum deploy".
+Catatan ekspor: hanya user task yang diberi `alurkerja:form`, assignee, dan task listener. Format form mengikuti yang dibuat Studio (skill `alurkerja-form` dan `contract.bpmn` di repo alurkerja-id): tipe field text, textarea, number (separator Rupiah), date (`dd/MM/yyyy`), email, select, radio, checkbox, dan file upload; field dari langkah sebelumnya ditampilkan ulang sebagai read-only (`disabled` + `logic`); kondisi gateway ditulis `${field=="nilai"}` dan nilainya wajib salah satu key opsi field. `npm run check:notation` memeriksa setiap field terhadap format itu. Service/send task diekspor sebagai external task (`camunda:topic`), script task dengan skrip placeholder, business rule task dengan `camunda:decisionRef`. Notasi yang tidak dieksekusi Camunda 7 (complex gateway, ad-hoc, event multiple, loop standar) tetap diekspor dan ditandai di panel "catatan sebelum deploy".
 
 ## Pengecekan
 

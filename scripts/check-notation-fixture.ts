@@ -31,7 +31,12 @@ export const fixture: ProcessDraft = {
       sla: '15 menit',
       inputs: [
         { name: 'lengkap', label: 'Lengkap?', type: 'select', required: true, options: ['ya', 'tidak'], sourceRefs: R('S2') },
-        { name: 'nominal', label: 'Nominal', type: 'number', required: true, sourceRefs: R('S2') },
+        { name: 'nominal', label: 'Nominal', type: 'number', currency: true, required: true, sourceRefs: R('S2') },
+        { name: 'email_pemohon', label: 'Email Pemohon', type: 'email', required: true, sourceRefs: R('S2') },
+        { name: 'tanggal_pengajuan', label: 'Tanggal Pengajuan', type: 'date', required: true, sourceRefs: R('S2') },
+        { name: 'jaminan', label: 'Ada Jaminan?', type: 'radio', required: true, options: ['ya', 'tidak'], sourceRefs: R('S2') },
+        { name: 'setuju_syarat', label: 'Setuju Syarat & Ketentuan', type: 'checkbox', required: false, sourceRefs: R('S2') },
+        { name: 'catatan', label: 'Catatan', type: 'longtext', required: false, sourceRefs: R('S2') },
       ],
       writes: ['do_form'],
       boundaryEvents: [

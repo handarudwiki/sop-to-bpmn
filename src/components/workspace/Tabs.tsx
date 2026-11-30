@@ -1,4 +1,4 @@
-import { Check, Copy, Download, Upload } from 'lucide-react'
+import { Check, Copy, Download, Lock, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { isGateway, type FormField, type Graph, type PNode } from '@shared/types'
 import { kindLabel, TASK_LABEL } from '../../lib/notation'
@@ -7,11 +7,18 @@ function FieldPreview({ f }: { f: FormField }) {
   if (f.type === 'INPUT_FILE_UPLOAD') {
     return (
       <div className="flex items-center gap-2 rounded-[var(--radius-ctl)] border border-dashed border-rule-2 bg-paper px-3 py-2.5 text-[12.5px] text-muted">
-        <Upload size={14} aria-hidden="true" /> Unggah PDF, maks. 10 MB
+        <Upload size={14} aria-hidden="true" /> Unggah jpg, png, pdf, docx, xlsx · maks. 50 MB
       </div>
     )
   }
-  if (f.type === 'INPUT_SELECT') {
+  if (f.type === 'INPUT_CHECKBOX') {
+    return <div className="size-4 rounded-[4px] border border-rule-2 bg-surface" />
+  }
+  if (f.type === 'INPUT_NUMBER' || f.type === 'INPUT_DATE' || f.type === 'INPUT_EMAIL') {
+    const hint = f.type === 'INPUT_DATE' ? 'dd/MM/yyyy' : f.type === 'INPUT_EMAIL' ? 'nama@contoh.com' : f.currency ? 'Rp 0' : '0'
+    return <div className="flex h-9 items-center rounded-[var(--radius-ctl)] border border-rule-2 bg-surface px-3 font-mono text-[12px] text-faint">{hint}</div>
+  }
+  if (f.type === 'INPUT_SELECT' || f.type === 'INPUT_RADIO') {
     return (
       <div className="flex flex-wrap gap-2">
         {(f.options ?? []).map((o) => (
@@ -25,7 +32,7 @@ function FieldPreview({ f }: { f: FormField }) {
   return <div className={`rounded-[var(--radius-ctl)] border border-rule-2 bg-surface ${f.type === 'INPUT_TEXTAREA' ? 'h-14' : 'h-9'}`} />
 }
 
-const fmt = (v: unknown) => (typeof v === 'string' ? `'${v}'` : String(v))
+const fmt = (v: unknown) => (typeof v === 'string' ? JSON.stringify(v) : String(v))
 
 export function FormTab({ graph }: { graph: Graph }) {
   const tasks = graph.nodes.filter((n) => n.form?.length)
@@ -33,8 +40,8 @@ export function FormTab({ graph }: { graph: Graph }) {
   return (
     <div className="p-4 sm:p-5">
       <p className="mb-4 max-w-[52rem] text-[13.5px] text-ink-2">
-        Field dibuat hanya untuk start event dan user task yang memasukkan data. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya, sesuai
-        aturan <span className="font-mono text-[12.5px]">alurkerja:form</span>.
+        Field dibuat untuk start event dan user task, dengan format <span className="font-mono text-[12.5px]">alurkerja:form</span> yang sama dengan Studio. Data dari langkah
+        sebelumnya tampil read-only (ikon gembok) di atas field yang diisi di langkah itu. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya.
       </p>
       {!tasks.length && <p className="text-[13.5px] text-muted">Tidak ada task yang memerlukan form.</p>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
@@ -48,11 +55,12 @@ export function FormTab({ graph }: { graph: Graph }) {
               {t.form!.map((f) => {
                 const cond = condFields.get(f.name)
                 return (
-                  <div key={f.name}>
+                  <div key={f.name} className={f.readonly ? 'opacity-70' : undefined}>
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-medium text-ink">
+                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink">
+                        {f.readonly && <Lock size={11} className="text-muted" aria-label="Read-only dari langkah sebelumnya" />}
                         {f.label}
-                        {f.required && <span className="ml-0.5 text-accent">*</span>}
+                        {f.required && !f.readonly && <span className="ml-0.5 text-accent">*</span>}
                       </span>
                       <span className="font-mono text-[10px] text-faint">{f.type}</span>
                     </div>
