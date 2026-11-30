@@ -1,5 +1,7 @@
-import { Check, Copy, Download, Upload } from 'lucide-react'
+import { AlertTriangle, Check, CircleCheck, Copy, Download, Upload, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { formFields } from '../../lib/bpmn'
+import type { Issue } from '../../lib/preflight'
 import type { FormField, Graph, Scenario } from '../../lib/types'
 
 function FieldPreview({ f }: { f: FormField }) {
@@ -25,23 +27,27 @@ function FieldPreview({ f }: { f: FormField }) {
 }
 
 export function FormTab({ graph }: { graph: Graph }) {
-  const tasks = graph.nodes.filter((n) => n.form?.length)
+  const tasks = graph.nodes.filter((n) => n.kind === 'start' || n.kind === 'task')
   const condFields = new Map(graph.edges.filter((e) => e.cond).map((e) => [e.cond!.field, e]))
   return (
     <div className="p-4 sm:p-5">
       <p className="mb-4 max-w-[52rem] text-[13.5px] text-ink-2">
-        Field dibuat hanya untuk task yang memasukkan data. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya, sesuai
-        aturan <span className="font-mono text-[12.5px]">alurkerja:form</span>.
+        Setiap user task dan start event diberi form, syarat Cek Siap Deploy AlurKerja. Field bertanda <span className="font-mono text-[12.5px]">bawaan</span>{' '}
+        tidak punya sumber di SOP. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya, sesuai aturan{' '}
+        <span className="font-mono text-[12.5px]">alurkerja:form</span>.
       </p>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {tasks.map((t) => (
           <article key={t.id} className="min-w-0 rounded-[var(--radius-card)] border border-rule bg-paper">
             <header className="flex items-center justify-between gap-2 border-b border-rule px-4 py-3">
               <h3 className="text-[15px] font-semibold">{t.label}</h3>
-              <span className="font-mono text-[10.5px] text-muted">user task</span>
+              <span className="font-mono text-[10.5px] text-muted">
+                {t.kind === 'start' ? 'start event' : 'user task'}
+                {!t.form?.length && ' · bawaan'}
+              </span>
             </header>
             <div className="space-y-4 p-4">
-              {t.form!.map((f) => {
+              {formFields(t).map((f) => {
                 const cond = condFields.get(f.name)
                 return (
                   <div key={f.name}>
@@ -142,7 +148,7 @@ function highlight(xml: string) {
     .replace(/(&lt;\/?)([\w:]+)/g, '$1<span class="text-accent-line">$2</span>')
 }
 
-export function XmlTab({ xml, fileName, onDownload }: { xml: string; fileName: string; onDownload: () => void }) {
+export function XmlTab({ xml, fileName, onDownload, issues }: { xml: string; fileName: string; onDownload: () => void; issues: Issue[] }) {
   const html = useMemo(() => highlight(xml), [xml])
   const [ok, setOk] = useState(false)
   return (
@@ -167,6 +173,7 @@ export function XmlTab({ xml, fileName, onDownload }: { xml: string; fileName: s
           </button>
         </div>
       </div>
+      <Preflight issues={issues} />
       <figure className="overflow-hidden rounded-[var(--radius-card)] border border-graphite-rule bg-graphite">
         <figcaption className="flex items-center justify-between border-b border-graphite-rule px-4 py-2.5 font-mono text-[11.5px] text-on-graphite-2">
           <span>{fileName}</span>
@@ -178,5 +185,37 @@ export function XmlTab({ xml, fileName, onDownload }: { xml: string; fileName: s
         />
       </figure>
     </div>
+  )
+}
+
+function Preflight({ issues }: { issues: Issue[] }) {
+  const errors = issues.filter((i) => i.level === 'error')
+  const ordered = [...errors, ...issues.filter((i) => i.level === 'warning')]
+  return (
+    <section
+      aria-label="Pemeriksaan siap deploy"
+      className={`mb-4 rounded-[var(--radius-card)] border px-4 py-3 ${errors.length ? 'border-rule-2 bg-warn-soft' : 'border-rule bg-ok-soft'}`}
+    >
+      <p className={`flex items-center gap-2 text-[14px] font-semibold ${errors.length ? 'text-warn-ink' : 'text-ok'}`}>
+        {errors.length ? <AlertTriangle size={16} aria-hidden="true" /> : <CircleCheck size={16} aria-hidden="true" />}
+        {errors.length
+          ? `Draf: ${errors.length} hal harus diselesaikan sebelum deploy`
+          : 'Siap deploy ke AlurKerja: penerima tugas, form, SLA, pesan, dan dokumentasi sudah lengkap'}
+      </p>
+      {ordered.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {ordered.map((i, k) => (
+            <li key={k} className="flex gap-2 text-[13px] text-ink-2">
+              {i.level === 'error' ? (
+                <XCircle size={14} className="mt-[3px] shrink-0 text-warn-ink" aria-label="Wajib" />
+              ) : (
+                <AlertTriangle size={14} className="mt-[3px] shrink-0 text-muted" aria-label="Saran" />
+              )}
+              <span>{i.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

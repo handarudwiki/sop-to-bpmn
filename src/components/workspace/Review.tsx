@@ -7,6 +7,8 @@ import Diagram from '../Diagram'
 import { buildGraph, graphStats, type Answers } from '../../lib/graph'
 import { layoutGraph } from '../../lib/layout'
 import { toBpmnXml } from '../../lib/bpmn'
+import { preflight } from '../../lib/preflight'
+import { DEMO_ORG } from '../../data/alurkerja'
 import type { Graph, Question, Ref, Scenario } from '../../lib/types'
 import { FormTab, MappingTab, XmlTab } from './Tabs'
 
@@ -19,11 +21,14 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [flashQ, setFlashQ] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('diagram')
+  const [saved, setSaved] = useState<string | null>(null)
 
   const graph = useMemo(() => buildGraph(scenario, answers), [scenario, answers])
   const layout = useMemo(() => layoutGraph(graph), [graph])
   const stats = graphStats(graph)
-  const xml = useMemo(() => toBpmnXml(scenario, graph), [scenario, graph])
+  const xml = useMemo(() => toBpmnXml(scenario, graph, DEMO_ORG), [scenario, graph])
+  const issues = useMemo(() => preflight(scenario, graph, DEMO_ORG), [scenario, graph])
+  const errors = issues.filter((i) => i.level === 'error').length
   const fileName = `${scenario.id === 'kredit' ? 'pengajuan-kredit' : 'penerbitan-surat-keterangan'}.bpmn`
 
   const node = selectedNode ? graph.nodes.find((n) => n.id === selectedNode) : undefined
@@ -37,6 +42,8 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
     a.download = fileName
     a.click()
     URL.revokeObjectURL(a.href)
+    setSaved(fileName)
+    setTimeout(() => setSaved(null), 2800)
   }
 
   const focusQuestion = (qid: string) => {
@@ -52,6 +59,12 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="serif text-[36px] leading-[1.02]">{scenario.processName}</h1>
             <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{scenario.kindLabel}</span>
+            <button
+              onClick={() => setTab('xml')}
+              className={`mono-label rounded-[4px] px-2 py-1 ${errors ? 'bg-warn-soft text-warn-ink' : 'bg-ok-soft text-ok'}`}
+            >
+              {errors ? `Draf · ${errors} masalah` : 'Siap deploy'}
+            </button>
           </div>
           <p className="mt-1 font-mono text-[12px] text-muted">
             Draf dari {scenario.fileName} · {scenario.segments.length} {scenario.kind === 'prosa' ? 'kalimat' : 'baris'} sumber
@@ -154,12 +167,29 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
                 )}
                 {tab === 'form' && <FormTab graph={graph} />}
                 {tab === 'jabatan' && <MappingTab scenario={scenario} graph={graph} />}
-                {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
+                {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} issues={issues} />}
               </motion.div>
             </AnimatePresence>
           </section>
         </div>
       </div>
+      <AnimatePresence>
+        {saved && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.35, ease }}
+            role="status"
+            className="fixed right-6 bottom-6 z-50 flex items-center gap-3 rounded-full bg-ink py-3 pr-5 pl-4 text-[14px] text-accent-ink shadow-float"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ok text-accent-ink">
+              <Check size={14} aria-hidden="true" />
+            </span>
+            {saved} diunduh, siap diunggah ke AlurKerja Studio
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

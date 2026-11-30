@@ -110,6 +110,7 @@ const kredit: Scenario = {
               { id: 'e6a', from: 'n_kembali', to: 'n_tunggu', by: 'q1' },
               { id: 'e6b', from: 'n_tunggu', to: 'n_periksa', label: 'Periksa ulang', route: 'above', by: 'q1' },
             ],
+            addMsgs: [{ id: 'm3', from: 'p_nasabah', to: 'n_tunggu', label: 'Dokumen perbaikan' }],
           },
         },
         {
@@ -269,7 +270,19 @@ const sopAp: Scenario = {
       },
     ],
     nodes: [
-      { id: 's_start', kind: 'start', label: 'Permohonan Masuk', lane: 'l_loket', col: 0, refs: ['R1'] },
+      {
+        id: 's_start',
+        kind: 'start',
+        label: 'Permohonan Masuk',
+        lane: 'l_loket',
+        col: 0,
+        refs: ['R1'],
+        // Dari kolom Kelengkapan baris 1. Nama field sama dengan task berikutnya, jadi unggahannya ikut terisi di sana.
+        form: [
+          { name: 'formulir_permohonan', label: 'Formulir permohonan', type: 'INPUT_FILE_UPLOAD', required: true, refs: ['R1'] },
+          { name: 'fotokopi_ktp', label: 'Fotokopi KTP', type: 'INPUT_FILE_UPLOAD', required: true, refs: ['R1'] },
+        ],
+      },
       {
         id: 's_r1',
         kind: 'task',
@@ -294,9 +307,27 @@ const sopAp: Scenario = {
         form: [{ name: 'berkas_lengkap', label: 'Berkas lengkap?', type: 'INPUT_SELECT', required: true, options: ['ya', 'tidak'], refs: ['R2'] }],
       },
       { id: 's_g1', kind: 'xor', label: 'Berkas Lengkap?', lane: 'l_kasubbag', col: 3, refs: ['R2'] },
-      { id: 's_kembali', kind: 'task', label: 'Kembalikan Berkas ke Pemohon', lane: 'l_kasubbag', col: 4, row: 1, refs: ['R2'] },
+      {
+        id: 's_kembali',
+        kind: 'task',
+        label: 'Kembalikan Berkas ke Pemohon',
+        lane: 'l_kasubbag',
+        col: 4,
+        row: 1,
+        refs: ['R2'],
+        form: [{ name: 'kekurangan_berkas', label: 'Kekurangan berkas', type: 'INPUT_TEXTAREA', required: true, refs: ['R2'] }],
+      },
       { id: 's_q1', kind: 'placeholder', label: 'Lalu apa?', lane: 'l_kasubbag', col: 5, row: 1, refs: [], question: 'q1' },
-      { id: 's_r3', kind: 'task', label: 'Susun Konsep Surat', lane: 'l_loket', col: 4, refs: ['R3'], sla: '1 jam' },
+      {
+        id: 's_r3',
+        kind: 'task',
+        label: 'Susun Konsep Surat',
+        lane: 'l_loket',
+        col: 4,
+        refs: ['R3'],
+        sla: '1 jam',
+        form: [{ name: 'konsep_surat', label: 'Konsep surat', type: 'INPUT_FILE_UPLOAD', required: true, refs: ['R3'] }],
+      },
       { id: 's_r4', kind: 'task', label: 'Paraf Konsep Surat', lane: 'l_kasubbag', col: 5, refs: ['R4'], sla: '30 menit' },
       {
         id: 's_r5',
@@ -309,7 +340,16 @@ const sopAp: Scenario = {
         form: [{ name: 'surat_sesuai', label: 'Surat sudah sesuai?', type: 'INPUT_SELECT', required: true, options: ['ya', 'tidak'], refs: ['R5'] }],
       },
       { id: 's_g2', kind: 'xor', label: 'Surat Sudah Sesuai?', lane: 'l_kadis', col: 7, refs: ['R5'] },
-      { id: 's_r6', kind: 'task', label: 'Serahkan Surat Keterangan', lane: 'l_loket', col: 8, refs: ['R6'], sla: '15 menit' },
+      {
+        id: 's_r6',
+        kind: 'task',
+        label: 'Serahkan Surat Keterangan',
+        lane: 'l_loket',
+        col: 8,
+        refs: ['R6'],
+        sla: '15 menit',
+        form: [{ name: 'surat_keterangan', label: 'Surat keterangan', type: 'INPUT_FILE_UPLOAD', required: true, refs: ['R6'] }],
+      },
       { id: 's_end', kind: 'end', label: 'Surat Diserahkan', lane: 'l_loket', col: 9, refs: ['R6'] },
     ],
     edges: [
@@ -352,6 +392,7 @@ const sopAp: Scenario = {
               { id: 'f6a', from: 's_kembali', to: 's_tunggu', by: 'q1' },
               { id: 'f6b', from: 's_tunggu', to: 's_r2', label: 'Verifikasi ulang', route: 'below', by: 'q1' },
             ],
+            addMsgs: [{ id: 'sm4', from: 'p_pemohon', to: 's_tunggu', label: 'Berkas perbaikan' }],
           },
         },
         {
