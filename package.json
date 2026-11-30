@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check:bpmn": "bun scripts/check-bpmn.ts"
+    "check:bpmn": "bun scripts/check-bpmn.ts",
+    "check:controls": "bun scripts/check-controls.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

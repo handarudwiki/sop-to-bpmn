@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Download, Maximize2, Minus, Plus, RotateCcw, Undo2 } from 'lucide-react'
+import { Check, ChevronRight, CircleCheck, Download, Maximize2, Minus, OctagonX, Plus, RotateCcw, Scale, ShieldAlert, Undo2, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import CountUp from '../rb/CountUp'
 import JellyRadio from '../rb/JellyRadio'
 import Diagram from '../Diagram'
 import { buildGraph, graphStats, type Answers } from '../../lib/graph'
@@ -9,6 +8,7 @@ import { layoutGraph } from '../../lib/layout'
 import { toBpmnXml } from '../../lib/bpmn'
 import { preflight } from '../../lib/preflight'
 import { DEMO_ORG } from '../../data/alurkerja'
+import { withDecisions, type Decision, type Decisions, type Finding } from '../../lib/controls'
 import type { Graph, Question, Ref, Scenario } from '../../lib/types'
 import { FormTab, MappingTab, XmlTab } from './Tabs'
 
@@ -23,7 +23,13 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
   const [tab, setTab] = useState<Tab>('diagram')
   const [saved, setSaved] = useState<string | null>(null)
 
-  const graph = useMemo(() => buildGraph(scenario, answers), [scenario, answers])
+  const [decisions, setDecisions] = useState<Decisions>({})
+  const [focusF, setFocusF] = useState<string | null>(null)
+
+  const base = useMemo(() => buildGraph(scenario, answers), [scenario, answers])
+  const ctl = useMemo(() => withDecisions(scenario, base, decisions), [scenario, base, decisions])
+  const graph = ctl.graph
+  const flagged = useMemo(() => new Set(ctl.open.flatMap((f) => f.nodes)), [ctl])
   const layout = useMemo(() => layoutGraph(graph), [graph])
   const stats = graphStats(graph)
   const xml = useMemo(() => toBpmnXml(scenario, graph, DEMO_ORG), [scenario, graph])
@@ -32,8 +38,27 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
   const fileName = `${scenario.id === 'kredit' ? 'pengajuan-kredit' : 'penerbitan-surat-keterangan'}.bpmn`
 
   const node = selectedNode ? graph.nodes.find((n) => n.id === selectedNode) : undefined
-  const activeRefs = useMemo(() => new Set<Ref>(selectedRef ? [selectedRef] : (node?.refs ?? [])), [selectedRef, node])
-  const openCount = scenario.questions.filter((q) => !answers[q.id]).length
+  const focused = ctl.open.find((f) => f.id === focusF)
+  const activeRefs = useMemo(
+    () => new Set<Ref>(selectedRef ? [selectedRef] : focused ? focused.refs : (node?.refs ?? [])),
+    [selectedRef, focused, node],
+  )
+  const gates: Gate[] = [
+    {
+      id: 'kontrak',
+      label: 'Kontrak AlurKerja',
+      status: errors ? 'bad' : 'ok',
+      detail: errors ? `${errors} masalah` : 'Lolos · 0 error',
+      onClick: () => setTab('xml'),
+    },
+    {
+      id: 'kendali',
+      label: 'Kendali',
+      status: ctl.open.length ? 'warn' : 'ok',
+      detail: ctl.open.length ? `${ctl.open.length} perlu keputusan` : ctl.decided.length ? `${ctl.decided.length} sudah diputuskan` : 'Tidak ada temuan',
+      onClick: () => document.getElementById('antrean')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+    },
+  ]
 
   const download = () => {
     const blob = new Blob([xml], { type: 'application/xml' })
@@ -54,30 +79,21 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-5 card p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="card flex flex-col gap-4 p-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="serif text-[36px] leading-[1.02]">{scenario.processName}</h1>
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{scenario.processName}</h1>
             <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{scenario.kindLabel}</span>
-            <button
-              onClick={() => setTab('xml')}
-              className={`mono-label rounded-[4px] px-2 py-1 ${errors ? 'bg-warn-soft text-warn-ink' : 'bg-ok-soft text-ok'}`}
-            >
-              {errors ? `Draf · ${errors} masalah` : 'Siap deploy'}
-            </button>
           </div>
-          <p className="mt-1 font-mono text-[12px] text-muted">
-            Draf dari {scenario.fileName} · {scenario.segments.length} {scenario.kind === 'prosa' ? 'kalimat' : 'baris'} sumber
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted">
+            <span>{scenario.fileName}</span>
+            <span>
+              {stats.actors} aktor · {stats.tasks} task · {stats.gateways} gateway · {stats.fields} field
+            </span>
+            <span className="rounded-[4px] bg-accent-soft px-1.5 py-0.5 font-semibold text-accent-strong">{stats.tracedPct}% tertelusur</span>
           </p>
         </div>
-        <dl className="grid grid-cols-3 gap-x-6 gap-y-3 sm:grid-cols-6">
-          <Stat label="Aktor" value={stats.actors} />
-          <Stat label="Task" value={stats.tasks} />
-          <Stat label="Gateway" value={stats.gateways} />
-          <Stat label="Field form" value={stats.fields} />
-          <Stat label="Tertelusur" value={stats.tracedPct} suffix="%" accent />
-          <Stat label="Pertanyaan" value={openCount} warn={openCount > 0} />
-        </dl>
+        <GateBar gates={gates} />
         <div className="flex shrink-0 flex-wrap gap-2">
           <button onClick={onRestart} className="btn btn-ghost">
             <RotateCcw size={15} aria-hidden="true" /> Dokumen lain
@@ -88,7 +104,7 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,260px)_minmax(0,1fr)_minmax(0,360px)]">
         <SourcePanel
           scenario={scenario}
           graph={graph}
@@ -100,30 +116,7 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           }}
         />
 
-        <div className="min-w-0 space-y-5">
-          <QuestionsRow
-            questions={scenario.questions}
-            answers={answers}
-            flash={flashQ}
-            onAnswer={(qid, oid) => {
-              setAnswers((a) => ({ ...a, [qid]: oid }))
-              setSelectedNode(null)
-              setSelectedRef(null)
-            }}
-            onUndo={(qid) =>
-              setAnswers((a) => {
-                const next = { ...a }
-                delete next[qid]
-                return next
-              })
-            }
-            onHover={(refs) => {
-              setSelectedNode(null)
-              setSelectedRef(refs?.[0] ?? null)
-            }}
-          />
-
-          <section className="card" aria-label="Hasil">
+          <section className="card min-w-0 xl:self-start" aria-label="Hasil">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-3">
               <JellyRadio
                 items={[
@@ -154,6 +147,7 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
                 {tab === 'diagram' && (
                   <DiagramPanel
                     graph={graph}
+                    flagged={flagged}
                     layout={layout}
                     scenario={scenario}
                     activeRefs={activeRefs}
@@ -171,7 +165,43 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
               </motion.div>
             </AnimatePresence>
           </section>
-        </div>
+
+        <DecisionQueue
+          scenario={scenario}
+          answers={answers}
+          flash={flashQ}
+          findings={ctl.open}
+          decided={ctl.decided}
+          focus={focusF}
+          onFocus={setFocusF}
+          onAnswer={(qid, oid) => {
+            setAnswers((a) => ({ ...a, [qid]: oid }))
+            setSelectedNode(null)
+            setSelectedRef(null)
+          }}
+          onUndo={(qid) =>
+            setAnswers((a) => {
+              const next = { ...a }
+              delete next[qid]
+              return next
+            })
+          }
+          onHover={(refs) => {
+            setSelectedNode(null)
+            setSelectedRef(refs?.[0] ?? null)
+          }}
+          onDecide={(id, d) => {
+            setDecisions((x) => ({ ...x, [id]: d }))
+            setFocusF(null)
+          }}
+          onUndoDecision={(id) =>
+            setDecisions((x) => {
+              const next = { ...x }
+              delete next[id]
+              return next
+            })
+          }
+        />
       </div>
       <AnimatePresence>
         {saved && (
@@ -190,18 +220,6 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  )
-}
-
-function Stat({ label, value, suffix, accent, warn }: { label: string; value: number; suffix?: string; accent?: boolean; warn?: boolean }) {
-  return (
-    <div className="min-w-0">
-      <dt className="mono-label text-muted">{label}</dt>
-      <dd className={`serif text-[34px] leading-none tabular-nums ${warn ? 'text-warn-ink' : accent ? 'text-accent-strong' : 'text-ink'}`}>
-        <CountUp to={value} duration={0.9} trigger="load" />
-        {suffix}
-      </dd>
     </div>
   )
 }
@@ -278,10 +296,12 @@ function QuestionsRow({
   questions,
   answers,
   flash,
+  stacked,
   onAnswer,
   onUndo,
   onHover,
 }: {
+  stacked?: boolean
   questions: Question[]
   answers: Answers
   flash: string | null
@@ -292,13 +312,13 @@ function QuestionsRow({
   const open = questions.filter((q) => !answers[q.id]).length
   return (
     <section aria-label="Pertanyaan klarifikasi">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
+      <div className={`mb-3 flex items-baseline justify-between gap-3 ${stacked ? 'hidden' : ''}`}>
         <h2 className="text-[17px] font-semibold">
           {open > 0 ? `${open} hal tidak dijelaskan SOP` : 'Semua pertanyaan terjawab'}
         </h2>
         <span className="text-[13px] text-muted">{open > 0 ? 'Model tidak menebak. Jawaban Anda mengubah draf.' : 'Draf siap diekspor ke AlurKerja.'}</span>
       </div>
-      <div className={`grid grid-cols-1 gap-3 ${questions.length > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
+      <div className={`grid grid-cols-1 gap-3 ${stacked ? '' : questions.length > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
         {questions.map((q, i) => {
           const chosen = answers[q.id]
           const opt = q.options.find((o) => o.id === chosen)
@@ -322,7 +342,7 @@ function QuestionsRow({
                 <span className="font-mono text-[10.5px] text-muted">dari {q.refs.join(', ')}</span>
               </div>
               <p className="mt-2 text-[14.5px] leading-snug font-medium text-ink">{q.text}</p>
-              <p className="mt-1.5 text-[12.5px] leading-snug text-muted">{q.why}</p>
+              {!(stacked && opt) && <p className="mt-1.5 text-[12.5px] leading-snug text-muted">{q.why}</p>}
               <div className="mt-auto pt-3">
                 <AnimatePresence mode="wait" initial={false}>
                   {opt ? (
@@ -367,6 +387,7 @@ function QuestionsRow({
 
 function DiagramPanel({
   graph,
+  flagged,
   layout,
   scenario,
   activeRefs,
@@ -375,6 +396,7 @@ function DiagramPanel({
   onSelectQuestion,
 }: {
   graph: Graph
+  flagged: Set<string>
   layout: ReturnType<typeof layoutGraph>
   scenario: Scenario
   activeRefs: Set<Ref>
@@ -422,6 +444,7 @@ function DiagramPanel({
           onSelectNode={onSelectNode}
           onSelectQuestion={onSelectQuestion}
           zoom={z}
+          flagged={flagged}
         />
       </div>
       <div className="min-h-[64px] border-t border-rule px-4 py-3">
@@ -450,5 +473,229 @@ function DiagramPanel({
         )}
       </div>
     </div>
+  )
+}
+
+type GateStatus = 'ok' | 'warn' | 'bad'
+interface Gate {
+  id: string
+  label: string
+  status: GateStatus
+  detail: string
+  onClick?: () => void
+}
+const GATE_TONE: Record<GateStatus, { Icon: typeof CircleCheck; bg: string; fg: string; border: string }> = {
+  ok: { Icon: CircleCheck, bg: 'bg-ok-soft', fg: 'text-ok', border: 'border-rule' },
+  warn: { Icon: ShieldAlert, bg: 'bg-warn-soft', fg: 'text-warn-ink', border: 'border-rule' },
+  bad: { Icon: OctagonX, bg: 'bg-bad-soft', fg: 'text-bad', border: 'border-bad' },
+}
+
+/** Gerbang berurutan sebelum dikirim ke AlurKerja. */
+function GateBar({ gates }: { gates: Gate[] }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-2" aria-label="Gerbang">
+      {gates.map((g, i) => {
+        const t = GATE_TONE[g.status]
+        return (
+          <li key={g.id} className="flex items-center gap-2">
+            {i > 0 && <ChevronRight size={14} className="text-faint" aria-hidden="true" />}
+            <button
+              onClick={g.onClick}
+              className={`flex items-center gap-2.5 rounded-[11px] border ${t.border} bg-surface py-2 pr-3.5 pl-2 text-left transition-colors duration-150 hover:bg-paper`}
+            >
+              <span className={`flex h-7 w-7 items-center justify-center rounded-full ${t.bg}`}>
+                <t.Icon size={15} className={t.fg} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-[13px] font-semibold text-ink">{g.label}</span>
+                <span className={`block text-[12px] ${t.fg}`}>{g.detail}</span>
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function QueueSection({ label, count, tone, children }: { label: string; count: number; tone: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className={`mb-2 flex items-center gap-2 px-1 font-mono text-[10.5px] font-semibold tracking-[0.08em] uppercase ${tone}`}>
+        {label}
+        <span className="rounded-[4px] bg-paper-2 px-1.5 py-0.5 text-muted">{count}</span>
+      </h3>
+      <div className="space-y-2">{children}</div>
+    </section>
+  )
+}
+
+/** Satu antrean untuk semua keputusan manusia: pertanyaan SOP dan temuan kendali. */
+function DecisionQueue({
+  scenario,
+  answers,
+  flash,
+  findings,
+  decided,
+  focus,
+  onFocus,
+  onAnswer,
+  onUndo,
+  onHover,
+  onDecide,
+  onUndoDecision,
+}: {
+  scenario: Scenario
+  answers: Answers
+  flash: string | null
+  findings: Finding[]
+  decided: { finding: Finding; decision: Decision }[]
+  focus: string | null
+  onFocus: (id: string | null) => void
+  onAnswer: (qid: string, oid: string) => void
+  onUndo: (qid: string) => void
+  onHover: (refs: Ref[] | null) => void
+  onDecide: (id: string, d: Decision) => void
+  onUndoDecision: (id: string) => void
+}) {
+  const answered = scenario.questions.filter((q) => answers[q.id]).length
+  const total = scenario.questions.length + findings.length + decided.length
+  const done = answered + decided.length
+  return (
+    <aside id="antrean" className="card min-w-0 xl:sticky xl:top-20 xl:self-start" aria-label="Antrean keputusan">
+      <div className="space-y-2.5 border-b border-rule px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold">Antrean keputusan</h2>
+          <span className="font-mono text-[11px] text-muted tabular-nums">
+            {done} dari {total} selesai
+          </span>
+        </div>
+        <div className="h-1.5 rounded-full bg-paper-2">
+          <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${total ? (done / total) * 100 : 100}%` }} />
+        </div>
+        <p className="text-[12px] text-muted">AI menandai, Anda memutuskan. Semua keputusan tercatat di jejak.</p>
+      </div>
+      <div className="max-h-[calc(100vh-200px)] space-y-5 overflow-y-auto p-3 scroll-thin">
+        {findings.length > 0 && (
+          <QueueSection label="Perlu keputusan" count={findings.length} tone="text-warn-ink">
+            {findings.map((f) => (
+              <FindingCard key={f.id} f={f} focused={focus === f.id} onFocus={onFocus} onDecide={onDecide} />
+            ))}
+          </QueueSection>
+        )}
+        <QueueSection label="Pertanyaan SOP" count={scenario.questions.length - answered} tone="text-warn-ink">
+          <QuestionsRow questions={scenario.questions} answers={answers} flash={flash} stacked onAnswer={onAnswer} onUndo={onUndo} onHover={onHover} />
+        </QueueSection>
+        {decided.length > 0 && (
+          <QueueSection label="Kendali diputuskan" count={decided.length} tone="text-ok">
+            {decided.map(({ finding, decision }) => {
+              const o = finding.options.find((x) => x.id === decision.option)
+              return (
+                <div key={finding.id} className="rounded-[9px] bg-paper px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-2">
+                      <CircleCheck size={14} className="shrink-0 text-ok" aria-hidden="true" />
+                      <span className="truncate">
+                        <span className="font-mono text-[11px] font-semibold">{finding.rule}</span> · {o?.label}
+                      </span>
+                    </span>
+                    <button onClick={() => onUndoDecision(finding.id)} className="flex shrink-0 items-center gap-1 text-[12px] text-muted hover:text-ink">
+                      <Undo2 size={13} aria-hidden="true" /> Batalkan
+                    </button>
+                  </div>
+                  {decision.reason && <p className="mt-1 pl-6 text-[11.5px] text-muted">Alasan: {decision.reason}</p>}
+                </div>
+              )
+            })}
+          </QueueSection>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: boolean; onFocus: (id: string | null) => void; onDecide: (id: string, d: Decision) => void }) {
+  const [pick, setPick] = useState(f.options[0].id)
+  const [reason, setReason] = useState('')
+  const needs = f.needsReason.includes(pick)
+  const ready = !needs || reason.trim().length >= 5
+  return (
+    <article
+      onMouseEnter={() => onFocus(f.id)}
+      onMouseLeave={() => onFocus(null)}
+      className={`rounded-[12px] border p-3.5 transition-colors duration-150 ${focused ? 'border-warn bg-warn-soft/50' : 'border-warn/70 bg-surface'}`}
+    >
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-warn-soft">
+          <UsersRound size={13} className="text-warn-ink" aria-hidden="true" />
+        </span>
+        <span className="rounded-[4px] bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-warn-ink">PEMISAHAN TUGAS · {f.rule}</span>
+        <span className="rounded-[4px] bg-paper-2 px-1.5 py-0.5 font-mono text-[10.5px] text-muted">{f.certainty === 'aturan' ? 'ATURAN PASTI' : 'SARAN'}</span>
+      </div>
+      <h3 className="mt-2 text-[15px] leading-snug font-semibold text-ink">{f.title}</h3>
+      <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{f.why}</p>
+      <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+        Sumber
+        {f.refs.map((r) => (
+          <span key={r} className="rounded-[4px] bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-warn-ink">
+            {r}
+          </span>
+        ))}
+      </p>
+      <div className="mt-2.5 space-y-1.5 rounded-[9px] bg-paper px-3 py-2.5">
+        <p className="mono-label text-muted">Mengacu pada</p>
+        {f.basis.map((b) => (
+          <a
+            key={b.reg + b.pasal}
+            href={b.url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-start gap-2 text-[12px] leading-snug text-ink-2 hover:text-accent-strong"
+          >
+            <Scale size={13} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+            <span>
+              <span className="font-medium">{b.reg}</span> · {b.pasal}
+            </span>
+          </a>
+        ))}
+      </div>
+      <fieldset className="mt-3 space-y-1.5">
+        <legend className="sr-only">Keputusan untuk {f.title}</legend>
+        {f.options.map((o, i) => (
+          <label
+            key={o.id}
+            className={`flex cursor-pointer items-start gap-2.5 rounded-[9px] border px-3 py-2 transition-colors duration-150 ${
+              pick === o.id ? 'border-accent bg-accent-soft' : 'border-rule-2 bg-surface hover:border-accent-line'
+            }`}
+          >
+            <input type="radio" name={f.id} value={o.id} checked={pick === o.id} onChange={() => setPick(o.id)} className="mt-1 accent-[var(--color-accent)]" />
+            <span className="min-w-0">
+              <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-ink">
+                {o.label}
+                {i === 0 && <span className="rounded-[4px] bg-ok-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ok">DISARANKAN</span>}
+              </span>
+              <span className="block text-[11.5px] text-muted">{o.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {needs && (
+        <textarea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={2}
+          aria-label="Alasan keputusan"
+          placeholder="Alasan (wajib), mis. plafon di bawah Rp50 juta dan ada review bulanan"
+          className="mt-2 w-full rounded-[9px] border border-rule-2 bg-surface px-3 py-2 text-[12.5px] text-ink outline-none focus:border-accent"
+        />
+      )}
+      <button
+        disabled={!ready}
+        onClick={() => onDecide(f.id, { option: pick, reason: needs ? reason.trim() : undefined, at: new Date().toISOString() })}
+        className="btn btn-primary mt-3 w-full justify-center"
+      >
+        Konfirmasi keputusan
+      </button>
+    </article>
   )
 }

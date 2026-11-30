@@ -207,6 +207,23 @@ const kredit: Scenario = {
             ],
           },
         },
+        {
+          id: 'c',
+          label: 'Analis Kredit sendiri',
+          hint: 'Analis yang menilai juga memutus',
+          patch: {
+            removeNodes: ['n_q3'],
+            removeEdges: ['e10'],
+            addNodes: [
+              { id: 'n_setujui', kind: 'task', label: 'Beri Persetujuan Kredit', lane: 'l_analis', col: 7, refs: [], by: 'q3' },
+              { id: 'n_end_ok', kind: 'end', label: 'Pengajuan Disetujui', lane: 'l_analis', col: 8, refs: [], by: 'q3' },
+            ],
+            addEdges: [
+              { id: 'e10a', from: 'n_teruskan', to: 'n_setujui', by: 'q3' },
+              { id: 'e10b', from: 'n_setujui', to: 'n_end_ok', by: 'q3' },
+            ],
+          },
+        },
       ],
     },
   ],

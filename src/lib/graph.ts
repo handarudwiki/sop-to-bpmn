@@ -2,7 +2,7 @@ import type { Graph, Patch, Scenario } from './types'
 
 export type Answers = Record<string, string> // questionId -> optionId
 
-function applyPatch(g: Graph, p: Patch): Graph {
+export function applyPatch(g: Graph, p: Patch): Graph {
   const removeN = new Set(p.removeNodes ?? [])
   const removeE = new Set(p.removeEdges ?? [])
   let nodes = g.nodes.filter((n) => !removeN.has(n.id)).concat(p.addNodes ?? [])

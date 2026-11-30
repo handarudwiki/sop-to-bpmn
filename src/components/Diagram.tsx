@@ -12,6 +12,8 @@ interface Props {
   onSelectNode: (id: string | null) => void
   onSelectQuestion?: (qid: string) => void
   zoom: number
+  /** Node dengan temuan kendali yang belum diputuskan. */
+  flagged?: Set<string>
 }
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -30,7 +32,7 @@ function wrap(text: string, max = 18): string[] {
   return lines
 }
 
-export default function Diagram({ graph, layout, processName, activeRefs, selectedNode, onSelectNode, onSelectQuestion, zoom }: Props) {
+export default function Diagram({ graph, layout, processName, activeRefs, selectedNode, onSelectNode, onSelectQuestion, zoom, flagged }: Props) {
   const highlighting = activeRefs.size > 0 || selectedNode !== null
   const isLit = (refs: Ref[] = [], id?: string) => (id && id === selectedNode) || refs.some((r) => activeRefs.has(r))
 
@@ -113,9 +115,15 @@ export default function Diagram({ graph, layout, processName, activeRefs, select
                 → {lb.lane.role.length > 19 ? lb.lane.role.slice(0, 18) + '…' : lb.lane.role}
               </text>
               <g transform={`translate(${x0 + 14} ${lb.y + 58})`}>
-                <rect width={low ? 70 : 54} height={17} rx={4} className={low ? 'fill-warn-soft' : lb.lane.by ? 'fill-ok-soft' : 'fill-accent-soft'} />
-                <text x={6} y={12} className={`font-mono text-[9.5px] ${low ? 'fill-warn-ink' : lb.lane.by ? 'fill-ok' : 'fill-accent-strong'}`}>
-                  {lb.lane.by ? 'DARI P3' : low ? `${Math.round(lb.lane.score * 100)}% · CEK` : `${Math.round(lb.lane.score * 100)}% COCOK`}
+                <rect width={lb.lane.by && !lb.lane.by.startsWith('q') ? 84 : low && !lb.lane.by ? 70 : 54} height={17} rx={4} className={lb.lane.by ? 'fill-ok-soft' : low ? 'fill-warn-soft' : 'fill-accent-soft'} />
+                <text x={6} y={12} className={`font-mono text-[9.5px] ${lb.lane.by ? 'fill-ok' : low ? 'fill-warn-ink' : 'fill-accent-strong'}`}>
+                  {lb.lane.by
+                    ? lb.lane.by.startsWith('q')
+                      ? `DARI ${lb.lane.by.toUpperCase().replace('Q', 'P')}`
+                      : 'DARI KENDALI'
+                    : low
+                      ? `${Math.round(lb.lane.score * 100)}% · CEK`
+                      : `${Math.round(lb.lane.score * 100)}% COCOK`}
                 </text>
               </g>
             </motion.g>
@@ -177,6 +185,7 @@ export default function Diagram({ graph, layout, processName, activeRefs, select
             lit={isLit(nb.node.refs, nb.node.id)}
             dim={highlighting && !isLit(nb.node.refs, nb.node.id)}
             selected={selectedNode === nb.node.id}
+            flag={!!flagged?.has(nb.node.id)}
             side={labelSide.get(nb.node.id) ?? 'below'}
             onClick={() => {
               if (nb.node.kind === 'placeholder' && nb.node.question) onSelectQuestion?.(nb.node.question)
@@ -218,6 +227,7 @@ function NodeShape({
   lit,
   dim,
   selected,
+  flag,
   side,
   onClick,
 }: {
@@ -226,6 +236,7 @@ function NodeShape({
   lit: boolean
   dim: boolean
   selected: boolean
+  flag: boolean
   side: Side
   onClick: () => void
 }) {
@@ -234,8 +245,9 @@ function NodeShape({
   useEffect(() => {
     mounted.current = true
   }, [])
-  const stroke = lit || selected ? 'stroke-accent' : 'stroke-ink-2'
-  const sw = lit || selected ? 2 : 1.3
+  const stroke = lit || selected ? 'stroke-accent' : flag ? 'stroke-warn' : 'stroke-ink-2'
+  const sw = lit || selected || flag ? 2 : 1.3
+  const fill = lit || selected ? 'fill-accent-soft' : flag ? 'fill-warn-soft' : 'fill-surface'
   const isNew = !!n.by
 
   let body: React.ReactNode
@@ -249,7 +261,7 @@ function NodeShape({
           width={nb.hw * 2}
           height={nb.hh * 2}
           rx={9}
-          className={`${lit || selected ? 'fill-accent-soft' : 'fill-surface'} ${stroke}`}
+          className={`${fill} ${stroke}`}
           strokeWidth={sw}
         />
         <text textAnchor="middle" className="fill-ink text-[12.5px] font-medium">
@@ -284,7 +296,7 @@ function NodeShape({
           height={32}
           rx={3}
           transform="rotate(45)"
-          className={`${lit || selected ? 'fill-accent-soft' : 'fill-surface'} ${stroke}`}
+          className={`${fill} ${stroke}`}
           strokeWidth={sw}
         />
         <path d="M -7 -7 L 7 7 M 7 -7 L -7 7" className={stroke} strokeWidth={2.2} strokeLinecap="round" />

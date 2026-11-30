@@ -21,7 +21,10 @@ Rencana lengkap: `tasks/plan.md`. P0 (ekstraksi nyata, Kirim ke AlurKerja, set u
   - AC: disetujui tim
 
 ## Fase 1: Pemeriksa inti
-- [ ] **T1** Pemisahan tugas (skenario kredit)
+- [x] **T1** Pemisahan tugas (skenario kredit) + UI baru
+  - Selesai 30 Nov: rule pack `data/rules.ts`, `lib/controls/` (classify, checkSod, withDecisions), opsi P3 "Analis Kredit sendiri", tata letak 3 kolom, header gerbang (Kontrak, Kendali), antrean keputusan dengan alasan wajib, node bertemuan disorot di diagram, font IBM Plex.
+  - Uji: `npm run check:controls`.
+  - Belum: cek D4/D5 dan aturan jabatan G01–G03 (butuh skenario SPP-SPM-SP2D).
   - Opsi P3 "Analis Kredit sendiri" → temuan S09 (SEOJK 35/2017 3.b; POJK 12/2024 Lamp. I) → 3 opsi: pisahkan (patch Kepala Cabang) / bukan konflik / terima + kontrol kompensasi (alasan wajib).
   - Rule pack: 9 kelas fungsi, S01–S10, G01–G03; cek D1–D4.
   - Opsional: skenario SPP-SPM-SP2D (G01 PPK × PPSPM).
@@ -39,6 +42,13 @@ Rencana lengkap: `tasks/plan.md`. P0 (ekstraksi nyata, Kirim ke AlurKerja, set u
   - check + build + lint bersih
   - walkthrough 2 skenario
   - review tim
+
+## Permintaan 30 Nov (setelah desain)
+- [ ] **L1** Landing page
+  - Sesuaikan data dan klaim dengan arah terbaru: gerbang kendali, portofolio, "AlurKerja mencatat apa, FlowForge mencatat mengapa", kalimat aman.
+  - Rapikan tampilan dengan font IBM Plex.
+- [ ] **U1** App bar workspace: tombol Paket bukti / Kirim ke AlurKerja sesuai desain App · 01 (Kirim menunggu P0-3)
+- [ ] Lint: error lama `useExampleFile` di InputStep (nama fungsi terbaca sebagai hook). File berisi perubahan tim yang belum di-commit, jadi belum disentuh.
 
 ## Fase 2: Keluaran
 - [ ] **T4** Skenario uji per jalur (pelengkap Generate Test Suite AlurKerja, bukan pengganti)
