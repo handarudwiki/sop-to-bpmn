@@ -1,0 +1,15 @@
+{
+ "voice": "Damayanti",
+ "rate": 182,
+ "durations": {
+  "intro": 23.08,
+  "document": 15.4,
+  "pipeline": 24.44,
+  "diagram": 22.15,
+  "questions": 22.3,
+  "linter": 23.86,
+  "forms": 18.84,
+  "inspector": 26.88,
+  "outro": 12.7
+ }
+}

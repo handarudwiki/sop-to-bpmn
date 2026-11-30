@@ -1,11 +1,13 @@
-// Pemeriksaan lapisan kendali (pemisahan tugas). Jalankan: npm run check:controls (butuh bun).
 import assert from 'node:assert/strict'
 import { scenarios } from '../src/data/scenarios'
 import { buildGraph } from '../src/lib/graph'
 import { classify } from '../src/lib/controls/sod'
 import { runControls, withDecisions } from '../src/lib/controls'
+import { classifyField, pdpMap } from '../src/lib/controls/pdp'
+import { branchCoverage, testPaths } from '../src/lib/testcases'
+import { traceMatrix } from '../src/lib/evidence'
+import { checkLogic } from '../src/lib/controls/logic'
 
-// Klasifikasi kata kerja SOP → kelas fungsi.
 assert.equal(classify('Lakukan Penilaian Kredit'), 'VER')
 assert.equal(classify('Beri Persetujuan Kredit'), 'OTR')
 assert.equal(classify('Tandatangani Surat'), 'OTR')
@@ -23,7 +25,6 @@ const answers = (s: typeof kredit, pick: Record<string, string> = {}) =>
 const sod = (fs: ReturnType<typeof runControls>) => fs.filter((f) => f.checker === 'sod')
 
 {
-  // Penyetuju = analis yang menilai → temuan S09 berdasar aturan, dengan sumber dan dasar.
   const g = buildGraph(kredit, answers(kredit, { q3: 'c' }))
   const fs = sod(runControls(kredit, g))
   assert.equal(fs.length, 1)
@@ -36,7 +37,6 @@ const sod = (fs: ReturnType<typeof runControls>) => fs.filter((f) => f.checker =
   assert.ok(f.basis.some((b) => b.reg.includes('SEOJK 35/2017')))
   assert.equal(f.options.length, 3)
 
-  // Opsi "pisahkan" memindahkan persetujuan ke jabatan lain → temuan hilang, keputusan tercatat.
   const split = f.options[0]
   const r = withDecisions(kredit, g, { [f.id]: { option: split.id, at: '2026-11-30T16:00:00Z' } })
   assert.equal(sod(r.open).length, 0)
@@ -45,18 +45,77 @@ const sod = (fs: ReturnType<typeof runControls>) => fs.filter((f) => f.checker =
   assert.notEqual(moved.lane, 'l_analis')
   assert.ok(r.graph.lanes.some((l) => l.id === moved.lane && /Kepala|Komite/.test(l.role)))
 
-  // Opsi "terima dengan kontrol kompensasi" tidak mengubah graf, tetapi menutup temuan.
   const acc = withDecisions(kredit, g, { [f.id]: { option: f.options[2].id, reason: 'Plafon < Rp50 jt', at: '2026-11-30T16:00:00Z' } })
   assert.equal(sod(acc.open).length, 0)
   assert.equal(acc.graph.nodes.find((n) => n.id === 'n_setujui')!.lane, 'l_analis')
 }
 
 {
-  // Penyetuju jabatan lain → tidak ada temuan.
   assert.equal(sod(runControls(kredit, buildGraph(kredit, answers(kredit)))).length, 0)
   assert.equal(sod(runControls(kredit, buildGraph(kredit, answers(kredit, { q3: 'b' })))).length, 0)
-  // SOP AP (verifikasi + paraf di Kasubbag, objek berbeda) → tidak ada positif palsu.
   assert.equal(sod(runControls(sopAp, buildGraph(sopAp, answers(sopAp)))).length, 0)
 }
 
+{
+  assert.equal(classifyField({ name: 'fotokopi_ktp', label: 'Fotokopi KTP' })?.cat, 'umum')
+  assert.equal(classifyField({ name: 'slip_gaji', label: 'Slip gaji 3 bulan' })?.cat, 'spesifik')
+  assert.equal(classifyField({ name: 'surat_dokter', label: 'Surat keterangan dokter' })?.jenis, 'kesehatan')
+  assert.equal(classifyField({ name: 'instansi', label: 'Kementerian Agama' }), null)
+  assert.equal(classifyField({ name: 'surat_keterangan', label: 'Surat keterangan', type: 'INPUT_FILE_UPLOAD' }), null)
+  assert.equal(classifyField({ name: 'catatan_penilaian', label: 'Catatan penilaian', type: 'INPUT_TEXTAREA' })?.cat, 'bebas')
+  const g = buildGraph(sopAp, answers(sopAp))
+  const pdp = runControls(sopAp, g).filter((f) => f.checker === 'pdp')
+  assert.deepEqual(pdp.map((f) => f.id), ['PDP-M:fotokopi_ktp'])
+  assert.ok(pdpMap(g).some((r) => r.field.name === 'fotokopi_ktp' && r.lanes.includes('Petugas Pelayanan')))
+}
+
+{
+  const g = buildGraph(kredit, answers(kredit))
+  const paths = testPaths(g)
+  assert.ok(paths.length >= 3)
+  assert.ok(paths.every((p) => p.complete))
+  assert.ok(paths.some((p) => p.kind === 'revisi') && paths.some((p) => p.kind === 'ditolak'))
+  assert.equal(branchCoverage(g, paths), 100)
+  assert.ok(testPaths(buildGraph(kredit, {})).some((p) => p.kind === 'menunggu'))
+}
+
+{
+  const a = answers(kredit)
+  const rows = traceMatrix(kredit, buildGraph(kredit, a), a, [])
+  assert.equal(rows.length, kredit.segments.length)
+  assert.ok(rows.find((r) => r.ref === 'S5')!.decisions.some((d) => d.startsWith('P3')))
+  assert.ok(rows.every((r) => r.elements.length > 0))
+}
+
 console.log('check-controls: ok')
+
+{
+  const logicErrors = (g: ReturnType<typeof buildGraph>) => checkLogic(g).filter((i) => i.level === 'error')
+  for (const s of [kredit, sopAp]) assert.deepEqual(logicErrors(buildGraph(s, answers(s))), [], `${s.id}: tanpa masalah logika`)
+  const base = buildGraph(sopAp, answers(sopAp))
+
+  const toEnd = base.edges.find((e) => base.nodes.find((n) => n.id === e.to)?.kind === 'end')!
+  const deadEnd = { ...base, edges: base.edges.filter((e) => e !== toEnd) }
+  assert.ok(logicErrors(deadEnd).some((i) => i.text.includes('tidak ada jalan ke akhir')), 'mutan: jalan keluar dihapus')
+
+  const condEdge = base.edges.find((e) => e.cond)!
+  const typo = { ...base, edges: base.edges.map((e) => (e === condEdge ? { ...e, cond: { ...e.cond!, value: `${e.cond!.value}x` } } : e)) }
+  assert.ok(logicErrors(typo).some((i) => i.text.includes('tidak ada di pilihan field')), 'mutan: salah ketik nilai')
+
+  const field = condEdge.cond!.field
+  const writer = base.nodes.find((n) => n.form?.some((f) => f.name === field && !f.readonly))!
+  const end = base.nodes.find((n) => n.kind === 'end')!
+  const moved = {
+    ...base,
+    nodes: base.nodes.map((n) =>
+      n.id === writer.id ? { ...n, form: n.form!.filter((f) => f.name !== field) } : n.id === end.id ? { ...n, form: writer.form!.filter((f) => f.name === field) } : n,
+    ),
+  }
+  assert.ok(logicErrors(moved).some((i) => i.text.includes('belum tentu terisi')), 'mutan: field dipindah setelah gateway')
+
+  const gw = base.nodes.find((n) => n.id === condEdge.from)!
+  const others = base.edges.filter((e) => e.from === gw.id && e !== condEdge)
+  const dup = { ...base, edges: base.edges.map((e) => (others.includes(e) ? { ...e, cond: { ...condEdge.cond! }, isDefault: false } : e)) }
+  assert.ok(logicErrors(dup).some((i) => i.text.includes('tidak eksklusif')), 'mutan: dua cabang kondisi sama')
+}
+console.log('check-logic: ok')

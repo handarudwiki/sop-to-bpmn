@@ -1,4 +1,30 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LoaderCircle, LogIn, LogOut, PanelsTopLeft } from 'lucide-react'
+import { useState } from 'react'
+import { akLoginHref, akPost, isLocalOrigin, useAk } from '../lib/ak'
+
+export const embedded = window.self !== window.top
+
+function InstallButton() {
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
+  const [msg, setMsg] = useState('')
+  const install = async () => {
+    setState('busy')
+    try {
+      const r = await akPost<{ appUrl: string; created: boolean }>('install')
+      setState('idle')
+      window.open(r.appUrl, '_blank', 'noopener')
+    } catch (e) {
+      setState('error')
+      setMsg(e instanceof Error ? e.message : String(e))
+    }
+  }
+  return (
+    <button onClick={() => void install()} disabled={state === 'busy'} className="btn btn-ghost" title={state === 'error' ? msg : 'Pasang FlowForge sebagai halaman di AlurKerja'}>
+      {state === 'busy' ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <PanelsTopLeft size={15} aria-hidden="true" />}
+      <span className="hidden lg:inline">{state === 'error' ? 'Gagal memasang' : 'Pasang di AlurKerja'}</span>
+    </button>
+  )
+}
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
@@ -20,6 +46,31 @@ export function Logo() {
   )
 }
 
+function AkSession() {
+  const ak = useAk()
+  if (ak.connected)
+    return (
+      <span className="flex items-center gap-2">
+        <span className="hidden min-w-0 items-center gap-2 rounded-full border border-rule-2 bg-surface py-1 pr-3 pl-2 text-[12.5px] sm:flex" title={`Masuk lewat AlurKerja (${ak.status?.baseUrl})`}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-ok" aria-hidden="true" />
+          <span className="font-medium text-ink">AlurKerja · {ak.status?.tenant}</span>
+          <span className="max-w-[160px] truncate text-muted">{ak.userName}</span>
+        </span>
+        {!embedded && <InstallButton />}
+        <button onClick={() => void ak.logout()} className="btn btn-ghost" aria-label="Keluar dari FlowForge">
+          <LogOut size={15} aria-hidden="true" /> <span className="hidden md:inline">Keluar</span>
+        </button>
+      </span>
+    )
+  if (isLocalOrigin() && ak.status?.configured !== false)
+    return (
+      <a href={akLoginHref()} className="btn btn-primary">
+        <LogIn size={15} aria-hidden="true" /> Masuk dengan AlurKerja
+      </a>
+    )
+  return <span className="mono-label hidden rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-muted sm:inline">Mode demo</span>
+}
+
 export function Nav({ view }: { view: 'landing' | 'workspace' }) {
   if (view === 'workspace') {
     return (
@@ -33,10 +84,12 @@ export function Nav({ view }: { view: 'landing' | 'workspace' }) {
             <span className="hidden text-[13.5px] text-muted sm:block">Workspace</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="mono-label hidden rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-muted sm:inline">Prototipe Alpha · data contoh</span>
-            <a href="#/" className="btn btn-ghost">
-              <ArrowLeft size={15} aria-hidden="true" /> Beranda
-            </a>
+            {!embedded && (
+              <a href="#/" className="btn btn-ghost">
+                <ArrowLeft size={15} aria-hidden="true" /> <span className="hidden sm:inline">Beranda</span>
+              </a>
+            )}
+            <AkSession />
           </div>
         </div>
       </header>
@@ -49,6 +102,9 @@ export function Nav({ view }: { view: 'landing' | 'workspace' }) {
           <Logo />
         </a>
         <nav className="hidden items-center gap-7 text-[14px] text-ink-2 md:flex" aria-label="Utama">
+          <a className="link-underline" href="#gerbang">
+            Gerbang
+          </a>
           <a className="link-underline" href="#cara-kerja">
             Cara kerja
           </a>
@@ -59,8 +115,8 @@ export function Nav({ view }: { view: 'landing' | 'workspace' }) {
             AlurKerja
           </a>
         </nav>
-        <a href="#/workspace" className="btn btn-primary">
-          Buka workspace <ArrowRight size={15} aria-hidden="true" />
+        <a href="#/portofolio" className="btn btn-primary">
+          Buka aplikasi <ArrowRight size={15} aria-hidden="true" />
         </a>
       </div>
     </header>

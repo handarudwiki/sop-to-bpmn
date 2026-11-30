@@ -1,9 +1,7 @@
-// Pemeriksaan kontrak AlurKerja pada output compiler. Jalankan: npm run check:bpmn (butuh bun).
-// Kontraknya diuji end-to-end di AlurKerja lokal 30 Nov (knowledge/notes/12-eksplorasi-e2e-alurkerja.md).
 import assert from 'node:assert/strict'
 import { DEMO_ORG } from '../src/data/alurkerja'
 import { scenarios } from '../src/data/scenarios'
-import { isoDuration, toBpmnXml } from '../src/lib/bpmn'
+import { isoDuration, toBpmnXml } from '../shared/bpmn'
 import { buildGraph } from '../src/lib/graph'
 import { preflight } from '../src/lib/preflight'
 
@@ -22,10 +20,9 @@ const errors = (issues: ReturnType<typeof preflight>) => issues.filter((i) => i.
 const catches = (xml: string) => xml.match(/<bpmn:intermediateCatchEvent[\s\S]*?<\/bpmn:intermediateCatchEvent>/g) ?? []
 
 {
-  // SOP AP, semua pertanyaan dijawab: siap deploy ke organisasi demo.
   const { s, g } = answered('sop-ap')
   assert.deepEqual(errors(preflight(s, g, DEMO_ORG)), [])
-  const xml = toBpmnXml(s, g, DEMO_ORG)
+  const xml = toBpmnXml({ ...s, org: DEMO_ORG }, g)
   const tasks = xml.match(/<bpmn:userTask [^>]*>/g) ?? []
   assert.ok(tasks.length >= 7)
   for (const t of tasks) {
@@ -35,6 +32,8 @@ const catches = (xml: string) => xml.match(/<bpmn:intermediateCatchEvent[\s\S]*?
     assert.match(t, /dokumentasi:dokumentasi="/)
   }
   assert.ok(!xml.includes('${initiator}'))
+  assert.match(xml, /<bpmn:participant id="Participant_main" name="Dinas Contoh"/)
+  assert.match(xml, /<bpmn:process id="[^"]+" name="Penerbitan Surat Keterangan"/)
   assert.match(xml, /candidateStarter:organizationId="1" camunda:candidateStarterGroups="3"/)
   assert.equal((xml.match(/orgselect:organizationRoleId=/g) ?? []).length, g.lanes.length)
   assert.ok(!xml.match(/<bpmn:startEvent[\s\S]*?<\/bpmn:startEvent>/)![0].includes('messageEventDefinition'))
@@ -44,17 +43,16 @@ const catches = (xml: string) => xml.match(/<bpmn:intermediateCatchEvent[\s\S]*?
 }
 
 {
-  // Belum dijawab: tetap Draf.
   const s = scenarios.find((x) => x.id === 'sop-ap')!
   assert.ok(errors(preflight(s, buildGraph(s, {}), DEMO_ORG)).some((i) => i.text.includes('pertanyaan')))
 }
 
 {
-  // Kredit: jabatan bank tidak ada di organisasi demo → Draf, dan tugas tidak diberi penerima palsu.
   const { s, g } = answered('kredit')
   assert.ok(errors(preflight(s, g, DEMO_ORG)).some((i) => i.text.includes('belum terhubung')))
-  const xml = toBpmnXml(s, g, DEMO_ORG)
-  assert.ok(!xml.includes('camunda:candidateGroups') && !xml.includes('${initiator}'))
+  const xml = toBpmnXml({ ...s, org: DEMO_ORG }, g)
+  assert.ok(!xml.includes('camunda:candidateGroups') && xml.includes('${initiator}'))
+  assert.match(toBpmnXml({ ...s }, g), /<bpmn:participant id="Participant_main" name="Pengajuan Kredit"/)
   for (const c of catches(xml)) assert.match(c, /messageRef="Message_/)
 }
 

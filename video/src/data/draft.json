@@ -1,0 +1,485 @@
+{
+ "draft": {
+  "name": "Pengajuan Kredit",
+  "actors": [
+   {
+    "id": "a_petugas",
+    "name": "Petugas",
+    "external": false,
+    "orgRole": "Customer Service Officer",
+    "matchScore": 0.85,
+    "matchReason": "Petugas yang menerima dan memeriksa kelengkapan dokumen pengajuan kredit di kantor cabang disepadankan dengan Customer Service Officer",
+    "sourceRefs": [
+     "S1",
+     "S2",
+     "S3"
+    ]
+   },
+   {
+    "id": "a_analis",
+    "name": "Analis Kredit",
+    "external": false,
+    "orgRole": "Analis Kredit",
+    "matchScore": 1,
+    "matchReason": "Peran analis kredit secara eksplisit cocok dengan jabatan Analis Kredit",
+    "sourceRefs": [
+     "S4",
+     "S5"
+    ]
+   },
+   {
+    "id": "a_nasabah",
+    "name": "Nasabah",
+    "external": true,
+    "sourceRefs": [
+     "S1",
+     "S3"
+    ]
+   }
+  ],
+  "start": {
+   "id": "start_1",
+   "name": "Pengajuan Kredit Diterima",
+   "actorId": "a_petugas",
+   "trigger": "message",
+   "inputs": [
+    {
+     "name": "dokumen_pengajuan",
+     "label": "Dokumen Pengajuan Kredit",
+     "type": "file",
+     "required": true,
+     "sourceRefs": [
+      "S1"
+     ]
+    }
+   ],
+   "sourceRefs": [
+    "S1"
+   ]
+  },
+  "flow": [
+   {
+    "kind": "task",
+    "id": "t_terima_pengajuan",
+    "name": "Terima Pengajuan Kredit",
+    "actorId": "a_petugas",
+    "sourceRefs": [
+     "S1"
+    ],
+    "taskType": "user",
+    "inputs": [
+     {
+      "name": "nama_pemohon",
+      "label": "Nama Pemohon",
+      "type": "text",
+      "required": true,
+      "sourceRefs": [
+       "S1"
+      ]
+     },
+     {
+      "name": "nominal_kredit",
+      "label": "Nominal Kredit yang Diajukan",
+      "type": "number",
+      "required": true,
+      "currency": true,
+      "sourceRefs": [
+       "S1"
+      ]
+     }
+    ],
+    "writes": [
+     "do_dokumen_pengajuan"
+    ]
+   },
+   {
+    "kind": "task",
+    "id": "t_periksa_dokumen",
+    "name": "Periksa Kelengkapan Dokumen",
+    "actorId": "a_petugas",
+    "sourceRefs": [
+     "S2"
+    ],
+    "taskType": "user",
+    "inputs": [
+     {
+      "name": "dokumen_lengkap",
+      "label": "Apakah Dokumen Lengkap?",
+      "type": "select",
+      "required": true,
+      "options": [
+       "ya",
+       "tidak"
+      ],
+      "sourceRefs": [
+       "S2"
+      ]
+     }
+    ],
+    "reads": [
+     "do_dokumen_pengajuan"
+    ]
+   },
+   {
+    "kind": "gateway",
+    "id": "g_dokumen_lengkap",
+    "name": "Dokumen Lengkap?",
+    "actorId": "a_petugas",
+    "sourceRefs": [
+     "S3",
+     "S4"
+    ],
+    "gatewayType": "xor",
+    "branches": [
+     {
+      "label": "Tidak Lengkap",
+      "condition": {
+       "field": "dokumen_lengkap",
+       "op": "eq",
+       "value": "tidak"
+      },
+      "path": [],
+      "next": "t_kembalikan_dokumen",
+      "sourceRefs": [
+       "S3"
+      ]
+     },
+     {
+      "label": "Lengkap",
+      "condition": {
+       "field": "dokumen_lengkap",
+       "op": "eq",
+       "value": "ya"
+      },
+      "path": [],
+      "next": "t_penilaian_kredit",
+      "sourceRefs": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "task",
+    "id": "t_kembalikan_dokumen",
+    "name": "Kembalikan Pengajuan kepada Nasabah",
+    "actorId": "a_petugas",
+    "sourceRefs": [
+     "S3"
+    ],
+    "taskType": "user",
+    "inputs": [
+     {
+      "name": "catatan_kekurangan",
+      "label": "Catatan Kekurangan Dokumen",
+      "type": "longtext",
+      "required": true,
+      "sourceRefs": [
+       "S3"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "end",
+    "id": "e_dikembalikan",
+    "name": "Pengajuan Dikembalikan ke Nasabah",
+    "actorId": "a_petugas",
+    "sourceRefs": [
+     "S3"
+    ],
+    "mode": "throw",
+    "trigger": "none"
+   },
+   {
+    "kind": "task",
+    "id": "t_penilaian_kredit",
+    "name": "Lakukan Penilaian Kredit",
+    "actorId": "a_analis",
+    "sourceRefs": [
+     "S4"
+    ],
+    "taskType": "user",
+    "inputs": [
+     {
+      "name": "hasil_penilaian",
+      "label": "Hasil Penilaian Kredit",
+      "type": "select",
+      "required": true,
+      "options": [
+       "memenuhi_syarat",
+       "tidak_memenuhi_syarat"
+      ],
+      "sourceRefs": [
+       "S4",
+       "S5"
+      ]
+     },
+     {
+      "name": "catatan_analisis",
+      "label": "Catatan Hasil Analisis",
+      "type": "longtext",
+      "required": false,
+      "sourceRefs": [
+       "S4"
+      ]
+     }
+    ],
+    "reads": [
+     "do_dokumen_pengajuan"
+    ],
+    "writes": [
+     "do_hasil_penilaian"
+    ]
+   },
+   {
+    "kind": "gateway",
+    "id": "g_memenuhi_syarat",
+    "name": "Memenuhi Syarat?",
+    "actorId": "a_analis",
+    "sourceRefs": [
+     "S5"
+    ],
+    "gatewayType": "xor",
+    "branches": [
+     {
+      "label": "Memenuhi Syarat",
+      "condition": {
+       "field": "hasil_penilaian",
+       "op": "eq",
+       "value": "memenuhi_syarat"
+      },
+      "path": [],
+      "next": "t_teruskan_persetujuan",
+      "sourceRefs": [
+       "S5"
+      ]
+     },
+     {
+      "label": "Tidak Memenuhi Syarat",
+      "isDefault": true,
+      "path": [],
+      "next": "gap_tidak_memenuhi",
+      "sourceRefs": [
+       "S5"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "task",
+    "id": "t_teruskan_persetujuan",
+    "name": "Teruskan Pengajuan untuk Persetujuan",
+    "actorId": "a_analis",
+    "sourceRefs": [
+     "S5"
+    ],
+    "taskType": "user"
+   },
+   {
+    "kind": "gap",
+    "id": "gap_persetujuan",
+    "name": "Proses Persetujuan Kredit Tidak Dijelaskan",
+    "actorId": "a_analis",
+    "sourceRefs": [
+     "S5"
+    ],
+    "questionId": "q_persetujuan"
+   },
+   {
+    "kind": "gap",
+    "id": "gap_tidak_memenuhi",
+    "name": "Penanganan Pengajuan Tidak Memenuhi Syarat Tidak Dijelaskan",
+    "actorId": "a_analis",
+    "sourceRefs": [
+     "S5"
+    ],
+    "questionId": "q_tidak_memenuhi"
+   }
+  ],
+  "eventSubProcesses": [],
+  "dataObjects": [
+   {
+    "id": "do_dokumen_pengajuan",
+    "name": "Dokumen Pengajuan Kredit",
+    "io": "input",
+    "isCollection": false,
+    "sourceRefs": [
+     "S1",
+     "S2"
+    ]
+   },
+   {
+    "id": "do_hasil_penilaian",
+    "name": "Hasil Penilaian Kredit",
+    "io": "none",
+    "isCollection": false,
+    "sourceRefs": [
+     "S4"
+    ]
+   }
+  ],
+  "dataStores": [],
+  "messages": [
+   {
+    "id": "m_pengajuan_kredit",
+    "from": "a_nasabah",
+    "to": "start_1",
+    "name": "Berkas Pengajuan Kredit",
+    "sourceRefs": [
+     "S1"
+    ]
+   },
+   {
+    "id": "m_pengembalian_dokumen",
+    "from": "t_kembalikan_dokumen",
+    "to": "a_nasabah",
+    "name": "Pengembalian Dokumen Pengajuan",
+    "sourceRefs": [
+     "S3"
+    ]
+   }
+  ],
+  "annotations": [],
+  "groups": [],
+  "questions": [
+   {
+    "id": "q_persetujuan",
+    "aboutId": "gap_persetujuan",
+    "text": "Siapa pihak yang memberikan persetujuan kredit dan bagaimana alur keputusannya?",
+    "why": "Segmen S5 hanya menyatakan 'diteruskan untuk persetujuan' tanpa menyebutkan pejabat penyetujui maupun hasil akhir persetujuan.",
+    "sourceRefs": [
+     "S5"
+    ],
+    "options": [
+     {
+      "id": "opt_persetujuan_kacab",
+      "label": "Diputuskan oleh Kepala Cabang",
+      "hint": "Kepala Cabang memeriksa hasil penilaian analis lalu memberikan keputusan persetujuan.",
+      "flow": [
+       {
+        "kind": "task",
+        "id": "t_putuskan_kacab",
+        "name": "Putuskan Persetujuan Kredit",
+        "actorId": "a_kacab",
+        "sourceRefs": [],
+        "taskType": "user",
+        "inputs": [
+         {
+          "name": "keputusan_kredit",
+          "label": "Keputusan Kredit",
+          "type": "select",
+          "required": true,
+          "options": [
+           "disetujui",
+           "ditolak"
+          ],
+          "sourceRefs": []
+         }
+        ]
+       },
+       {
+        "kind": "end",
+        "id": "e_persetujuan_kacab_selesai",
+        "name": "Keputusan Persetujuan Selesai",
+        "actorId": "a_kacab",
+        "sourceRefs": [],
+        "mode": "throw",
+        "trigger": "none"
+       }
+      ],
+      "actors": [
+       {
+        "id": "a_kacab",
+        "name": "Kepala Cabang",
+        "external": false,
+        "orgRole": "Kepala Cabang",
+        "matchScore": 1,
+        "matchReason": "Pengambil keputusan persetujuan kredit di tingkat cabang adalah Kepala Cabang",
+        "sourceRefs": []
+       }
+      ]
+     },
+     {
+      "id": "opt_persetujuan_selesai",
+      "label": "Pengajuan Berakhir pada Penerusan Persetujuan",
+      "hint": "Proses selesai setelah berkas diteruskan ke pihak penyetujui (proses terpisah).",
+      "flow": [
+       {
+        "kind": "end",
+        "id": "e_diteruskan_persetujuan",
+        "name": "Pengajuan Kredit Diteruskan ke Penyetujui",
+        "actorId": "a_analis",
+        "sourceRefs": [],
+        "mode": "throw",
+        "trigger": "none"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "q_tidak_memenuhi",
+    "aboutId": "gap_tidak_memenuhi",
+    "text": "Apa yang terjadi jika permohonan kredit tidak memenuhi syarat saat penilaian?",
+    "why": "Segmen S5 tidak menjelaskan tindak lanjut bagi pengajuan yang tidak memenuhi syarat.",
+    "sourceRefs": [
+     "S5"
+    ],
+    "options": [
+     {
+      "id": "opt_tidak_memenuhi_ditolak",
+      "label": "Pengajuan Kredit Ditolak",
+      "hint": "Pengajuan langsung dihentikan dan dinyatakan ditolak.",
+      "flow": [
+       {
+        "kind": "end",
+        "id": "e_penilaian_ditolak",
+        "name": "Pengajuan Kredit Ditolak",
+        "actorId": "a_analis",
+        "sourceRefs": [],
+        "mode": "throw",
+        "trigger": "none"
+       }
+      ]
+     },
+     {
+      "id": "opt_tidak_memenuhi_kembali",
+      "label": "Informasikan Penolakan ke Nasabah",
+      "hint": "Petugas menginformasikan penolakan kredit kepada nasabah.",
+      "flow": [
+       {
+        "kind": "task",
+        "id": "t_informasikan_penolakan",
+        "name": "Informasikan Penolakan ke Nasabah",
+        "actorId": "a_petugas",
+        "sourceRefs": [],
+        "taskType": "user",
+        "inputs": [
+         {
+          "name": "alasan_penolakan",
+          "label": "Alasan Penolakan",
+          "type": "longtext",
+          "required": true,
+          "sourceRefs": []
+         }
+        ]
+       },
+       {
+        "kind": "end",
+        "id": "e_penolakan_diinformasikan",
+        "name": "Penolakan Kredit Diinformasikan",
+        "actorId": "a_petugas",
+        "sourceRefs": [],
+        "mode": "throw",
+        "trigger": "none"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "attempts": 2,
+ "errors": []
+}

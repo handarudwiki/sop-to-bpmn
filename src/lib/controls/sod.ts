@@ -1,5 +1,5 @@
 import { APPROVER_ROLE, FN_LEXICON, FORWARD, NON_OBJECT, SOD_RULES, type FnClass } from '../../data/rules'
-import type { Graph, Lane, Patch, PNode, Ref, Scenario } from '../types'
+import type { Graph, Lane, Patch, PNode, Ref, Scenario } from '../../../shared/types'
 import type { Finding } from './types'
 
 const words = (s: string) =>
@@ -9,7 +9,6 @@ const words = (s: string) =>
     .split(/\s+/)
     .filter(Boolean)
 
-/** Kelas fungsi sebuah tugas dari kata kerjanya. null = tidak dikenali atau hanya meneruskan. */
 export function classify(label: string): FnClass | null {
   const w = words(label)
   if (!w.length || FORWARD.has(w[0])) return null
@@ -17,10 +16,8 @@ export function classify(label: string): FnClass | null {
   return FN_LEXICON.find(([, re]) => re.test(text))?.[0] ?? null
 }
 
-/** Objek transaksi dalam label, mis. "Beri Persetujuan Kredit" → {kredit}. */
 export const objects = (label: string) => new Set(words(label).filter((w) => w.length > 2 && !NON_OBJECT.has(w)))
 
-/** Kalimat sumber dari node, termasuk kalimat pertanyaan yang jawabannya membuat node itu. */
 export function refsOf(s: Scenario, nodes: PNode[]): Ref[] {
   const out = new Set<Ref>()
   for (const n of nodes) {
@@ -32,10 +29,6 @@ export function refsOf(s: Scenario, nodes: PNode[]): Ref[] {
 
 const approverRole = (s: Scenario, lane: Lane) => s.orgRoles.find((r) => APPROVER_ROLE.test(r) && r !== lane.role) ?? 'Atasan langsung'
 
-/**
- * Pemisahan tugas pada level desain: dua fungsi yang berkonflik di lane yang sama, atas objek yang sama.
- * ponytail: hanya melihat jabatan (lane), bukan orang. Rangkap jabatan dan Plt. butuh data runtime AlurKerja.
- */
 export function checkSod(s: Scenario, g: Graph): Finding[] {
   const tasks = g.nodes
     .filter((n) => n.kind === 'task')

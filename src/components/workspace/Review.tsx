@@ -1,21 +1,45 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronRight, CircleCheck, Download, Maximize2, Minus, OctagonX, Plus, RotateCcw, Scale, ShieldAlert, Undo2, UsersRound } from 'lucide-react'
+import { Check, ChevronRight, CircleCheck, Lock, Maximize2, Minus, OctagonX, Package, Plus, RotateCcw, Scale, Send, ShieldAlert, Undo2, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import JellyRadio from '../rb/JellyRadio'
 import Diagram from '../Diagram'
 import { buildGraph, graphStats, type Answers } from '../../lib/graph'
-import { layoutGraph } from '../../lib/layout'
-import { toBpmnXml } from '../../lib/bpmn'
+import { layoutGraph } from '@shared/layout'
+import { toBpmnXml, varName } from '@shared/bpmn'
+import type { Answers as ServerAnswers, CompileResult, Extraction } from '@shared/api'
+import { classifyPdp, compile, completeArtifacts } from '../../lib/api'
+import { useCompliance } from '../../lib/useCompliance'
+import { useInspector } from '../../lib/useInspector'
 import { preflight } from '../../lib/preflight'
 import { DEMO_ORG } from '../../data/alurkerja'
+import { useAk } from '../../lib/ak'
 import { withDecisions, type Decision, type Decisions, type Finding } from '../../lib/controls'
-import type { Graph, Question, Ref, Scenario } from '../../lib/types'
-import { FormTab, MappingTab, XmlTab } from './Tabs'
+import { classifyField, notPersonal, pdpMap, type PdpTags } from '../../lib/controls/pdp'
+import { formFields } from '@shared/bpmn'
+import { traceMatrix, type LogEvent } from '../../lib/evidence'
+import { branchCoverage, testPaths } from '../../lib/testcases'
+import type { Graph, Question, Ref, Scenario } from '@shared/types'
+import ComplianceTab from './ComplianceTab'
+import EvidenceDrawer from './EvidenceDrawer'
+import InspectorTab from './InspectorTab'
+import RaciTab from './RaciTab'
+import SendDialog from './SendDialog'
+import { FormTab, MappingTab, ScenarioTab, TraceTab, XmlTab } from './Tabs'
 
 const ease = [0.16, 1, 0.3, 1] as const
-type Tab = 'diagram' | 'form' | 'jabatan' | 'xml'
+type Tab = 'diagram' | 'form' | 'jabatan' | 'raci' | 'skenario' | 'jejak' | 'kepatuhan' | 'inspeksi' | 'xml'
 
-export default function Review({ scenario, onRestart }: { scenario: Scenario; onRestart: () => void }) {
+export default function Review({ scenario, extraction: initial, onRestart }: { scenario: Scenario; extraction?: Extraction; onRestart: () => void }) {
+  const [extraction, setExtraction] = useState(initial)
+  useEffect(() => {
+    if (!initial?.artifactsPending) return
+    const c = new AbortController()
+    completeArtifacts(initial, c.signal)
+      .then((r) => setExtraction({ ...initial, draft: r.draft, errors: r.errors, artifactsPending: false }))
+      .catch(() => !c.signal.aborted && setExtraction({ ...initial, artifactsPending: false }))
+    return () => c.abort()
+  }, [initial])
+  const completing = !!extraction?.artifactsPending
   const [answers, setAnswers] = useState<Answers>({})
   const [selectedRef, setSelectedRef] = useState<Ref | null>(null)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
@@ -25,17 +49,79 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
 
   const [decisions, setDecisions] = useState<Decisions>({})
   const [focusF, setFocusF] = useState<string | null>(null)
+  const [events, setEvents] = useState<LogEvent[]>(() => [
+    { type: 'ekstraksi', ref: scenario.fileName, label: `Draf dari ${scenario.fileName}`, at: new Date().toISOString() },
+  ])
+  const [drawer, setDrawer] = useState(false)
+  const [sending, setSending] = useState(false)
+  const log = (e: Omit<LogEvent, 'at'>) => setEvents((x) => [...x, { ...e, at: new Date().toISOString() }])
+  const qLabel = (qid: string) => `P${scenario.questions.findIndex((q) => q.id === qid) + 1}`
 
-  const base = useMemo(() => buildGraph(scenario, answers), [scenario, answers])
-  const ctl = useMemo(() => withDecisions(scenario, base, decisions), [scenario, base, decisions])
+  const ak = useAk()
+  const org = ak.org ?? DEMO_ORG
+  const local = useMemo(() => (extraction ? scenario.graph : buildGraph(scenario, answers)), [extraction, scenario, answers])
+  const [remote, setRemote] = useState<CompileResult | null>(null)
+  const [compileError, setCompileError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!extraction) return
+    const c = new AbortController()
+    compile(extraction, answers as ServerAnswers, c.signal)
+      .then((r) => {
+        setRemote(r)
+        setCompileError(null)
+      })
+      .catch((e: unknown) => !c.signal.aborted && setCompileError(e instanceof Error ? e.message : String(e)))
+    return () => c.abort()
+  }, [extraction, answers])
+  const base = remote?.graph ?? local
+  const [pdpTags, setPdpTags] = useState<PdpTags>(() => new Map())
+  const asked = useRef(new Set<string>())
+  useEffect(() => {
+    if (!ak.connected) return
+    const fields = [...new Map(base.nodes.flatMap((n) => formFields(n)).map((f) => [f.name, f])).values()].filter(
+      (f) => !asked.current.has(f.name) && !classifyField(f) && !notPersonal(f),
+    )
+    if (!fields.length) return
+    fields.forEach((f) => asked.current.add(f.name))
+    classifyPdp(fields.map((f) => f.label))
+      .then((tags) =>
+        setPdpTags((m) => {
+          const next = new Map(m)
+          fields.forEach((f, i) => tags[i] && next.set(f.name, tags[i]!))
+          return next
+        }),
+      )
+      .catch(() => {})
+  }, [base, ak.connected])
+  const ctl = useMemo(() => withDecisions(scenario, base, decisions, pdpTags), [scenario, base, decisions, pdpTags])
   const graph = ctl.graph
   const flagged = useMemo(() => new Set(ctl.open.flatMap((f) => f.nodes)), [ctl])
   const layout = useMemo(() => layoutGraph(graph), [graph])
   const stats = graphStats(graph)
-  const xml = useMemo(() => toBpmnXml(scenario, graph, DEMO_ORG), [scenario, graph])
-  const issues = useMemo(() => preflight(scenario, graph, DEMO_ORG), [scenario, graph])
-  const errors = issues.filter((i) => i.level === 'error').length
-  const fileName = `${scenario.id === 'kredit' ? 'pengajuan-kredit' : 'penerbitan-surat-keterangan'}.bpmn`
+  const xml = useMemo(
+    () =>
+      toBpmnXml(
+        { id: scenario.id, processName: scenario.processName, segments: scenario.segments, questions: scenario.questions, fileName: scenario.fileName, identity: scenario.identity, org },
+        graph,
+      ),
+    [scenario, graph, org],
+  )
+  const issues = useMemo(() => preflight(scenario, graph, org), [scenario, graph, org])
+  const contractErrors = issues.filter((i) => i.level === 'error' && !i.code).length
+  const logicErrors = issues.filter((i) => i.level === 'error' && i.code === 'logic').length
+  const openPaths = graph.nodes.filter((n) => n.kind === 'placeholder').length
+  const paths = useMemo(() => testPaths(graph), [graph])
+  const coverage = branchCoverage(graph, paths)
+  const pdpRows = useMemo(() => pdpMap(graph, pdpTags), [graph, pdpTags])
+  const trace = useMemo(() => traceMatrix(scenario, graph, answers, ctl.decided), [scenario, graph, answers, ctl.decided])
+  const pending = contractErrors + openPaths + logicErrors + ctl.open.length
+  const toQueue = () => document.getElementById('antrean')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  const fileName = `${scenario.id === 'kredit' ? 'pengajuan-kredit' : scenario.id === 'sop-ap' ? 'penerbitan-surat-keterangan' : varName(scenario.processName).replace(/_/g, '-')}.bpmn`
+  const focusNode = (id: string) => {
+    setTab('diagram')
+    setSelectedRef(null)
+    setSelectedNode(id)
+  }
 
   const node = selectedNode ? graph.nodes.find((n) => n.id === selectedNode) : undefined
   const focused = ctl.open.find((f) => f.id === focusF)
@@ -47,18 +133,34 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
     {
       id: 'kontrak',
       label: 'Kontrak AlurKerja',
-      status: errors ? 'bad' : 'ok',
-      detail: errors ? `${errors} masalah` : 'Lolos · 0 error',
+      status: contractErrors ? 'bad' : 'ok',
+      detail: contractErrors ? `${contractErrors} masalah` : 'Lolos · 0 error',
       onClick: () => setTab('xml'),
+    },
+    {
+      id: 'logika',
+      label: 'Logika alur',
+      status: openPaths || logicErrors ? 'bad' : 'ok',
+      detail: openPaths ? `${openPaths} jalur belum berakhir` : logicErrors ? `${logicErrors} masalah logika` : 'Semua jalur berakhir',
+      onClick: toQueue,
     },
     {
       id: 'kendali',
       label: 'Kendali',
       status: ctl.open.length ? 'warn' : 'ok',
       detail: ctl.open.length ? `${ctl.open.length} perlu keputusan` : ctl.decided.length ? `${ctl.decided.length} sudah diputuskan` : 'Tidak ada temuan',
-      onClick: () => document.getElementById('antrean')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+      onClick: toQueue,
+    },
+    {
+      id: 'skenario',
+      label: 'Skenario uji',
+      status: openPaths ? 'warn' : 'ok',
+      detail: openPaths ? `${paths.length} jalur · menunggu jawaban` : `${paths.length} jalur · ${coverage}% cabang`,
+      onClick: () => setTab('skenario'),
     },
   ]
+
+  const send = () => setSending(true)
 
   const download = () => {
     const blob = new Blob([xml], { type: 'application/xml' })
@@ -79,29 +181,42 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
 
   return (
     <div className="space-y-5">
-      <div className="card flex flex-col gap-4 p-5 xl:flex-row xl:items-center xl:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{scenario.processName}</h1>
-            <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{scenario.kindLabel}</span>
+      <div className="card space-y-4 p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{scenario.processName}</h1>
+              <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{scenario.kindLabel}</span>
+            </div>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted">
+              <span>{scenario.fileName}</span>
+              <span>
+                {stats.actors} aktor · {stats.tasks} task · {stats.gateways} gateway · {stats.fields} field
+              </span>
+              <span className="rounded-[4px] bg-accent-soft px-1.5 py-0.5 font-semibold text-accent-strong">{stats.tracedPct}% tertelusur</span>
+            </p>
           </div>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted">
-            <span>{scenario.fileName}</span>
-            <span>
-              {stats.actors} aktor · {stats.tasks} task · {stats.gateways} gateway · {stats.fields} field
-            </span>
-            <span className="rounded-[4px] bg-accent-soft px-1.5 py-0.5 font-semibold text-accent-strong">{stats.tracedPct}% tertelusur</span>
-          </p>
+          <div className="flex shrink-0 flex-col gap-1.5 lg:items-end">
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={onRestart} className="btn btn-ghost">
+                <RotateCcw size={15} aria-hidden="true" /> Dokumen lain
+              </button>
+              <button onClick={() => setDrawer(true)} className="btn btn-ghost">
+                <Package size={15} aria-hidden="true" /> Paket bukti
+              </button>
+              <button onClick={send} disabled={pending > 0 || completing} className="btn btn-primary">
+                <Send size={15} aria-hidden="true" /> Kirim ke AlurKerja
+              </button>
+            </div>
+            <p className="text-[12px] text-muted">
+              {completing ? 'Melengkapi data dan catatan…' : pending > 0 ? `Selesaikan ${pending} hal di gerbang untuk mengirim` : 'Semua gerbang lolos'}
+              {' · '}
+              {ak.org ? `jabatan dari ${ak.org.organizationName} (AlurKerja)` : 'jabatan dari data contoh'}
+              {compileError && <span className="text-bad"> · kompilasi gagal: {compileError}</span>}
+            </p>
+          </div>
         </div>
         <GateBar gates={gates} />
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <button onClick={onRestart} className="btn btn-ghost">
-            <RotateCcw size={15} aria-hidden="true" /> Dokumen lain
-          </button>
-          <button onClick={download} className="btn btn-primary">
-            <Download size={15} aria-hidden="true" /> Ekspor .bpmn
-          </button>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,260px)_minmax(0,1fr)_minmax(0,360px)]">
@@ -121,8 +236,17 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
               <JellyRadio
                 items={[
                   { value: 'diagram', label: 'Diagram' },
-                  { value: 'form', label: 'Form' },
+                  { value: 'form', label: 'Form & data pribadi' },
                   { value: 'jabatan', label: 'Jabatan' },
+                  { value: 'raci', label: 'RACI' },
+                  { value: 'skenario', label: `Skenario uji · ${paths.length}` },
+                  { value: 'jejak', label: 'Jejak' },
+                  ...(extraction
+                    ? [
+                        { value: 'kepatuhan', label: 'Kepatuhan' },
+                        { value: 'inspeksi', label: 'Inspeksi SOP' },
+                      ]
+                    : []),
                   { value: 'xml', label: 'BPMN XML' },
                 ]}
                 value={tab}
@@ -159,11 +283,27 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
                     onSelectQuestion={focusQuestion}
                   />
                 )}
-                {tab === 'form' && <FormTab graph={graph} />}
+                {tab === 'form' && <FormTab graph={graph} scenario={scenario} pdpTags={pdpTags} />}
                 {tab === 'jabatan' && <MappingTab scenario={scenario} graph={graph} />}
+                {tab === 'skenario' && <ScenarioTab scenario={scenario} paths={paths} coverage={coverage} />}
+                {tab === 'raci' && <RaciTab graph={graph} processName={scenario.processName} onFocusNode={focusNode} />}
+                {tab === 'jejak' && <TraceTab scenario={scenario} rows={trace} />}
                 {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} issues={issues} />}
               </motion.div>
             </AnimatePresence>
+            {extraction && (
+              <AuditTabs
+                tab={tab}
+                extraction={extraction}
+                answers={answers}
+                graph={graph}
+                onFocusNode={focusNode}
+                onSelectRef={(r) => {
+                  setSelectedNode(null)
+                  setSelectedRef(r)
+                }}
+              />
+            )}
           </section>
 
         <DecisionQueue
@@ -175,32 +315,39 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           focus={focusF}
           onFocus={setFocusF}
           onAnswer={(qid, oid) => {
+            const q = scenario.questions.find((x) => x.id === qid)!
+            log({ type: 'jawab', ref: qLabel(qid), label: `${q.text} → ${q.options.find((o) => o.id === oid)?.label}` })
             setAnswers((a) => ({ ...a, [qid]: oid }))
             setSelectedNode(null)
             setSelectedRef(null)
           }}
-          onUndo={(qid) =>
+          onUndo={(qid) => {
+            log({ type: 'batal-jawab', ref: qLabel(qid), label: scenario.questions.find((x) => x.id === qid)!.text })
             setAnswers((a) => {
               const next = { ...a }
               delete next[qid]
               return next
             })
-          }
+          }}
           onHover={(refs) => {
             setSelectedNode(null)
             setSelectedRef(refs?.[0] ?? null)
           }}
           onDecide={(id, d) => {
+            const f = ctl.open.find((x) => x.id === id)
+            log({ type: 'putus', ref: f?.rule ?? id, label: `${f?.title} → ${f?.options.find((o) => o.id === d.option)?.label}`, reason: d.reason })
             setDecisions((x) => ({ ...x, [id]: d }))
             setFocusF(null)
           }}
-          onUndoDecision={(id) =>
+          onUndoDecision={(id) => {
+            const f = ctl.decided.find((x) => x.finding.id === id)?.finding
+            log({ type: 'batal-putus', ref: f?.rule ?? id, label: f?.title ?? id })
             setDecisions((x) => {
               const next = { ...x }
               delete next[id]
               return next
             })
-          }
+          }}
         />
       </div>
       <AnimatePresence>
@@ -220,6 +367,21 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           </motion.div>
         )}
       </AnimatePresence>
+      <SendDialog open={sending} onClose={() => setSending(false)} scenario={scenario} graph={graph} fileName={fileName} ak={ak} />
+      <EvidenceDrawer
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        scenario={scenario}
+        graph={graph}
+        xml={xml}
+        fileName={fileName}
+        events={events}
+        trace={trace}
+        paths={paths}
+        pdp={pdpRows}
+        pending={pending}
+        onDownloadBpmn={download}
+      />
     </div>
   )
 }
@@ -235,6 +397,9 @@ function Legend() {
       </li>
       <li className="flex items-center gap-1.5">
         <span className="inline-block h-3 w-5 rounded-[3px] border border-dashed border-warn bg-warn-soft" /> perlu jawaban
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="inline-block h-3 w-5 rounded-[3px] border-2 border-warn bg-warn-soft" /> temuan kendali
       </li>
     </ul>
   )
@@ -340,6 +505,7 @@ function QuestionsRow({
                   P{i + 1}
                 </span>
                 <span className="font-mono text-[10.5px] text-muted">dari {q.refs.join(', ')}</span>
+                {stacked && !opt && <span className="ml-auto rounded-[4px] bg-bad-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-bad">MEMBLOKIR DEPLOY</span>}
               </div>
               <p className="mt-2 text-[14.5px] leading-snug font-medium text-ink">{q.text}</p>
               {!(stacked && opt) && <p className="mt-1.5 text-[12.5px] leading-snug text-muted">{q.why}</p>}
@@ -490,7 +656,6 @@ const GATE_TONE: Record<GateStatus, { Icon: typeof CircleCheck; bg: string; fg: 
   bad: { Icon: OctagonX, bg: 'bg-bad-soft', fg: 'text-bad', border: 'border-bad' },
 }
 
-/** Gerbang berurutan sebelum dikirim ke AlurKerja. */
 function GateBar({ gates }: { gates: Gate[] }) {
   return (
     <ol className="flex flex-wrap items-center gap-2" aria-label="Gerbang">
@@ -530,7 +695,6 @@ function QueueSection({ label, count, tone, children }: { label: string; count: 
   )
 }
 
-/** Satu antrean untuk semua keputusan manusia: pertanyaan SOP dan temuan kendali. */
 function DecisionQueue({
   scenario,
   answers,
@@ -617,6 +781,7 @@ function DecisionQueue({
 function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: boolean; onFocus: (id: string | null) => void; onDecide: (id: string, d: Decision) => void }) {
   const [pick, setPick] = useState(f.options[0].id)
   const [reason, setReason] = useState('')
+  const tag = f.checker === 'pdp' ? { label: 'DATA PRIBADI · MINIMISASI', Icon: Lock } : { label: `PEMISAHAN TUGAS · ${f.rule}`, Icon: UsersRound }
   const needs = f.needsReason.includes(pick)
   const ready = !needs || reason.trim().length >= 5
   return (
@@ -627,9 +792,9 @@ function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: b
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-warn-soft">
-          <UsersRound size={13} className="text-warn-ink" aria-hidden="true" />
+          <tag.Icon size={13} className="text-warn-ink" aria-hidden="true" />
         </span>
-        <span className="rounded-[4px] bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-warn-ink">PEMISAHAN TUGAS · {f.rule}</span>
+        <span className="rounded-[4px] bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-warn-ink">{tag.label}</span>
         <span className="rounded-[4px] bg-paper-2 px-1.5 py-0.5 font-mono text-[10.5px] text-muted">{f.certainty === 'aturan' ? 'ATURAN PASTI' : 'SARAN'}</span>
       </div>
       <h3 className="mt-2 text-[15px] leading-snug font-semibold text-ink">{f.title}</h3>
@@ -685,7 +850,9 @@ function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: b
           onChange={(e) => setReason(e.target.value)}
           rows={2}
           aria-label="Alasan keputusan"
-          placeholder="Alasan (wajib), mis. plafon di bawah Rp50 juta dan ada review bulanan"
+          placeholder={
+            f.checker === 'pdp' ? 'Masa retensi dan alasan (wajib), mis. 5 tahun sesuai jadwal retensi arsip' : 'Alasan (wajib), mis. plafon di bawah Rp50 juta dan ada review bulanan'
+          }
           className="mt-2 w-full rounded-[9px] border border-rule-2 bg-surface px-3 py-2 text-[12.5px] text-ink outline-none focus:border-accent"
         />
       )}
@@ -698,4 +865,26 @@ function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: b
       </button>
     </article>
   )
+}
+
+function AuditTabs({
+  tab,
+  extraction,
+  answers,
+  graph,
+  onFocusNode,
+  onSelectRef,
+}: {
+  tab: Tab
+  extraction: Extraction
+  answers: Answers
+  graph: Graph
+  onFocusNode: (id: string) => void
+  onSelectRef: (r: Ref) => void
+}) {
+  const compliance = useCompliance(extraction, answers as ServerAnswers)
+  const inspector = useInspector(extraction, answers as ServerAnswers)
+  if (tab === 'kepatuhan') return <ComplianceTab state={compliance} graph={graph} onFocusNode={onFocusNode} />
+  if (tab === 'inspeksi') return <InspectorTab state={inspector} graph={graph} onFocusNode={onFocusNode} onSelectRef={onSelectRef} />
+  return null
 }

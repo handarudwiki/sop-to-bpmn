@@ -33,6 +33,7 @@
   --color-ok: oklch(57% 0.13 160);
   --color-ok-soft: oklch(96.5% 0.03 160);
   --color-bad: oklch(55% 0.19 25);
+  --color-bad-ink: oklch(45% 0.16 25);
   --color-bad-soft: oklch(96.5% 0.022 25);
 
   --font-serif: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;

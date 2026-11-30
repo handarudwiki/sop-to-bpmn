@@ -1,0 +1,79 @@
+{
+ "variant": "v1",
+ "runs": 1,
+ "results": [
+  {
+   "variant": "v1",
+   "case": "pengadaan",
+   "run": 1,
+   "model": "bonsai-27b",
+   "tDiagram": 388.259,
+   "tTotal": 388.259,
+   "ok": true,
+   "attempts": 3,
+   "valid": false,
+   "errors": [
+    "ID duplikat \"t_teruskan_spk\" (elemen \"Teruskan Penerbitan SPK\" dan elemen \"Teruskan Penerbitan SPK\")."
+   ],
+   "lintErrors": 0,
+   "tracePct": 95,
+   "laneAccPct": null,
+   "actorsFoundPct": 100,
+   "tasks": 12,
+   "gateways": 2,
+   "gatewaysOk": true,
+   "questions": 1,
+   "gapsCaughtPct": 0,
+   "dataObjects": 5,
+   "messages": 5,
+   "calls": 4,
+   "promptTokens": 25715,
+   "completionTokens": 12350,
+   "llmSeconds": 388.2,
+   "outputChars": [
+    13669,
+    13459,
+    13464,
+    3057
+   ],
+   "nullCount": 489
+  },
+  {
+   "variant": "v1",
+   "case": "reklame",
+   "run": 1,
+   "model": "bonsai-27b",
+   "tDiagram": 384.724,
+   "tTotal": 384.724,
+   "ok": true,
+   "attempts": 3,
+   "valid": false,
+   "errors": [
+    "Gateway \"g_berkas_lengkap\" wajib punya minimal 2 cabang."
+   ],
+   "lintErrors": 3,
+   "tracePct": 100,
+   "laneAccPct": 100,
+   "actorsFoundPct": 100,
+   "tasks": 6,
+   "gateways": 2,
+   "gatewaysOk": true,
+   "questions": 1,
+   "gapsCaughtPct": 50,
+   "dataObjects": 0,
+   "messages": 0,
+   "calls": 5,
+   "promptTokens": 32125,
+   "completionTokens": 12212,
+   "llmSeconds": 384.7,
+   "outputChars": [
+    13435,
+    13504,
+    13504,
+    2609,
+    3129
+   ],
+   "nullCount": 417
+  }
+ ]
+}

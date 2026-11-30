@@ -1,0 +1,16 @@
+{
+  "name": "FlowForge",
+  "slug_key": "flowforge",
+  "version": "0.1.0",
+  "description": "Dokumen SOP menjadi BPMN siap deploy, dengan jejak sumber, pertanyaan konfirmasi, dan gerbang kendali.",
+  "author": "Tim Cacing Naga",
+  "license": "Proprietary",
+  "type": "REST",
+  "view_type": "MFE",
+  "component_scope": "flowforge",
+  "view_path": "views",
+  "custom_views": { "FORMS": { "workspace": "flowforge_page" } },
+  "forms": { "workspace": { "name": "FlowForge: SOP ke BPMN", "description": "Buka FlowForge di dalam AlurKerja." } },
+  "config": { "parameters": [{ "key": "flowforge_url", "value": "http://localhost:5181", "type": "text", "required": true }] },
+  "actions": {}
+}

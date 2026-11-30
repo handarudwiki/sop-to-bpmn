@@ -1,0 +1,98 @@
+{
+ "variant": "v3",
+ "runs": 2,
+ "results": [
+  {
+   "variant": "v3",
+   "case": "kredit",
+   "run": 1,
+   "model": "bonsai-27b",
+   "tDiagram": 240.757,
+   "tTotal": 287.261,
+   "ok": true,
+   "attempts": 3,
+   "valid": false,
+   "errors": [
+    "Start event \"e_start\" wajib punya actorId.",
+    "Pertanyaan \"q_persetujuan\" wajib punya minimal dua opsi jawaban."
+   ],
+   "lintErrors": 4,
+   "tracePct": 100,
+   "laneAccPct": null,
+   "actorsFoundPct": 100,
+   "tasks": 4,
+   "gateways": 2,
+   "gatewaysOk": true,
+   "questions": 2,
+   "gapsCaughtPct": 100,
+   "dataObjects": 0,
+   "messages": 0,
+   "calls": 5,
+   "promptTokens": 26932,
+   "completionTokens": 9198,
+   "llmSeconds": 287.2,
+   "outputChars": [
+    10536,
+    10624,
+    10278,
+    1529,
+    2033
+   ],
+   "nullCount": 0
+  },
+  {
+   "variant": "v3",
+   "case": "kredit",
+   "run": 2,
+   "model": "bonsai-27b",
+   "ok": false,
+   "error": "AI belum berhasil menyusun alur yang valid setelah beberapa percobaan. Coba lagi atau sederhanakan dokumennya.",
+   "tTotal": 152.969,
+   "calls": 2,
+   "promptTokens": 7506,
+   "completionTokens": 5059,
+   "llmSeconds": 153,
+   "outputChars": [
+    9951,
+    9933
+   ],
+   "nullCount": 0
+  },
+  {
+   "variant": "v3",
+   "case": "sop-ap",
+   "run": 1,
+   "model": "bonsai-27b",
+   "tDiagram": 176.873,
+   "tTotal": 207.672,
+   "ok": true,
+   "attempts": 4,
+   "valid": true,
+   "errors": [],
+   "lintErrors": 0,
+   "tracePct": 100,
+   "laneAccPct": 100,
+   "actorsFoundPct": 100,
+   "tasks": 6,
+   "gateways": 0,
+   "gatewaysOk": false,
+   "questions": 0,
+   "gapsCaughtPct": 0,
+   "dataObjects": 6,
+   "messages": 0,
+   "calls": 6,
+   "promptTokens": 25003,
+   "completionTokens": 6519,
+   "llmSeconds": 207.6,
+   "outputChars": [
+    4028,
+    393,
+    5810,
+    8355,
+    1486,
+    1486
+   ],
+   "nullCount": 0
+  }
+ ]
+}

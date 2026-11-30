@@ -1,9 +1,9 @@
-import type { OrgBinding } from '../lib/bpmn'
+import type { OrgBinding } from '../../shared/bpmn'
 
-// ponytail: id statis dari instalasi lokal (workspace flowforge-demo, organisasi "Dinas Contoh", diperiksa 30 Nov).
-// P0-3 menggantinya dengan GET /api/v1/compro/org-chart/tenant/{tenantId}/tree?organization_id=.
+// Id statis AlurKerja lokal (flowforge-demo, Dinas Contoh); dipakai sebelum masuk dengan AlurKerja.
 export const DEMO_ORG: OrgBinding = {
   organizationId: 1,
+  organizationName: 'Dinas Contoh',
   roles: [
     { id: 1, name: 'Kepala Dinas' },
     { id: 2, name: 'Kepala Subbagian Umum' },

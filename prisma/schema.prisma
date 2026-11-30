@@ -1,0 +1,115 @@
+// FlowForge: perusahaan (tenant), pengguna, sesi login, regulasi internal, dan struktur organisasi.
+// Semua data internal dimiliki satu Company dan selalu difilter dengan companyId di server.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Sector {
+  perbankan
+  pemerintah
+  umum
+}
+
+enum Role {
+  admin
+  member
+}
+
+enum OrgSource {
+  manual
+  upload
+}
+
+model Company {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  sector    Sector   @default(umum)
+  createdAt DateTime @default(now())
+
+  users       User[]
+  regulations Regulation[]
+  positions   OrgPosition[]
+  org         OrgStructure?
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  companyId    String   @db.Uuid
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// Disimpan dalam huruf kecil.
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(member)
+  createdAt    DateTime @default(now())
+
+  sessions    Session[]
+  regulations Regulation[]
+  orgEdits    OrgStructure[]
+
+  @@index([companyId])
+}
+
+/// Token sesi tidak pernah disimpan; yang disimpan hanya SHA-256-nya.
+model Session {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Regulasi internal milik satu perusahaan. Regulasi eksternal bawaan ada di server/catalog.ts, bukan di DB.
+model Regulation {
+  id         String   @id
+  companyId  String   @db.Uuid
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  uploadedBy String?  @db.Uuid
+  uploader   User?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  code       String
+  title      String
+  issuer     String
+  sectors    Sector[]
+  note       String?
+  fileName   String?
+  /// Clause[] (lihat shared/compliance.ts).
+  clauses    Json
+  uploadedAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+/// Satu jabatan di struktur organisasi perusahaan.
+model OrgPosition {
+  /// ID stabil di dalam perusahaan (slug), dipakai reportsTo.
+  key       String
+  companyId String   @db.Uuid
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title     String
+  unit      String   @default("")
+  reportsTo String?
+  aliases   String[]
+  sort      Int      @default(0)
+
+  @@id([companyId, key])
+}
+
+/// Metadata struktur organisasi (satu per perusahaan).
+model OrgStructure {
+  companyId String   @id @db.Uuid
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  source    OrgSource
+  fileName  String?
+  updatedAt DateTime @updatedAt
+  updatedBy String?  @db.Uuid
+  editor    User?    @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+}

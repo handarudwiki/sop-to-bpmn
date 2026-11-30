@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardPaste, Download, FileText, RefreshCw, Table2, Type, Upload, Users } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardPaste, Download, FileText, LogIn, RefreshCw, Table2, Type, Upload, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import JellyRadio from '../rb/JellyRadio'
-import type { Scenario } from '../../lib/types'
+import type { IngestResult } from '@shared/api'
+import type { Scenario } from '@shared/types'
+import { ingestFile, ingestText, pdfSections, type PdfSection } from '../../lib/api'
+import { akLoginHref, isLocalOrigin, useAk } from '../../lib/ak'
 
 interface Props {
   scenarios: Scenario[]
   selected: string
   onSelect: (id: string) => void
-  onStart: () => void
+  onStart: (real?: IngestResult) => void
 }
 
 type Mode = 'file' | 'text'
@@ -19,7 +22,6 @@ const EXAMPLES = [
   { id: 'sop-ap', file: 'sop-ap-surat-keterangan.pdf', label: 'SOP AP Surat Keterangan', note: 'Tabel SOP AP pemerintah (fiktif)', icon: Table2 },
 ]
 
-// Prototipe hanya mengenali file/teks contoh; ekstraksi isi dokumen sungguhan menyusul di Fase 2.
 function detectName(name: string): string | null {
   if (/kredit/i.test(name)) return 'kredit'
   if (/surat|sop[-_ ]?ap/i.test(name)) return 'sop-ap'
@@ -49,10 +51,39 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
   const [source, setSource] = useState<Source | null>(null)
   const [matched, setMatched] = useState<Scenario | null>(null)
   const [text, setText] = useState('')
+  const [ingested, setIngested] = useState<IngestResult | null>(null)
+  const [ingestError, setIngestError] = useState<string | null>(null)
+  const exampleText_ = useRef('')
+  const [sections, setSections] = useState<{ file: File; list: PdfSection[] } | null>(null)
+  const [elapsed, setElapsed] = useState(0)
+  const ak = useAk()
+
+  useEffect(() => {
+    if (!reading) return
+    const t0 = Date.now()
+    setElapsed(0)
+    const t = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 1000)
+    return () => clearInterval(t)
+  }, [reading])
+
+  const readReal = (src: Source, job: () => Promise<IngestResult>) => {
+    setSource(src)
+    setSections(null)
+    setMatched(null)
+    setIngested(null)
+    setIngestError(null)
+    setReading(true)
+    job()
+      .then(setIngested)
+      .catch((e: unknown) => setIngestError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setReading(false))
+  }
 
   const recognize = (src: Source, id: string | null, delay = 700) => {
     setSource(src)
     setMatched(null)
+    setIngested(null)
+    setIngestError(null)
     setReading(true)
     const t = setTimeout(() => {
       const sc = scenarios.find((s) => s.id === id) ?? null
@@ -63,11 +94,34 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
     return () => clearTimeout(t)
   }
 
-  const acceptFile = (f: File) => recognize({ kind: 'file', name: f.name, size: f.size }, detectName(f.name))
+  const acceptFile = (f: File, example = false) => {
+    const src: Source = { kind: 'file', name: f.name, size: f.size }
+    if (!ak.connected || example) return recognize(src, detectName(f.name))
+    if (!/\.pdf$/i.test(f.name)) return readReal(src, () => ingestFile(f))
+    setSource(src)
+    setMatched(null)
+    setIngested(null)
+    setIngestError(null)
+    setReading(true)
+    pdfSections(f)
+      .then((r) => {
+        if (r.sections.length > 1) {
+          setReading(false)
+          setSections({ file: f, list: r.sections })
+        } else readReal(src, () => ingestFile(f))
+      })
+      .catch(() => readReal(src, () => ingestFile(f)))
+  }
 
-  const useExampleFile = async (name: string) => {
+  const pickSection = (s: PdfSection) => {
+    if (!sections || !source) return
+    const f = sections.file
+    readReal(source, () => ingestFile(f, undefined, `${s.from}-${s.to}`))
+  }
+
+  const loadExampleFile = async (name: string) => {
     const blob = await (await fetch(`/examples/${name}`)).blob()
-    acceptFile(new File([blob], name, { type: blob.type }))
+    acceptFile(new File([blob], name, { type: blob.type }), true)
   }
 
   useEffect(() => {
@@ -77,7 +131,9 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
       setMatched(null)
       return
     }
-    const t = setTimeout(() => recognize({ kind: 'text', chars: text.length, lines: text.split('\n').filter((l) => l.trim()).length }, detectText(text), 500), 450)
+    const src: Source = { kind: 'text', chars: text.length, lines: text.split('\n').filter((l) => l.trim()).length }
+    const real = ak.connected && text !== exampleText_.current
+    const t = setTimeout(() => (real ? readReal(src, () => ingestText(text)) : recognize(src, detectText(text), 500)), real ? 900 : 450)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, mode])
@@ -86,6 +142,8 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
     setMode(m)
     setSource(null)
     setMatched(null)
+    setIngested(null)
+    setIngestError(null)
     setReading(false)
   }
 
@@ -217,13 +275,13 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35, ease }}
               className={`rounded-[16px] border p-4 shadow-soft ${
-                reading ? 'border-rule bg-surface' : matched ? 'border-ok/40 bg-ok-soft' : 'border-warn/50 bg-warn-soft'
+                reading || sections ? 'border-rule bg-surface' : matched || ingested ? 'border-ok/40 bg-ok-soft' : 'border-warn/50 bg-warn-soft'
               }`}
             >
               <div className="flex items-center gap-3">
                 {reading ? (
                   <RefreshCw size={18} className="shrink-0 animate-spin text-accent" aria-hidden="true" />
-                ) : matched ? (
+                ) : matched || ingested ? (
                   <CheckCircle2 size={18} className="shrink-0 text-ok" aria-hidden="true" />
                 ) : (
                   <AlertTriangle size={18} className="shrink-0 text-warn-ink" aria-hidden="true" />
@@ -231,7 +289,20 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-ink">{statusLabel}</p>
                   <p className="font-mono text-[11px] text-muted">
-                    {statusMeta} · {reading ? 'membaca dokumen…' : matched ? `terdeteksi: ${matched.kindLabel}` : 'belum dikenali'}
+                    {statusMeta} ·{' '}
+                    {reading
+                      ? `membaca dokumen… ${elapsed} dtk`
+                      : sections
+                        ? `${sections.list.length} prosedur ditemukan`
+                        : matched
+                        ? `dokumen contoh · ${matched.kindLabel}`
+                        : ingested
+                          ? `${ingested.kindLabel} · ${ingested.segments.length} ${ingested.kind === 'prosa' ? 'kalimat' : 'baris'} terbaca`
+                          : ingestError
+                            ? 'gagal dibaca'
+                            : isLocalOrigin()
+                              ? 'perlu masuk dengan AlurKerja'
+                              : 'bukan dokumen contoh'}
                   </p>
                 </div>
                 {!reading && source.kind === 'file' && (
@@ -240,21 +311,57 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                   </button>
                 )}
               </div>
-              {!reading && !matched && (
-                <p className="mt-3 text-[13px] leading-relaxed text-warn-ink">
-                  Prototipe ini baru memproses dua dokumen contoh di bawah. {mode === 'file' ? 'Unduh salah satunya, lalu unggah kembali.' : 'Isi teks dengan salah satu contoh.'}
+              {!reading && ingested && (
+                <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
+                  {ingested.title}. Pelaksana di SOP akan dicocokkan dengan jabatan di struktur organisasi {ak.org?.organizationName ?? 'AlurKerja'}.
                 </p>
+              )}
+              {!reading && ingestError && <p className="mt-3 text-[13px] leading-relaxed text-warn-ink">{ingestError}</p>}
+              {!reading && sections && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-[13px] leading-relaxed text-ink-2">Dokumen ini berisi beberapa prosedur. Pilih satu untuk diproses:</p>
+                  <ul className="max-h-[260px] space-y-1 overflow-y-auto scroll-thin">
+                    {sections.list.map((x) => (
+                      <li key={`${x.from}-${x.title}`}>
+                        <button
+                          onClick={() => pickSection(x)}
+                          className="flex w-full items-baseline justify-between gap-3 rounded-[10px] border border-rule bg-surface px-3 py-2 text-left text-[13px] hover:border-accent-line hover:bg-accent-soft"
+                        >
+                          <span className="min-w-0 text-ink">{x.title}</span>
+                          <span className="shrink-0 font-mono text-[11px] text-muted">
+                            hlm {x.from === x.to ? x.from : `${x.from}–${x.to}`}
+                            {x.count > 1 && ` · ${x.count}×`}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {!reading && !sections && !matched && !ingested && !ingestError && (
+                <div className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-warn-ink">
+                  <p>
+                    {isLocalOrigin()
+                      ? 'Untuk memproses dokumen Anda sendiri, masuk dulu dengan akun AlurKerja.'
+                      : 'Di alamat ini hanya dua dokumen contoh di bawah yang bisa diproses.'}
+                  </p>
+                  {isLocalOrigin() && (
+                    <a href={akLoginHref()} className="btn btn-primary">
+                      <LogIn size={15} aria-hidden="true" /> Masuk dengan AlurKerja
+                    </a>
+                  )}
+                </div>
               )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        <button onClick={onStart} disabled={!matched || reading} className="btn btn-primary w-full justify-center py-4 text-[15px]">
+        <button onClick={() => onStart(matched ? undefined : (ingested ?? undefined))} disabled={!(matched || ingested) || reading} className="btn btn-primary w-full justify-center py-4 text-[15px]">
           Ekstrak proses <ArrowRight size={16} aria-hidden="true" />
         </button>
 
         <div>
-          <p className="mono-label text-muted">{mode === 'file' ? 'File contoh untuk demo' : 'Teks contoh untuk demo'}</p>
+          <p className="mono-label text-muted">{mode === 'file' ? 'Contoh dokumen' : 'Contoh teks'}</p>
           <ul className="mt-3 space-y-2.5">
             {EXAMPLES.map((ex) => {
               const sc = scenarios.find((s) => s.id === ex.id)!
@@ -276,13 +383,16 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                       >
                         <Download size={13} aria-hidden="true" /> Unduh
                       </a>
-                      <button onClick={() => useExampleFile(ex.file)} className="shrink-0 text-[12.5px] font-medium text-accent-strong hover:underline">
+                      <button onClick={() => loadExampleFile(ex.file)} className="shrink-0 text-[12.5px] font-medium text-accent-strong hover:underline">
                         Pakai
                       </button>
                     </>
                   ) : (
                     <button
-                      onClick={() => setText(exampleText(sc))}
+                      onClick={() => {
+                        exampleText_.current = exampleText(sc)
+                        setText(exampleText_.current)
+                      }}
                       className="flex shrink-0 items-center gap-1.5 rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-accent-line hover:text-accent-strong"
                     >
                       <ClipboardPaste size={13} aria-hidden="true" /> Isi teks

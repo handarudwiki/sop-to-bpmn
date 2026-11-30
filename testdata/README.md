@@ -19,12 +19,25 @@ Untuk mengunduh ulang, pakai tautan di katalog. Cek integritas dengan `shasum -a
 | `bpmn/pet` | PET dataset (45 teks beranotasi, parquet) | MIT |
 | `bpmn/mangler-klievtsova-2023` | 24 teks × 8–11 BPMN + skor pakar | CC BY 4.0 |
 | `bpmn/omg-bpmn-by-example` | OMG BPMN 2.0 by Example (PDF + ZIP) | Ketentuan OMG |
-| `bpmn/sap-sam` | SAP-SAM, ±1 juta model, 4,8 GB | **Non-komersial, tanpa karya turunan.** Jangan redistribusi |
-| `repo/` | Shallow clone: camunda-bpm-examples, Flow-Bench, PAGED, SAP multimodal (Apache-2.0); bpmn-for-research (**akademik saja**); bpmn-js-examples | Lihat LICENSE tiap repo |
+| `bpmn/sap-sam` | SAP-SAM, ±1 juta model, zip 4,76 GB (MD5 cocok dengan Zenodo 7012043; belum diekstrak) | **Non-komersial, tanpa karya turunan.** Jangan redistribusi |
+| `repo/` | Shallow clone (`--depth 1`) **tanpa data Git LFS**: camunda-bpm-examples, Flow-Bench, PAGED, SAP multimodal (Apache-2.0); bpmn-for-research (**akademik saja**); bpmn-js-examples. Commit di bawah | Lihat LICENSE tiap repo |
 | `log/bpic-2012`, `bpic-2017` | Log pengajuan pinjaman (MD5 cocok dengan 4TU) | 4TU Terms of Use |
 | `log/bpic-2019-purchase-to-pay` | P2P, 728 MB, 627 user | CC BY 4.0 |
 | `log/bpic-2020-domestic-declarations` | Penggantian biaya perjalanan, `org:role` per peran (MD5 cocok) | **CC BY-NC 4.0** |
 | `log/road-traffic-fine` | Denda lalu lintas | 4TU Terms of Use |
+
+## Commit repo (30 Nov 2026)
+
+| Folder | Commit |
+|---|---|
+| `repo/bpmn-io-bpmn-js-examples` | `576d2eb249967e06639a276b7bf7f356602464fe` |
+| `repo/camunda-bpmn-for-research` | `1416f6f2104ae597eafa3097946140ebc2136a53` |
+| `repo/camunda-camunda-bpm-examples` | `6c7f4c4adb4beb9a2f5d4c5e49fc1ddfc6dab3fc` |
+| `repo/IBM-Flow-Bench` | `2e4c1e3a128d27b905ab98baa7b13fe4433c9ce7` |
+| `repo/SAP-archive-multimodal-generative-ai-for-bpm` | `b527e022cc770d38ab01a901df83d2cc0f270677` |
+| `repo/SCUNLP-PAGED` | `c0cf4e8552afc6aa0e6ef00e5de01beac0100a05` |
+
+**Jangan clone SAP multimodal dengan Git LFS.** Data LFS-nya (pickle SAP-SAM) ±49 GB dan pada 30 Nov sempat membuat disk penuh. Pakai `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 …`; data modelnya sudah ada di `bpmn/sap-sam`.
 
 ## Belum berhasil diunduh
 

@@ -1,5 +1,4 @@
-// Rule pack kendali. Setiap aturan merujuk pasal; teks sumber ada di testdata/regulasi/.
-// Status: DRAF, belum ditinjau ahli hukum. Regulasi memakai kata "mengurangi" risiko, bukan "mencegah".
+// DRAF, belum ditinjau ahli hukum. Teks pasal sumber ada di testdata/regulasi/.
 
 export interface Basis {
   reg: string
@@ -13,13 +12,14 @@ export const BASIS = {
   seojk35: { reg: 'SEOJK 35/2017', pasal: '3.b Pemisahan Fungsi (Four-Eyes Principle)', url: 'https://ojk.go.id/id/regulasi/Pages/SEOJK-tentang-Pedoman-Standar-Sistem-Pengendalian-Intern-bagi-Bank-Umum.aspx' },
   pojk12: { reg: 'POJK 12/2024', pasal: 'Lampiran I: four eyes principle di proses bisnis utama', url: 'https://ojk.go.id/id/regulasi/Pages/Penerapan-Strategi-Anti-Fraud-Bagi-Lembaga-Jasa-Keuangan.aspx' },
   pmk62: { reg: 'PMK 62/2023', pasal: 'Ps. 187(4) dan 192(4): larangan rangkap PPK, PPSPM, Bendahara', url: 'https://peraturan.bpk.go.id/Details/254789/pmk-no-62-tahun-2023' },
+  pdpKategori: { reg: 'UU 27/2022 (PDP)', pasal: 'Ps. 4: data pribadi umum dan spesifik', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+  pdpMinimisasi: { reg: 'UU 27/2022 (PDP)', pasal: 'Ps. 16(2): pemrosesan terbatas dan spesifik', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+  pdpDpia: { reg: 'UU 27/2022 (PDP)', pasal: 'Ps. 34(2): pemicu penilaian dampak (DPIA)', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
 } satisfies Record<string, Basis>
 
-/** Kelas fungsi tugas. INI inisiasi, OTR otorisasi, CAT pencatatan, KUS kustodi/pembayaran, VER verifikasi/penilaian,
- *  MDV master vendor, MDP master pegawai, PBJ pengadaan, TRM penerimaan barang. */
 export type FnClass = 'INI' | 'OTR' | 'CAT' | 'KUS' | 'VER' | 'MDV' | 'MDP' | 'PBJ' | 'TRM'
 
-/** Urutan penting: kelas yang lebih spesifik dicek lebih dulu. */
+// Urutan penting: kelas yang lebih spesifik dicek lebih dulu.
 export const FN_LEXICON: [FnClass, RegExp][] = [
   ['MDV', /\b(daftar\w*|ubah|tambah\w*|aktifkan|registrasi)\b.*\b(vendor|rekanan|penyedia)\b/],
   ['MDP', /\b(tambah\w*|ubah)\b.*\b(pegawai|gaji|tunjangan)\b/],
@@ -32,10 +32,8 @@ export const FN_LEXICON: [FnClass, RegExp][] = [
   ['INI', /\b(ajukan|pengajuan|buat|susun|siapkan|usulkan|permohonan)\b/],
 ]
 
-/** Kata kerja pembuka yang hanya meneruskan, bukan menjalankan fungsi. */
 export const FORWARD = new Set(['teruskan', 'kirim', 'serahkan', 'kembalikan', 'beritahu', 'sampaikan'])
 
-/** Kata yang tidak menunjukkan objek (kata kerja, kata tugas). Sisanya dianggap objek transaksi. */
 export const NON_OBJECT = new Set([
   'lakukan', 'beri', 'berikan', 'buat', 'susun', 'siapkan', 'ajukan', 'usulkan', 'terima', 'periksa', 'verifikasi', 'nilai', 'penilaian',
   'analisis', 'uji', 'teliti', 'cocokkan', 'setujui', 'persetujuan', 'sahkan', 'pengesahan', 'tandatangani', 'otorisasi', 'putuskan',
@@ -47,7 +45,6 @@ export interface ConflictRule {
   id: string
   a: FnClass
   b: FnClass
-  /** Objek bersama wajib cocok pola ini (opsional). */
   objek?: RegExp
   title: string
   why: string
@@ -65,5 +62,4 @@ export const SOD_RULES: ConflictRule[] = [
   { id: 'S10', a: 'CAT', b: 'OTR', title: 'Pencatat sekaligus penyetuju pencatatan', why: 'Satu jabatan mencatat dan mengesahkan catatannya sendiri.', basis: [BASIS.seojk35] },
 ]
 
-/** Jabatan yang lazim menjadi pemutus bila fungsi harus dipisah. */
 export const APPROVER_ROLE = /kepala|komite|manajer|pimpinan|direktur|kasubbag|kabid|sekretaris/i
