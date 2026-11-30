@@ -14,12 +14,14 @@ import { graphStats } from '../../lib/graph'
 import { compile } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { useCompliance } from '../../lib/useCompliance'
+import { useInspector } from '../../lib/useInspector'
 import ComplianceTab from './ComplianceTab'
+import InspectorTab from './InspectorTab'
 import RaciTab from './RaciTab'
 import { FormTab, MappingTab, NotationTab, XmlTab } from './Tabs'
 
 const ease = [0.16, 1, 0.3, 1] as const
-type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'raci' | 'kepatuhan' | 'xml'
+type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'raci' | 'inspeksi' | 'kepatuhan' | 'xml'
 
 const fileSlug = (s: string) =>
   s
@@ -39,6 +41,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
   const [tab, setTab] = useState<Tab>('diagram')
   const { me } = useAuth()
   const compliance = useCompliance(extraction, answers, me?.company.sector)
+  const inspector = useInspector(extraction, answers)
 
   // Kompilasi ulang (deterministik, tanpa LLM) setiap kali jawaban berubah.
   useEffect(() => {
@@ -185,6 +188,7 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                   { value: 'form', label: 'Form' },
                   { value: 'jabatan', label: 'Jabatan' },
                   { value: 'raci', label: 'RACI' },
+                  { value: 'inspeksi', label: inspector.report ? `Inspeksi · ${inspector.report.findings.length}` : 'Inspeksi' },
                   { value: 'kepatuhan', label: flags.size ? `Kepatuhan · ${flags.size}` : 'Kepatuhan' },
                   { value: 'xml', label: 'BPMN XML' },
                 ]}
@@ -238,6 +242,17 @@ export default function Review({ extraction, onRestart }: { extraction: Extracti
                   {tab === 'form' && <FormTab graph={graph} />}
                   {tab === 'jabatan' && <MappingTab orgRoles={extraction.orgRoles} graph={graph} />}
                   {tab === 'raci' && <RaciTab graph={graph} processName={extraction.processName} onFocusNode={focusNode} />}
+                  {tab === 'inspeksi' && (
+                    <InspectorTab
+                      state={inspector}
+                      graph={graph}
+                      onFocusNode={focusNode}
+                      onSelectRef={(r) => {
+                        setSelectedNode(null)
+                        setSelectedRef(r)
+                      }}
+                    />
+                  )}
                   {tab === 'kepatuhan' && <ComplianceTab state={compliance} graph={graph} onFocusNode={focusNode} />}
                   {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
                 </motion.div>

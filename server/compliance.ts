@@ -125,7 +125,7 @@ interface ProcessKg {
   graph: Graph
 }
 
-function flatten(g: Graph, lane?: string, out: { node: PNode; lane: string }[] = [], edges: Graph['edges'] = [], assocs: NonNullable<Graph['assocs']> = []) {
+export function flatten(g: Graph, lane?: string, out: { node: PNode; lane: string }[] = [], edges: Graph['edges'] = [], assocs: NonNullable<Graph['assocs']> = []) {
   const laneOf = new Map(g.nodes.map((n) => [n.id, n.lane]))
   for (const n of g.nodes) {
     const l = lane ?? (n.attachedTo ? (laneOf.get(n.attachedTo) ?? n.lane) : n.lane)

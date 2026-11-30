@@ -17,6 +17,7 @@
     "check:notation": "tsx scripts/check-notation.ts",
     "check:compliance": "tsx scripts/check-compliance.ts",
     "check:lint": "tsx scripts/check-lint.ts",
+    "check:inspector": "tsx scripts/check-inspector.ts",
     "check:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

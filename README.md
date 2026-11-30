@@ -49,6 +49,7 @@ Semua endpoint kecuali `/api/health`, `/api/auth/register`, `/api/auth/login`, d
 | `POST /api/regulations` | `multipart file` (.docx/.pdf/.txt) atau `{text}` → regulasi internal milik perusahaan pengguna. Gemini memecahnya menjadi ketentuan (kewajiban/larangan/batas). |
 | `DELETE /api/regulations/:id` | Hapus regulasi internal: admin, atau anggota yang mengunggahnya (eksternal bawaan tidak bisa dihapus) |
 | `POST /api/compliance` | `{extraction, answers, regulationIds}` → stream NDJSON per tahap, diakhiri `{type:"result", report}` |
+| `POST /api/inspect` | `{extraction, answers}` → stream NDJSON per tahap, diakhiri `{type:"result", report}` (SOP Gap & Redundancy Inspector) |
 | `GET /api/health` | Status kunci dan model aktif |
 
 Kode: `server/` (Express, login, Gemini, validator, compiler, XML, kepatuhan, struktur organisasi), `prisma/` (schema + migrasi), `shared/` (tipe, IR + zod, layout yang dipakai SVG maupun BPMN DI), `src/` (UI React).
@@ -84,6 +85,18 @@ Tab **Kepatuhan** di halaman Review memetakan setiap elemen diagram ke pasal reg
 
 Fakta struktural (kandidat konflik pemisahan tugas, elemen yang memproses data pribadi, jalur penolakan tanpa pemberitahuan, GAP yang belum dijawab) dihitung dari diagram, lalu diberikan ke agent sebagai bahan yang harus diverifikasi. Temuan muncul sebagai tanda `!` di diagram. Hasil pemeriksaan ditandai usang bila jawaban pertanyaan berubah setelahnya.
 
+## SOP Gap & Redundancy Inspector
+
+Tab **Inspeksi** di halaman Review mengaudit SOP sebelum didigitalkan, supaya proses yang buruk tidak ikut diotomatisasi. Temuan dibagi empat jenis: **redundan**, **tidak efisien**, **ambigu**, dan **celah**.
+
+```
+Graph + kalimat SOP → [Metrik proses] → [Detektor pola (kode)] → [Inspector Agent: konfirmasi/koreksi/tolak + temuan terlewat] → [Rekonsiliasi + potensi pemangkasan]
+```
+
+- **Detektor deterministik** (`server/inspector.ts`, bisa diuji tanpa LLM): verifikasi ganda atas objek yang sama, data diinput ulang, persetujuan berlapis, serah terima bolak-balik antar-manusia, loop kerja ulang, kerja manual/fisik (cetak, salin, stempel), istilah kabur di kalimat SOP ("segera", "pihak terkait", "jika perlu", "dll"), langkah tanpa SLA, dan penolakan tanpa pemberitahuan.
+- **Inspector Agent** (Gemini) meninjau setiap kandidat secara skeptis. Kontrol wajib (four-eyes, batas kewenangan, CDD) ditolak sebagai temuan atau dikoreksi menjadi penyederhanaan, bukan penghapusan. Agent boleh menambah maksimal 6 temuan, dan semuanya wajib merujuk elemen atau kalimat SOP yang ada. Pertanyaan yang sudah diajukan ke analis tidak diulang.
+- **Potensi pemangkasan** (langkah, serah terima antar-lane, menit SLA; 1 hari kerja = 8 jam) dihitung kode dari elemen yang disarankan dihapus, bukan ditulis model. Bila Gemini gagal, hasil detektor tetap tampil sebagai "belum ditinjau".
+
 ## Notasi BPMN yang didukung
 
 Mengikuti kategori di [bpmn.id/docs/referensi/notasi](https://bpmn.id/docs/referensi/notasi).
@@ -102,6 +115,8 @@ Catatan ekspor: hanya user task yang diberi `alurkerja:form`, assignee, dan task
 ```bash
 npm run check:notation   # fixture tanpa LLM yang memakai semua notasi → validator → XML → bpmn-moddle
 npm run check:compliance # tanpa LLM: integritas katalog regulasi + knowledge graph + retrieval pada skenario contoh
+npm run check:inspector  # tanpa LLM: SOP berantakan wajib memicu 9 pola, SOP bersih tanpa temuan palsu
+npm run check:lint       # 51 aturan bpmn.id/rules: contoh salah terdeteksi, contoh benar lolos
 npm run check:e2e -- public/examples/sop-pengajuan-kredit.docx "Customer Service Officer,Analis Kredit"
                          # ingest → Gemini → compile → bpmn-moddle (butuh server jalan dan kuota Gemini).
                          # Login dengan E2E_EMAIL/E2E_PASSWORD; tanpa itu skrip mendaftarkan perusahaan uji baru.

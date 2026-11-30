@@ -2,6 +2,7 @@ import type { Answers, CompileResult, ExtractEvent, Extraction, IngestResult } f
 import type { Company, Me, Member, Role } from '@shared/auth'
 import type { ComplianceEvent, ComplianceReport, Regulation, RegulationSummary, Sector } from '@shared/compliance'
 import type { OrgPosition, OrgStructure } from '@shared/org'
+import type { InspectEvent, InspectReport } from '@shared/inspector'
 
 /** Sesi habis/tidak ada: AuthProvider mendengarkan event ini dan menampilkan halaman masuk. */
 export const UNAUTHORIZED = 'ff:unauthorized'
@@ -146,5 +147,20 @@ export async function checkCompliance(
     signal,
   )
   if (!report) throw new Error('Server berhenti sebelum mengirim hasil pemeriksaan.')
+  return report
+}
+
+export async function inspectSop(extraction: Extraction, answers: Answers, onEvent: (ev: InspectEvent) => void, signal?: AbortSignal): Promise<InspectReport> {
+  let report = null as InspectReport | null
+  await ndjson<InspectEvent>(
+    '/api/inspect',
+    { extraction: compileBody(extraction), answers },
+    (ev) => {
+      onEvent(ev)
+      if (ev.type === 'result') report = ev.report
+    },
+    signal,
+  )
+  if (!report) throw new Error('Server berhenti sebelum mengirim hasil inspeksi.')
   return report
 }

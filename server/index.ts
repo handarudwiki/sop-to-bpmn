@@ -7,6 +7,7 @@ import path from 'node:path'
 import { z } from 'zod'
 import type { CompileResult, ExtractEvent, Extraction, IngestResult } from '../shared/api'
 import type { ComplianceEvent } from '../shared/compliance'
+import type { InspectEvent } from '../shared/inspector'
 import { ProcessDraftSchema } from '../shared/ir'
 import type { Question } from '../shared/types'
 import { toBpmnXml } from './bpmn'
@@ -16,6 +17,7 @@ import { currentModel, extractDraft, MODEL } from './gemini'
 import { findPosition } from '../shared/org'
 import { authRouter, requireAdmin, requireAuth } from './auth'
 import { checkCompliance } from './compliance'
+import { inspectProcess } from './inspector'
 import { ingestFile, ingestText } from './ingest'
 import { extractOrg, getOrg, saveOrg } from './org'
 import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
@@ -258,6 +260,33 @@ app.post('/api/compliance', async (req, res) => {
     const { graph } = compileDraft(x.draft, answers, x.orgRoles)
     const report = await checkCompliance(
       { graph, processName: x.processName, segments: x.segments, answers, regulations },
+      (stage, status, detail) => send({ type: 'stage', stage, status, detail }),
+      abort.signal,
+    )
+    send({ type: 'result', report })
+  } catch (e) {
+    if (abort.signal.aborted) return void res.end()
+    console.error(e)
+    send({ type: 'error', message: e instanceof Error ? e.message : String(e) })
+  }
+  res.end()
+})
+
+// SOP Gap & Redundancy Inspector: detektor pola + Inspector Agent. Progres dikirim sebagai NDJSON.
+app.post('/api/inspect', async (req, res) => {
+  const parsed = CompileSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: 'Permintaan tidak valid', issues: parsed.error.issues.slice(0, 5) })
+  const { extraction: x, answers } = parsed.data
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-cache')
+  const send = (ev: InspectEvent) => res.write(`${JSON.stringify(ev)}\n`)
+  const abort = new AbortController()
+  res.on('close', () => !res.writableFinished && abort.abort())
+  try {
+    // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
+    const { graph } = compileDraft(x.draft, answers, x.orgRoles)
+    const report = await inspectProcess(
+      { graph, processName: x.processName, segments: x.segments, answers, questions: x.draft.questions },
       (stage, status, detail) => send({ type: 'stage', stage, status, detail }),
       abort.signal,
     )
