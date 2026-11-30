@@ -1,0 +1,9 @@
+# Data uji tidak masuk git:
+# - sebagian berlisensi non-komersial/akademik (SAP-SAM, bpmn-for-research, BPIC 2020);
+# - dokumen SOP memuat nama/NIP pejabat;
+# - ukurannya besar.
+# Yang dilacak hanya README, daftar checksum, dan skrip pengunduh.
+*
+!.gitignore
+!README.md
+!SHA256SUMS
