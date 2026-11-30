@@ -33,7 +33,7 @@ export function Nav({ view }: { view: 'landing' | 'workspace' }) {
             <span className="hidden text-[13.5px] text-muted sm:block">Workspace</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="mono-label hidden rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-muted sm:inline">Prototipe Alpha · data contoh</span>
+            <span className="mono-label hidden rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-muted sm:inline">Ekstraksi Gemini · BPMN 2.0</span>
             <a href="#/" className="btn btn-ghost">
               <ArrowLeft size={15} aria-hidden="true" /> Beranda
             </a>

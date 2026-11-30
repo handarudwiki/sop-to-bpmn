@@ -1,6 +1,7 @@
 import { Check, Copy, Download, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type { FormField, Graph, Scenario } from '../../lib/types'
+import { isGateway, type FormField, type Graph, type PNode } from '@shared/types'
+import { kindLabel, TASK_LABEL } from '../../lib/notation'
 
 function FieldPreview({ f }: { f: FormField }) {
   if (f.type === 'INPUT_FILE_UPLOAD') {
@@ -12,7 +13,7 @@ function FieldPreview({ f }: { f: FormField }) {
   }
   if (f.type === 'INPUT_SELECT') {
     return (
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(f.options ?? []).map((o) => (
           <span key={o} className="rounded-[var(--radius-ctl)] border border-rule-2 bg-surface px-3 py-1.5 text-[12.5px] text-ink-2 capitalize">
             {o}
@@ -24,21 +25,24 @@ function FieldPreview({ f }: { f: FormField }) {
   return <div className={`rounded-[var(--radius-ctl)] border border-rule-2 bg-surface ${f.type === 'INPUT_TEXTAREA' ? 'h-14' : 'h-9'}`} />
 }
 
+const fmt = (v: unknown) => (typeof v === 'string' ? `'${v}'` : String(v))
+
 export function FormTab({ graph }: { graph: Graph }) {
   const tasks = graph.nodes.filter((n) => n.form?.length)
   const condFields = new Map(graph.edges.filter((e) => e.cond).map((e) => [e.cond!.field, e]))
   return (
     <div className="p-4 sm:p-5">
       <p className="mb-4 max-w-[52rem] text-[13.5px] text-ink-2">
-        Field dibuat hanya untuk task yang memasukkan data. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya, sesuai
+        Field dibuat hanya untuk start event dan user task yang memasukkan data. Field yang menentukan cabang gateway memakai nama variabel yang sama dengan kondisinya, sesuai
         aturan <span className="font-mono text-[12.5px]">alurkerja:form</span>.
       </p>
+      {!tasks.length && <p className="text-[13.5px] text-muted">Tidak ada task yang memerlukan form.</p>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {tasks.map((t) => (
           <article key={t.id} className="min-w-0 rounded-[var(--radius-card)] border border-rule bg-paper">
             <header className="flex items-center justify-between gap-2 border-b border-rule px-4 py-3">
               <h3 className="text-[15px] font-semibold">{t.label}</h3>
-              <span className="font-mono text-[10.5px] text-muted">user task</span>
+              <span className="font-mono text-[10.5px] text-muted">{t.kind === 'start' ? 'start event' : TASK_LABEL[t.taskType ?? 'user'].toLowerCase()}</span>
             </header>
             <div className="space-y-4 p-4">
               {t.form!.map((f) => {
@@ -54,12 +58,14 @@ export function FormTab({ graph }: { graph: Graph }) {
                     </div>
                     <FieldPreview f={f} />
                     <p className="mt-1.5 font-mono text-[10.5px] text-muted">
-                      name: {f.name} · dari {f.refs.join(', ')}
+                      name: {f.name}
+                      {f.refs.length > 0 && ` · dari ${f.refs.join(', ')}`}
                       {cond && (
                         <span className="text-accent-strong">
                           {' '}
                           · dipakai {'${'}
-                          {cond.cond!.field} {cond.cond!.op} '{cond.cond!.value}'{'}'}
+                          {cond.cond!.field} {cond.cond!.op} {fmt(cond.cond!.value)}
+                          {'}'}
                         </span>
                       )}
                     </p>
@@ -74,7 +80,7 @@ export function FormTab({ graph }: { graph: Graph }) {
   )
 }
 
-export function MappingTab({ scenario, graph }: { scenario: Scenario; graph: Graph }) {
+export function MappingTab({ orgRoles, graph }: { orgRoles: string[]; graph: Graph }) {
   return (
     <div className="p-4 sm:p-5">
       <p className="mb-4 max-w-[52rem] text-[13.5px] text-ink-2">
@@ -94,22 +100,27 @@ export function MappingTab({ scenario, graph }: { scenario: Scenario; graph: Gra
           </thead>
           <tbody>
             {graph.lanes.map((l) => {
-              const low = l.score < 0.8
+              const unmapped = l.score < 0
+              const low = !unmapped && l.score < 0.8
+              const parent = graph.lanes.find((p) => p.id === l.parent)
               return (
                 <tr key={l.id} className="align-top">
-                  <td className="border-b border-rule px-4 py-3 font-medium text-ink">{l.name}</td>
-                  <td className="border-b border-rule px-4 py-3 text-ink-2">{l.role}</td>
+                  <td className="border-b border-rule px-4 py-3 font-medium text-ink">
+                    {parent && <span className="text-muted">{parent.name} › </span>}
+                    {l.name}
+                  </td>
+                  <td className="border-b border-rule px-4 py-3 text-ink-2">{unmapped ? <span className="text-muted">— (nama lane = nama aktor)</span> : l.role}</td>
                   <td className="border-b border-rule px-4 py-3">
                     <span
                       className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-                        l.by ? 'bg-ok-soft text-ok' : low ? 'bg-warn-soft text-warn-ink' : 'bg-accent-soft text-accent-strong'
+                        l.by ? 'bg-ok-soft text-ok' : unmapped || low ? 'bg-warn-soft text-warn-ink' : 'bg-accent-soft text-accent-strong'
                       }`}
                     >
-                      {l.by ? 'ditetapkan' : `${Math.round(l.score * 100)}%${low ? ' · cek' : ''}`}
+                      {l.by ? 'ditetapkan' : unmapped ? 'belum' : `${Math.round(l.score * 100)}%${low ? ' · cek' : ''}`}
                     </span>
                   </td>
                   <td className="border-b border-rule px-4 py-3 text-ink-2">{l.reason}</td>
-                  <td className="border-b border-rule px-4 py-3 font-mono text-[12px] text-muted">{l.by ? l.by.toUpperCase().replace('Q', 'P') : l.refs.join(', ')}</td>
+                  <td className="border-b border-rule px-4 py-3 font-mono text-[12px] text-muted">{l.by ? 'jawaban' : l.refs.join(', ')}</td>
                 </tr>
               )
             })}
@@ -128,8 +139,80 @@ export function MappingTab({ scenario, graph }: { scenario: Scenario; graph: Gra
         </table>
       </div>
       <p className="mt-4 text-[12.5px] text-muted">
-        Jabatan tersedia di workspace: <span className="text-ink-2">{scenario.orgRoles.join(' · ')}</span>
+        Jabatan tersedia di workspace: <span className="text-ink-2">{orgRoles.length ? orgRoles.join(' · ') : 'tidak diberikan'}</span>
       </p>
+    </div>
+  )
+}
+
+/** Ringkasan notasi BPMN yang dipakai draf, dikelompokkan per kategori bpmn.id. */
+export function NotationTab({ graph }: { graph: Graph }) {
+  const all: PNode[] = []
+  const collect = (ns: PNode[]) =>
+    ns.forEach((n) => {
+      all.push(n)
+      if (n.children) collect(n.children.nodes)
+    })
+  collect(graph.nodes)
+  const edges = [...graph.edges, ...graph.nodes.flatMap((n) => n.children?.edges ?? [])]
+  const count = (items: string[]) => {
+    const m = new Map<string, number>()
+    for (const k of items) m.set(k, (m.get(k) ?? 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1])
+  }
+  const markers = all.flatMap((n) => [
+    n.marker === 'loop' ? 'Loop' : n.marker === 'miParallel' ? 'Multi-instance paralel' : n.marker === 'miSequential' ? 'Multi-instance berurutan' : '',
+    n.compensation ? 'Compensation' : '',
+  ])
+  const assocs = graph.assocs ?? []
+  const groups: { title: string; items: [string, number][] }[] = [
+    { title: 'Activity', items: count(all.filter((n) => n.kind === 'task' || n.kind === 'subProcess' || n.kind === 'callActivity').map(kindLabel)) },
+    { title: 'Marker activity', items: count(markers.filter(Boolean)) },
+    { title: 'Event', items: count(all.filter((n) => ['start', 'end', 'catch', 'throw', 'boundary'].includes(n.kind)).map(kindLabel)) },
+    { title: 'Gateway', items: count(all.filter((n) => isGateway(n.kind)).map((n) => `${kindLabel(n)}${n.label ? ' · split' : ' · join'}`)) },
+    { title: 'Pool & lane', items: count([...graph.lanes.map((l) => (l.parent ? 'Nested lane' : 'Lane')), ...graph.pools.map(() => 'Black box pool')]) },
+    {
+      title: 'Flow',
+      items: count([
+        ...edges.map((e) => (e.isDefault ? 'Default flow' : e.cond ? 'Conditional flow' : 'Sequence flow')),
+        ...graph.msgs.map(() => 'Message flow'),
+        ...assocs.map((a) => (a.kind === 'dataInput' ? 'Data input association' : a.kind === 'dataOutput' ? 'Data output association' : 'Association')),
+      ]),
+    },
+    {
+      title: 'Artifact',
+      items: count([
+        ...all.filter((n) => n.kind === 'dataObject' || n.kind === 'dataStore' || n.kind === 'annotation').map(kindLabel),
+        ...(graph.groups ?? []).map(() => 'Group'),
+        ...all.filter((n) => n.kind === 'placeholder').map(() => 'Pertanyaan terbuka (text annotation)'),
+      ]),
+    },
+  ]
+  return (
+    <div className="p-4 sm:p-5">
+      <p className="mb-4 max-w-[52rem] text-[13.5px] text-ink-2">
+        Notasi BPMN 2.0 yang dipilih Gemini untuk SOP ini. Kategori mengikuti referensi notasi bpmn.id. Tipe task ditentukan dari cara pekerjaan dilakukan: lewat aplikasi (user), fisik tanpa sistem
+        (manual), atau otomatis oleh sistem (service, script, business rule, send, receive).
+      </p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        {groups.map((g) => (
+          <article key={g.title} className="rounded-[var(--radius-card)] border border-rule bg-paper">
+            <h3 className="border-b border-rule px-4 py-2.5 text-[14px] font-semibold">{g.title}</h3>
+            {g.items.length ? (
+              <ul className="divide-y divide-rule">
+                {g.items.map(([k, v]) => (
+                  <li key={k} className="flex items-center justify-between gap-3 px-4 py-2 text-[13px]">
+                    <span className="text-ink-2">{k}</span>
+                    <span className="font-mono text-[12px] text-ink tabular-nums">{v}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-4 py-3 text-[12.5px] text-faint">Tidak dipakai di SOP ini</p>
+            )}
+          </article>
+        ))}
+      </div>
     </div>
   )
 }
@@ -149,7 +232,7 @@ export function XmlTab({ xml, fileName, onDownload }: { xml: string; fileName: s
     <div className="p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[46rem] text-[13.5px] text-ink-2">
-          Ditulis oleh compiler, bukan oleh model. Unggah lewat Studio → Drive → <span className="font-medium text-ink">Upload BPMN or DMN file</span>.
+          Ditulis oleh compiler di server, bukan oleh model. Unggah lewat Studio → Drive → <span className="font-medium text-ink">Upload BPMN or DMN file</span>.
         </p>
         <div className="flex gap-2">
           <button
@@ -172,10 +255,7 @@ export function XmlTab({ xml, fileName, onDownload }: { xml: string; fileName: s
           <span>{fileName}</span>
           <span>{(new Blob([xml]).size / 1024).toFixed(1)} KB</span>
         </figcaption>
-        <pre
-          className="max-h-[60vh] overflow-auto p-4 font-mono text-[11.5px] leading-[1.65] text-on-graphite scroll-thin"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <pre className="max-h-[60vh] overflow-auto p-4 font-mono text-[11.5px] leading-[1.65] text-on-graphite scroll-thin" dangerouslySetInnerHTML={{ __html: html }} />
       </figure>
     </div>
   )

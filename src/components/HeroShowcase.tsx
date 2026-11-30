@@ -3,7 +3,7 @@ import { CheckCircle2, Download } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Diagram from './Diagram'
 import { scenarios } from '../data/scenarios'
-import { layoutGraph } from '../lib/layout'
+import { layoutGraph } from '@shared/layout'
 
 const s = scenarios[0]
 const layout = layoutGraph(s.graph)

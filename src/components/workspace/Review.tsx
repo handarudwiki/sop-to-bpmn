@@ -1,34 +1,60 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Download, Maximize2, Minus, Plus, RotateCcw, Undo2 } from 'lucide-react'
+import { AlertTriangle, Check, Download, Maximize2, Minus, Plus, RefreshCw, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Answers, CompileResult, Extraction } from '@shared/api'
+import { layoutGraph } from '@shared/layout'
+import type { Graph, Question, Ref } from '@shared/types'
 import CountUp from '../rb/CountUp'
 import JellyRadio from '../rb/JellyRadio'
 import Diagram from '../Diagram'
-import { buildGraph, graphStats, type Answers } from '../../lib/graph'
-import { layoutGraph } from '../../lib/layout'
-import { toBpmnXml } from '../../lib/bpmn'
-import type { Graph, Question, Ref, Scenario } from '../../lib/types'
-import { FormTab, MappingTab, XmlTab } from './Tabs'
+import { kindLabel } from '../../lib/notation'
+import { graphStats } from '../../lib/graph'
+import { compile } from '../../lib/api'
+import { FormTab, MappingTab, NotationTab, XmlTab } from './Tabs'
 
 const ease = [0.16, 1, 0.3, 1] as const
-type Tab = 'diagram' | 'form' | 'jabatan' | 'xml'
+type Tab = 'diagram' | 'notasi' | 'form' | 'jabatan' | 'xml'
 
-export default function Review({ scenario, onRestart }: { scenario: Scenario; onRestart: () => void }) {
+const fileSlug = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'proses'
+
+export default function Review({ extraction, onRestart }: { extraction: Extraction; onRestart: () => void }) {
   const [answers, setAnswers] = useState<Answers>({})
+  const [result, setResult] = useState<CompileResult | null>(null)
+  const [compiling, setCompiling] = useState(true)
+  const [compileError, setCompileError] = useState<string | null>(null)
   const [selectedRef, setSelectedRef] = useState<Ref | null>(null)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [flashQ, setFlashQ] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('diagram')
 
-  const graph = useMemo(() => buildGraph(scenario, answers), [scenario, answers])
+  // Kompilasi ulang (deterministik, tanpa LLM) setiap kali jawaban berubah.
+  useEffect(() => {
+    const ctl = new AbortController()
+    setCompiling(true)
+    compile(extraction, answers, ctl.signal)
+      .then((r) => {
+        setResult(r)
+        setCompileError(null)
+      })
+      .catch((e: unknown) => !ctl.signal.aborted && setCompileError(e instanceof Error ? e.message : String(e)))
+      .finally(() => !ctl.signal.aborted && setCompiling(false))
+    return () => ctl.abort()
+  }, [extraction, answers])
+
+  const graph: Graph = useMemo(() => result?.graph ?? { lanes: [], pools: [], nodes: [], edges: [], msgs: [] }, [result])
   const layout = useMemo(() => layoutGraph(graph), [graph])
   const stats = graphStats(graph)
-  const xml = useMemo(() => toBpmnXml(scenario, graph), [scenario, graph])
-  const fileName = `${scenario.id === 'kredit' ? 'pengajuan-kredit' : 'penerbitan-surat-keterangan'}.bpmn`
-
+  const xml = result?.xml ?? ''
+  const fileName = `${fileSlug(extraction.processName)}.bpmn`
   const node = selectedNode ? graph.nodes.find((n) => n.id === selectedNode) : undefined
   const activeRefs = useMemo(() => new Set<Ref>(selectedRef ? [selectedRef] : (node?.refs ?? [])), [selectedRef, node])
-  const openCount = scenario.questions.filter((q) => !answers[q.id]).length
+  const openCount = extraction.questions.filter((q) => !answers[q.id]).length
+  const notes = [...extraction.errors.map((e) => `Validator: ${e}`), ...(result?.warnings ?? [])]
 
   const download = () => {
     const blob = new Blob([xml], { type: 'application/xml' })
@@ -50,18 +76,19 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
       <div className="flex flex-col gap-5 card p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="serif text-[36px] leading-[1.02]">{scenario.processName}</h1>
-            <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{scenario.kindLabel}</span>
+            <h1 className="serif text-[36px] leading-[1.02]">{extraction.processName}</h1>
+            <span className="mono-label rounded-[4px] bg-paper-2 px-2 py-1 text-muted">{extraction.kindLabel}</span>
           </div>
           <p className="mt-1 font-mono text-[12px] text-muted">
-            Draf dari {scenario.fileName} · {scenario.segments.length} {scenario.kind === 'prosa' ? 'kalimat' : 'baris'} sumber
+            Draf dari {extraction.fileName} · {extraction.segments.length} {extraction.kind === 'prosa' ? 'kalimat' : 'baris'} sumber · {extraction.model} ·{' '}
+            {extraction.attempts} percobaan
           </p>
         </div>
         <dl className="grid grid-cols-3 gap-x-6 gap-y-3 sm:grid-cols-6">
           <Stat label="Aktor" value={stats.actors} />
-          <Stat label="Task" value={stats.tasks} />
+          <Stat label="Aktivitas" value={stats.tasks} />
           <Stat label="Gateway" value={stats.gateways} />
-          <Stat label="Field form" value={stats.fields} />
+          <Stat label="Event" value={stats.events} />
           <Stat label="Tertelusur" value={stats.tracedPct} suffix="%" accent />
           <Stat label="Pertanyaan" value={openCount} warn={openCount > 0} />
         </dl>
@@ -69,7 +96,7 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
           <button onClick={onRestart} className="btn btn-ghost">
             <RotateCcw size={15} aria-hidden="true" /> Dokumen lain
           </button>
-          <button onClick={download} className="btn btn-primary">
+          <button onClick={download} disabled={!xml} className="btn btn-primary">
             <Download size={15} aria-hidden="true" /> Ekspor .bpmn
           </button>
         </div>
@@ -77,7 +104,7 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <SourcePanel
-          scenario={scenario}
+          extraction={extraction}
           graph={graph}
           activeRefs={activeRefs}
           selectedRef={selectedRef}
@@ -88,33 +115,49 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
         />
 
         <div className="min-w-0 space-y-5">
-          <QuestionsRow
-            questions={scenario.questions}
-            answers={answers}
-            flash={flashQ}
-            onAnswer={(qid, oid) => {
-              setAnswers((a) => ({ ...a, [qid]: oid }))
-              setSelectedNode(null)
-              setSelectedRef(null)
-            }}
-            onUndo={(qid) =>
-              setAnswers((a) => {
-                const next = { ...a }
-                delete next[qid]
-                return next
-              })
-            }
-            onHover={(refs) => {
-              setSelectedNode(null)
-              setSelectedRef(refs?.[0] ?? null)
-            }}
-          />
+          {extraction.questions.length > 0 && (
+            <QuestionsRow
+              questions={extraction.questions}
+              answers={answers}
+              flash={flashQ}
+              onAnswer={(qid, oid) => {
+                setAnswers((a) => ({ ...a, [qid]: oid }))
+                setSelectedNode(null)
+                setSelectedRef(null)
+              }}
+              onUndo={(qid) =>
+                setAnswers((a) => {
+                  const next = { ...a }
+                  delete next[qid]
+                  return next
+                })
+              }
+              onHover={(refs) => {
+                setSelectedNode(null)
+                setSelectedRef(refs?.[0] ?? null)
+              }}
+            />
+          )}
+
+          {notes.length > 0 && (
+            <details className="rounded-[var(--radius-card)] border border-warn/40 bg-warn-soft/60 px-4 py-3">
+              <summary className="flex cursor-pointer items-center gap-2 text-[13.5px] font-medium text-warn-ink">
+                <AlertTriangle size={15} aria-hidden="true" /> {notes.length} catatan sebelum deploy
+              </summary>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-[12.5px] leading-snug text-warn-ink">
+                {notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </details>
+          )}
 
           <section className="card" aria-label="Hasil">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-3">
               <JellyRadio
                 items={[
                   { value: 'diagram', label: 'Diagram' },
+                  { value: 'notasi', label: 'Notasi' },
                   { value: 'form', label: 'Form' },
                   { value: 'jabatan', label: 'Jabatan' },
                   { value: 'xml', label: 'BPMN XML' },
@@ -133,30 +176,43 @@ export default function Review({ scenario, onRestart }: { scenario: Scenario; on
                 radius={6}
                 ariaLabel="Tampilan hasil"
               />
-              <Legend />
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                {tab === 'diagram' && (
-                  <DiagramPanel
-                    graph={graph}
-                    layout={layout}
-                    scenario={scenario}
-                    activeRefs={activeRefs}
-                    selectedNode={selectedNode}
-                    onSelectNode={(id) => {
-                      setSelectedRef(null)
-                      setSelectedNode(id)
-                    }}
-                    onSelectQuestion={focusQuestion}
-                  />
+              <div className="flex items-center gap-4">
+                {compiling && (
+                  <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
+                    <RefreshCw size={12} className="animate-spin" aria-hidden="true" /> mengompilasi
+                  </span>
                 )}
-                {tab === 'form' && <FormTab graph={graph} />}
-                {tab === 'jabatan' && <MappingTab scenario={scenario} graph={graph} />}
-                {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
-              </motion.div>
-            </AnimatePresence>
+                <Legend />
+              </div>
+            </div>
+            {compileError ? (
+              <p className="p-5 text-[13.5px] text-warn-ink">Kompilasi gagal: {compileError}</p>
+            ) : !result ? (
+              <p className="p-5 text-[13.5px] text-muted">Mengompilasi draf…</p>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                  {tab === 'diagram' && (
+                    <DiagramPanel
+                      graph={graph}
+                      layout={layout}
+                      extraction={extraction}
+                      activeRefs={activeRefs}
+                      selectedNode={selectedNode}
+                      onSelectNode={(id) => {
+                        setSelectedRef(null)
+                        setSelectedNode(id)
+                      }}
+                      onSelectQuestion={focusQuestion}
+                    />
+                  )}
+                  {tab === 'notasi' && <NotationTab graph={graph} />}
+                  {tab === 'form' && <FormTab graph={graph} />}
+                  {tab === 'jabatan' && <MappingTab orgRoles={extraction.orgRoles} graph={graph} />}
+                  {tab === 'xml' && <XmlTab xml={xml} fileName={fileName} onDownload={download} />}
+                </motion.div>
+              </AnimatePresence>
+            )}
           </section>
         </div>
       </div>
@@ -183,7 +239,7 @@ function Legend() {
         <span className="rounded-[3px] bg-accent-soft px-1 font-mono text-[10px] font-semibold text-accent-strong">S2</span> sumber
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="rounded-[3px] bg-ok-soft px-1 font-mono text-[10px] font-semibold text-ok">P1 ✓</span> dari jawaban
+        <span className="rounded-[3px] bg-ok-soft px-1 font-mono text-[10px] font-semibold text-ok">jawaban ✓</span> dari jawaban
       </li>
       <li className="flex items-center gap-1.5">
         <span className="inline-block h-3 w-5 rounded-[3px] border border-dashed border-warn bg-warn-soft" /> perlu jawaban
@@ -193,13 +249,13 @@ function Legend() {
 }
 
 function SourcePanel({
-  scenario,
+  extraction,
   graph,
   activeRefs,
   selectedRef,
   onSelect,
 }: {
-  scenario: Scenario
+  extraction: Extraction
   graph: Graph
   activeRefs: Set<Ref>
   selectedRef: Ref | null
@@ -213,8 +269,9 @@ function SourcePanel({
         <span className="mono-label text-muted">klik untuk menelusuri</span>
       </div>
       <ol className="max-h-[70vh] space-y-1.5 overflow-y-auto p-2.5 scroll-thin">
-        {scenario.segments.map((seg) => {
+        {extraction.segments.map((seg) => {
           const on = activeRefs.has(seg.id)
+          const count = derived(seg.id)
           return (
             <li key={seg.id}>
               <button
@@ -226,13 +283,13 @@ function SourcePanel({
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className={`font-mono text-[11px] font-semibold ${on ? 'text-accent-strong' : 'text-muted'}`}>{seg.id}</span>
-                  <span className="font-mono text-[10.5px] text-faint">→ {derived(seg.id)} elemen</span>
+                  <span className={`font-mono text-[10.5px] ${count ? 'text-faint' : 'text-warn-ink'}`}>→ {count} elemen</span>
                 </span>
                 <span className={`mt-1 block text-[13.5px] leading-snug ${on ? 'text-ink' : 'text-ink-2'}`}>{seg.text}</span>
                 {seg.actor && (
                   <span className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10.5px] text-muted">
                     <span>{seg.actor}</span>
-                    <span>⏱ {seg.waktu}</span>
+                    {seg.waktu && <span>⏱ {seg.waktu}</span>}
                   </span>
                 )}
               </button>
@@ -263,9 +320,7 @@ function QuestionsRow({
   return (
     <section aria-label="Pertanyaan klarifikasi">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-semibold">
-          {open > 0 ? `${open} hal tidak dijelaskan SOP` : 'Semua pertanyaan terjawab'}
-        </h2>
+        <h2 className="text-[17px] font-semibold">{open > 0 ? `${open} hal tidak dijelaskan SOP` : 'Semua pertanyaan terjawab'}</h2>
         <span className="text-[13px] text-muted">{open > 0 ? 'Model tidak menebak. Jawaban Anda mengubah draf.' : 'Draf siap diekspor ke AlurKerja.'}</span>
       </div>
       <div className={`grid grid-cols-1 gap-3 ${questions.length > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
@@ -286,10 +341,8 @@ function QuestionsRow({
               }`}
             >
               <div className="flex items-center gap-2">
-                <span className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold ${opt ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn-ink'}`}>
-                  P{i + 1}
-                </span>
-                <span className="font-mono text-[10.5px] text-muted">dari {q.refs.join(', ')}</span>
+                <span className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold ${opt ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn-ink'}`}>P{i + 1}</span>
+                {q.refs.length > 0 && <span className="font-mono text-[10.5px] text-muted">dari {q.refs.join(', ')}</span>}
               </div>
               <p className="mt-2 text-[14.5px] leading-snug font-medium text-ink">{q.text}</p>
               <p className="mt-1.5 text-[12.5px] leading-snug text-muted">{q.why}</p>
@@ -338,7 +391,7 @@ function QuestionsRow({
 function DiagramPanel({
   graph,
   layout,
-  scenario,
+  extraction,
   activeRefs,
   selectedNode,
   onSelectNode,
@@ -346,7 +399,7 @@ function DiagramPanel({
 }: {
   graph: Graph
   layout: ReturnType<typeof layoutGraph>
-  scenario: Scenario
+  extraction: Extraction
   activeRefs: Set<Ref>
   selectedNode: string | null
   onSelectNode: (id: string | null) => void
@@ -355,7 +408,6 @@ function DiagramPanel({
   const boxRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(0.8)
   const [zoom, setZoom] = useState<number | null>(null)
-
   useEffect(() => {
     const el = boxRef.current
     if (!el) return
@@ -363,15 +415,16 @@ function DiagramPanel({
     ro.observe(el)
     return () => ro.disconnect()
   }, [layout.width])
-
   const z = zoom ?? Math.max(fit, 0.62)
   const node = selectedNode ? graph.nodes.find((n) => n.id === selectedNode) : undefined
-  const lane = node ? graph.lanes.find((l) => l.id === node.lane) : undefined
+  const host = node?.attachedTo ? graph.nodes.find((n) => n.id === node.attachedTo) : undefined
+  const lane = node ? graph.lanes.find((l) => l.id === (host?.lane ?? node.lane)) : undefined
+  const children = node?.children?.nodes.filter((c) => c.kind !== 'start' && c.kind !== 'end' && c.label) ?? []
 
   return (
     <div>
       <div className="flex items-center justify-end gap-1 border-b border-rule px-3 py-2">
-        <button className="rounded-[var(--radius-ctl)] p-1.5 text-muted hover:bg-paper-2 hover:text-ink" onClick={() => setZoom(Math.max(0.5, +(z - 0.1).toFixed(2)))} aria-label="Perkecil">
+        <button className="rounded-[var(--radius-ctl)] p-1.5 text-muted hover:bg-paper-2 hover:text-ink" onClick={() => setZoom(Math.max(0.4, +(z - 0.1).toFixed(2)))} aria-label="Perkecil">
           <Minus size={15} />
         </button>
         <span className="w-12 text-center font-mono text-[11.5px] text-muted tabular-nums">{Math.round(z * 100)}%</span>
@@ -386,7 +439,7 @@ function DiagramPanel({
         <Diagram
           graph={graph}
           layout={layout}
-          processName={scenario.processName}
+          processName={extraction.processName}
           activeRefs={activeRefs}
           selectedNode={selectedNode}
           onSelectNode={onSelectNode}
@@ -397,26 +450,47 @@ function DiagramPanel({
       <div className="min-h-[64px] border-t border-rule px-4 py-3">
         {node && node.kind !== 'placeholder' ? (
           <div className="flex flex-col gap-1.5 text-[13px] sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-6">
-            <span className="font-display text-[15px] font-semibold text-ink">{node.label}</span>
-            <span className="text-muted">
-              Lane <span className="text-ink-2">{lane?.name}</span> → <span className="text-ink-2">{lane?.role}</span>
-            </span>
+            <span className="font-display text-[15px] font-semibold text-ink">{node.label || '(tanpa nama)'}</span>
+            <span className="rounded-[4px] bg-paper-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-2">{kindLabel(node)}</span>
+            {lane && (
+              <span className="text-muted">
+                Lane <span className="text-ink-2">{lane.name}</span> → <span className="text-ink-2">{lane.role}</span>
+              </span>
+            )}
             <span className="text-muted">
               Sumber:{' '}
               {node.by ? (
-                <span className="text-ok">jawaban analis ({node.by.toUpperCase().replace('Q', 'P')})</span>
-              ) : (
+                <span className="text-ok">jawaban analis</span>
+              ) : node.refs.length ? (
                 node.refs.map((r) => (
                   <span key={r} className="text-ink-2">
-                    <span className="font-mono text-accent-strong">{r}</span> “{scenario.segments.find((s) => s.id === r)?.text}”{' '}
+                    <span className="font-mono text-accent-strong">{r}</span> “{extraction.segments.find((s) => s.id === r)?.text}”{' '}
                   </span>
                 ))
+              ) : (
+                <span className="text-faint">dibuat compiler</span>
               )}
             </span>
             {node.sla && <span className="text-muted">Waktu baku {node.sla}</span>}
+            {node.timer && (
+              <span className="text-muted">
+                Timer <span className="font-mono text-ink-2">{node.timer.type} {node.timer.value}</span>
+              </span>
+            )}
+            {node.calledElement && (
+              <span className="text-muted">
+                Memanggil <span className="font-mono text-ink-2">{node.calledElement}</span>
+              </span>
+            )}
+            {node.dataState && <span className="text-muted">State [{node.dataState}]</span>}
+            {children.length > 0 && (
+              <span className="text-muted">
+                Isi: <span className="text-ink-2">{children.map((c) => c.label).join(' → ')}</span>
+              </span>
+            )}
           </div>
         ) : (
-          <p className="text-[13px] text-muted">Klik elemen diagram untuk melihat kalimat sumbernya. Kotak kuning menunggu jawaban Anda.</p>
+          <p className="text-[13px] text-muted">Klik elemen diagram untuk melihat jenis notasi dan kalimat sumbernya. Kotak kuning menunggu jawaban Anda.</p>
         )}
       </div>
     </div>

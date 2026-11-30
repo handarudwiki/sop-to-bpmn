@@ -1,13 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardPaste, Download, FileText, RefreshCw, Table2, Type, Upload, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { IngestResult } from '@shared/api'
+import type { Scenario } from '@shared/types'
 import JellyRadio from '../rb/JellyRadio'
-import type { Scenario } from '../../lib/types'
+import { scenarios } from '../../data/scenarios'
+import { ingestFile, ingestText } from '../../lib/api'
 
 interface Props {
-  scenarios: Scenario[]
-  selected: string
-  onSelect: (id: string) => void
+  ingest: IngestResult | null
+  orgRoles: string[]
+  onIngest: (r: IngestResult | null) => void
+  onOrgRoles: (r: string[]) => void
   onStart: () => void
 }
 
@@ -19,82 +23,99 @@ const EXAMPLES = [
   { id: 'sop-ap', file: 'sop-ap-surat-keterangan.pdf', label: 'SOP AP Surat Keterangan', note: 'Tabel SOP AP pemerintah (fiktif)', icon: Table2 },
 ]
 
-// Prototipe hanya mengenali file/teks contoh; ekstraksi isi dokumen sungguhan menyusul di Fase 2.
-function detectName(name: string): string | null {
-  if (/kredit/i.test(name)) return 'kredit'
-  if (/surat|sop[-_ ]?ap/i.test(name)) return 'sop-ap'
-  return null
-}
-function detectText(text: string): string | null {
-  if (/surat keterangan|kasubbag|pemohon/i.test(text)) return 'sop-ap'
-  if (/kredit/i.test(text)) return 'kredit'
-  return null
-}
-
 function exampleText(s: Scenario): string {
   if (s.kind === 'prosa') return `${s.title}\n\n${s.segments.map((x, i) => `${i + 1}. ${x.text}`).join('\n')}`
-  const head = 'No | Kegiatan | Pelaksana | Kelengkapan | Waktu | Output'
-  const rows = s.segments.map((x, i) => `${i + 1} | ${x.text} | ${x.actor} | ${x.kelengkapan} | ${x.waktu} | ${x.output}`)
-  return `${s.title}\n\n${head}\n${rows.join('\n')}`
+  const head = '| No | Kegiatan | Pelaksana | Kelengkapan | Waktu | Output |'
+  const rows = s.segments.map((x, i) => `| ${i + 1} | ${x.text} | ${x.actor} | ${x.kelengkapan} | ${x.waktu} | ${x.output} |`)
+  const ident = (s.identity ?? []).map((i) => `${i.label}: ${i.value}`)
+  return `${s.title}\n${ident.join('\n')}\n\n${head}\n${rows.join('\n')}`
 }
 
 const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`)
 const ease = [0.16, 1, 0.3, 1] as const
+const MAX = 10 * 1024 * 1024
 
-export default function InputStep({ scenarios, onSelect, onStart }: Props) {
+export default function InputStep({ ingest, orgRoles, onIngest, onOrgRoles, onStart }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [mode, setMode] = useState<Mode>('file')
   const [drag, setDrag] = useState(false)
   const [reading, setReading] = useState(false)
-  const [source, setSource] = useState<Source | null>(null)
-  const [matched, setMatched] = useState<Scenario | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [source, setSource] = useState<Source | null>(ingest ? { kind: 'file', name: ingest.fileName, size: 0 } : null)
   const [text, setText] = useState('')
+  const [rolesText, setRolesText] = useState(orgRoles.join('\n'))
+  const ctl = useRef<AbortController | null>(null)
 
-  const recognize = (src: Source, id: string | null, delay = 700) => {
+  useEffect(() => {
+    onOrgRoles(
+      rolesText
+        .split(/\n|,/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+    )
+  }, [rolesText, onOrgRoles])
+
+  const run = async (src: Source, job: (signal: AbortSignal) => Promise<IngestResult>) => {
+    ctl.current?.abort()
+    const c = new AbortController()
+    ctl.current = c
     setSource(src)
-    setMatched(null)
+    setError(null)
     setReading(true)
-    const t = setTimeout(() => {
-      const sc = scenarios.find((s) => s.id === id) ?? null
-      if (sc) onSelect(sc.id)
-      setMatched(sc)
-      setReading(false)
-    }, delay)
-    return () => clearTimeout(t)
+    onIngest(null)
+    try {
+      onIngest(await job(c.signal))
+    } catch (e) {
+      if (!c.signal.aborted) setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      if (!c.signal.aborted) setReading(false)
+    }
   }
 
-  const acceptFile = (f: File) => recognize({ kind: 'file', name: f.name, size: f.size }, detectName(f.name))
+  const acceptFile = (f: File) => {
+    if (f.size > MAX) {
+      setSource({ kind: 'file', name: f.name, size: f.size })
+      setError('File lebih dari 10 MB.')
+      return
+    }
+    void run({ kind: 'file', name: f.name, size: f.size }, (s) => ingestFile(f, s))
+  }
 
-  const useExampleFile = async (name: string) => {
-    const blob = await (await fetch(`/examples/${name}`)).blob()
-    acceptFile(new File([blob], name, { type: blob.type }))
+  const pickExample = async (ex: (typeof EXAMPLES)[number]) => {
+    const blob = await (await fetch(`/examples/${ex.file}`)).blob()
+    setRolesText(scenarios.find((s) => s.id === ex.id)!.orgRoles.join('\n'))
+    acceptFile(new File([blob], ex.file, { type: blob.type }))
   }
 
   useEffect(() => {
     if (mode !== 'text') return
     if (!text.trim()) {
+      ctl.current?.abort()
       setSource(null)
-      setMatched(null)
+      setError(null)
+      setReading(false)
+      onIngest(null)
       return
     }
-    const t = setTimeout(() => recognize({ kind: 'text', chars: text.length, lines: text.split('\n').filter((l) => l.trim()).length }, detectText(text), 500), 450)
+    const t = setTimeout(() => {
+      void run({ kind: 'text', chars: text.length, lines: text.split('\n').filter((l) => l.trim()).length }, (s) => ingestText(text, s))
+    }, 500)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, mode])
 
   const switchMode = (m: Mode) => {
+    ctl.current?.abort()
     setMode(m)
     setSource(null)
-    setMatched(null)
+    setError(null)
     setReading(false)
+    onIngest(null)
   }
 
   const statusLabel = source?.kind === 'file' ? source.name : 'Teks yang ditempel'
-  const statusMeta = source
-    ? source.kind === 'file'
-      ? kb(source.size)
-      : `${source.lines} baris · ${source.chars} karakter`
-    : ''
+  const statusMeta = source ? (source.kind === 'file' ? (source.size ? kb(source.size) : '') : `${source.lines} baris · ${source.chars} karakter`) : ''
+  const ready = !!ingest && !reading
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
@@ -158,7 +179,7 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
               <input
                 ref={input}
                 type="file"
-                accept=".docx,.pdf,.txt"
+                accept=".docx,.pdf,.txt,.md"
                 className="sr-only"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
@@ -178,7 +199,7 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   rows={9}
-                  placeholder={'Tempel isi SOP di sini, misalnya:\n1. Petugas menerima pengajuan kredit.\n2. Petugas memeriksa kelengkapan dokumen.\n…'}
+                  placeholder={'Tempel isi SOP di sini, misalnya:\n1. Petugas menerima pengajuan kredit.\n2. Petugas memeriksa kelengkapan dokumen.\n…\n\nTabel SOP AP: pisahkan kolom dengan "|" dan sertakan baris judul (No | Kegiatan | Pelaksana | …).'}
                   className="block w-full resize-y bg-transparent px-5 py-4 text-[14.5px] leading-relaxed text-ink outline-none placeholder:text-faint"
                 />
                 <div className="flex items-center justify-between gap-3 border-t border-rule bg-paper px-4 py-2.5">
@@ -211,19 +232,17 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
         <AnimatePresence mode="wait">
           {source && (
             <motion.div
-              key={statusLabel + String(reading)}
+              key={statusLabel + String(reading) + String(!!error)}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35, ease }}
-              className={`rounded-[16px] border p-4 shadow-soft ${
-                reading ? 'border-rule bg-surface' : matched ? 'border-ok/40 bg-ok-soft' : 'border-warn/50 bg-warn-soft'
-              }`}
+              className={`rounded-[16px] border p-4 shadow-soft ${reading ? 'border-rule bg-surface' : ingest ? 'border-ok/40 bg-ok-soft' : 'border-warn/50 bg-warn-soft'}`}
             >
               <div className="flex items-center gap-3">
                 {reading ? (
                   <RefreshCw size={18} className="shrink-0 animate-spin text-accent" aria-hidden="true" />
-                ) : matched ? (
+                ) : ingest ? (
                   <CheckCircle2 size={18} className="shrink-0 text-ok" aria-hidden="true" />
                 ) : (
                   <AlertTriangle size={18} className="shrink-0 text-warn-ink" aria-hidden="true" />
@@ -231,7 +250,14 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-ink">{statusLabel}</p>
                   <p className="font-mono text-[11px] text-muted">
-                    {statusMeta} · {reading ? 'membaca dokumen…' : matched ? `terdeteksi: ${matched.kindLabel}` : 'belum dikenali'}
+                    {statusMeta && `${statusMeta} · `}
+                    {reading
+                      ? source.kind === 'file' && /\.pdf$/i.test(source.name)
+                        ? 'Gemini membaca PDF…'
+                        : 'membaca dokumen…'
+                      : ingest
+                        ? `terbaca: ${ingest.kindLabel}, ${ingest.segments.length} ${ingest.kind === 'sop-ap' ? 'baris' : 'kalimat'}`
+                        : 'gagal dibaca'}
                   </p>
                 </div>
                 {!reading && source.kind === 'file' && (
@@ -240,21 +266,33 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                   </button>
                 )}
               </div>
-              {!reading && !matched && (
-                <p className="mt-3 text-[13px] leading-relaxed text-warn-ink">
-                  Prototipe ini baru memproses dua dokumen contoh di bawah. {mode === 'file' ? 'Unduh salah satunya, lalu unggah kembali.' : 'Isi teks dengan salah satu contoh.'}
-                </p>
-              )}
+              {!reading && error && <p className="mt-3 text-[13px] leading-relaxed text-warn-ink">{error}</p>}
             </motion.div>
           )}
         </AnimatePresence>
 
-        <button onClick={onStart} disabled={!matched || reading} className="btn btn-primary w-full justify-center py-4 text-[15px]">
-          Ekstrak proses <ArrowRight size={16} aria-hidden="true" />
+        <div className="rounded-[16px] border border-rule bg-surface p-4">
+          <label htmlFor="org-roles" className="flex items-center gap-2 text-[14px] font-semibold">
+            <Users size={15} className="text-muted" aria-hidden="true" /> Jabatan di Struktur Organisasi
+            <span className="font-normal text-muted">(opsional)</span>
+          </label>
+          <p className="mt-1 text-[12.5px] text-muted">Satu jabatan per baris. Dipakai untuk memetakan aktor di SOP ke nama lane yang dikenali Check SOP Lanes.</p>
+          <textarea
+            id="org-roles"
+            value={rolesText}
+            onChange={(e) => setRolesText(e.target.value)}
+            rows={4}
+            placeholder={'Customer Service Officer\nAnalis Kredit\nKepala Cabang'}
+            className="mt-2 block w-full resize-y rounded-[10px] border border-rule-2 bg-paper px-3 py-2 text-[13.5px] text-ink outline-none placeholder:text-faint focus:border-accent-line"
+          />
+        </div>
+
+        <button onClick={onStart} disabled={!ready} className="btn btn-primary w-full justify-center py-4 text-[15px]">
+          Ekstrak proses dengan Gemini <ArrowRight size={16} aria-hidden="true" />
         </button>
 
         <div>
-          <p className="mono-label text-muted">{mode === 'file' ? 'File contoh untuk demo' : 'Teks contoh untuk demo'}</p>
+          <p className="mono-label text-muted">{mode === 'file' ? 'File contoh' : 'Teks contoh'}</p>
           <ul className="mt-3 space-y-2.5">
             {EXAMPLES.map((ex) => {
               const sc = scenarios.find((s) => s.id === ex.id)!
@@ -276,13 +314,16 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
                       >
                         <Download size={13} aria-hidden="true" /> Unduh
                       </a>
-                      <button onClick={() => useExampleFile(ex.file)} className="shrink-0 text-[12.5px] font-medium text-accent-strong hover:underline">
+                      <button onClick={() => pickExample(ex)} className="shrink-0 text-[12.5px] font-medium text-accent-strong hover:underline">
                         Pakai
                       </button>
                     </>
                   ) : (
                     <button
-                      onClick={() => setText(exampleText(sc))}
+                      onClick={() => {
+                        setRolesText(sc.orgRoles.join('\n'))
+                        setText(exampleText(sc))
+                      }}
                       className="flex shrink-0 items-center gap-1.5 rounded-full border border-rule-2 bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-accent-line hover:text-accent-strong"
                     >
                       <ClipboardPaste size={13} aria-hidden="true" /> Isi teks
@@ -297,45 +338,41 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
 
       <section className="card min-w-0 self-start overflow-hidden" aria-label="Pratinjau dokumen">
         <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper px-5 py-3">
-          <span className="truncate font-mono text-[12px] text-ink-2">{matched ? statusLabel : 'Pratinjau dokumen'}</span>
-          <span className="mono-label shrink-0 text-muted">{matched ? 'isi terbaca' : 'menunggu dokumen'}</span>
+          <span className="truncate font-mono text-[12px] text-ink-2">{ingest ? ingest.fileName : 'Pratinjau dokumen'}</span>
+          <span className="mono-label shrink-0 text-muted">{ingest ? 'isi terbaca · segmen bernomor' : 'menunggu dokumen'}</span>
         </div>
         <AnimatePresence mode="wait">
-          {matched ? (
-            <motion.div key={matched.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="p-5 sm:p-8">
-              <h2 className="serif text-[30px] leading-tight">{matched.title}</h2>
-              {matched.kind === 'prosa' ? (
+          {ingest ? (
+            <motion.div key={ingest.fileName + ingest.segments.length} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="p-5 sm:p-8">
+              <h2 className="serif text-[30px] leading-tight">{ingest.title}</h2>
+              {ingest.identity.length > 0 && (
+                <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-[13.5px] sm:grid-cols-[auto_minmax(0,1fr)]">
+                  {ingest.identity.map((it) => (
+                    <div key={it.label + it.value} className="contents">
+                      <dt className="font-mono text-[11.5px] text-muted uppercase">{it.label}</dt>
+                      <dd className="text-ink-2">{it.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {ingest.kind === 'prosa' ? (
                 <ol className="mt-6 max-w-[46rem] space-y-3 text-[16px] leading-relaxed text-ink-2">
-                  {matched.segments.map((seg, i) => (
+                  {ingest.segments.map((seg) => (
                     <li key={seg.id} className="flex gap-3">
-                      <span className="w-5 shrink-0 text-right font-mono text-[13px] text-faint">{i + 1}.</span>
+                      <span className="w-7 shrink-0 text-right font-mono text-[12px] text-accent-strong">{seg.id}</span>
                       {seg.text}
                     </li>
                   ))}
                 </ol>
               ) : (
-                <SopApTable s={matched} />
+                <SopApTable ingest={ingest} />
               )}
-              <div className="mt-8 rounded-[14px] border border-rule bg-paper p-4">
-                <div className="flex items-center gap-2">
-                  <Users size={15} className="text-muted" aria-hidden="true" />
-                  <h3 className="text-[14px] font-semibold">Struktur Organisasi workspace</h3>
-                </div>
-                <p className="mt-1 text-[13px] text-muted">Dipakai untuk memetakan aktor di SOP ke jabatan yang ada.</p>
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {matched.orgRoles.map((r) => (
-                    <li key={r} className="rounded-full border border-rule bg-surface px-2.5 py-1 text-[12.5px] text-ink-2">
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </motion.div>
           ) : (
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 p-6 sm:grid-cols-2 sm:p-8">
               {[
                 { icon: FileText, t: 'Prosa bebas', d: 'Kalimat dinomori S1, S2, … dan menjadi jangkar jejak setiap elemen BPMN.' },
-                { icon: Table2, t: 'Tabel SOP AP', d: 'Kolom Pelaksana jadi lane, Kelengkapan jadi field form, Waktu jadi SLA.' },
+                { icon: Table2, t: 'Tabel SOP AP', d: 'Kolom Pelaksana jadi lane, Kelengkapan jadi field form, Waktu jadi SLA, Output jadi data object.' },
               ].map((x) => (
                 <div key={x.t} className="rounded-[14px] border border-dashed border-rule-2 p-5">
                   <x.icon size={20} className="text-accent" aria-hidden="true" />
@@ -352,62 +389,56 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
   )
 }
 
-function SopApTable({ s }: { s: Scenario }) {
-  const actors = [...new Set(s.segments.map((x) => x.actor!))]
+function SopApTable({ ingest }: { ingest: IngestResult }) {
+  const actors = [...new Set(ingest.segments.map((x) => x.actor ?? '—'))]
   return (
-    <div className="mt-6 space-y-5">
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[13.5px] sm:grid-cols-[auto_minmax(0,1fr)]">
-        {s.identity?.map((it) => (
-          <div key={it.label} className="contents">
-            <dt className="font-mono text-[11.5px] text-muted uppercase">{it.label}</dt>
-            <dd className="text-ink-2">{it.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="overflow-x-auto scroll-thin rounded-[12px] border border-rule">
-        <table className="w-full min-w-[760px] border-collapse text-[13px]">
-          <thead>
-            <tr className="bg-paper-2 text-left">
-              <th rowSpan={2} className="border-b border-rule px-3 py-2 font-mono text-[11px] font-medium text-muted">NO</th>
-              <th rowSpan={2} className="border-b border-rule px-3 py-2 font-mono text-[11px] font-medium text-muted">KEGIATAN</th>
-              <th colSpan={actors.length} className="border-b border-l border-rule px-3 py-2 text-center font-mono text-[11px] font-medium text-muted">
-                PELAKSANA
+    <div className="mt-6 overflow-x-auto scroll-thin rounded-[12px] border border-rule">
+      <table className="w-full min-w-[760px] border-collapse text-[13px]">
+        <thead>
+          <tr className="bg-paper-2 text-left">
+            <th rowSpan={2} className="border-b border-rule px-3 py-2 font-mono text-[11px] font-medium text-muted">
+              NO
+            </th>
+            <th rowSpan={2} className="border-b border-rule px-3 py-2 font-mono text-[11px] font-medium text-muted">
+              KEGIATAN
+            </th>
+            <th colSpan={actors.length} className="border-b border-l border-rule px-3 py-2 text-center font-mono text-[11px] font-medium text-muted">
+              PELAKSANA
+            </th>
+            <th colSpan={3} className="border-b border-l border-rule px-3 py-2 text-center font-mono text-[11px] font-medium text-muted">
+              MUTU BAKU
+            </th>
+          </tr>
+          <tr className="bg-paper-2 text-left">
+            {actors.map((a) => (
+              <th key={a} className="border-b border-l border-rule px-2 py-2 text-center text-[11.5px] font-medium text-ink-2">
+                {a}
               </th>
-              <th colSpan={3} className="border-b border-l border-rule px-3 py-2 text-center font-mono text-[11px] font-medium text-muted">
-                MUTU BAKU
-              </th>
-            </tr>
-            <tr className="bg-paper-2 text-left">
-              {actors.map((a) => (
-                <th key={a} className="border-b border-l border-rule px-2 py-2 text-center text-[11.5px] font-medium text-ink-2">
-                  {a}
-                </th>
-              ))}
-              {['Kelengkapan', 'Waktu', 'Output'].map((h) => (
-                <th key={h} className="border-b border-l border-rule px-2 py-2 text-[11.5px] font-medium text-ink-2">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {s.segments.map((seg, i) => (
-              <tr key={seg.id} className="align-top">
-                <td className="border-b border-rule px-3 py-2.5 font-mono text-faint">{i + 1}</td>
-                <td className="border-b border-rule px-3 py-2.5 text-ink">{seg.text}</td>
-                {actors.map((a) => (
-                  <td key={a} className="border-b border-l border-rule px-2 py-2.5 text-center">
-                    {seg.actor === a && <span className="inline-block h-3.5 w-6 rounded-[3px] border border-ink-2 bg-paper-2" aria-label="pelaksana" />}
-                  </td>
-                ))}
-                <td className="border-b border-l border-rule px-2 py-2.5 text-ink-2">{seg.kelengkapan}</td>
-                <td className="border-b border-l border-rule px-2 py-2.5 whitespace-nowrap text-ink-2">{seg.waktu}</td>
-                <td className="border-b border-l border-rule px-2 py-2.5 text-ink-2">{seg.output}</td>
-              </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+            {['Kelengkapan', 'Waktu', 'Output'].map((h) => (
+              <th key={h} className="border-b border-l border-rule px-2 py-2 text-[11.5px] font-medium text-ink-2">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ingest.segments.map((seg) => (
+            <tr key={seg.id} className="align-top">
+              <td className="border-b border-rule px-3 py-2.5 font-mono text-accent-strong">{seg.id}</td>
+              <td className="border-b border-rule px-3 py-2.5 text-ink">{seg.text}</td>
+              {actors.map((a) => (
+                <td key={a} className="border-b border-l border-rule px-2 py-2.5 text-center">
+                  {(seg.actor ?? '—') === a && <span className="inline-block h-3.5 w-6 rounded-[3px] border border-ink-2 bg-paper-2" aria-label="pelaksana" />}
+                </td>
+              ))}
+              <td className="border-b border-l border-rule px-2 py-2.5 text-ink-2">{seg.kelengkapan}</td>
+              <td className="border-b border-l border-rule px-2 py-2.5 whitespace-nowrap text-ink-2">{seg.waktu}</td>
+              <td className="border-b border-l border-rule px-2 py-2.5 text-ink-2">{seg.output}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

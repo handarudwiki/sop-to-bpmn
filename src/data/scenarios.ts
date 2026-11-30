@@ -1,6 +1,7 @@
-import type { Scenario } from '../lib/types'
+import type { Scenario } from '@shared/types'
 
-// Data contoh (mock) berbentuk IR, jadi bisa diganti hasil ekstraksi sungguhan tanpa mengubah UI.
+// Data contoh statis untuk landing page (HeroShowcase, TraceHero) dan teks contoh di InputStep.
+// Workspace memakai hasil ekstraksi Gemini dari backend, bukan data ini.
 
 const kredit: Scenario = {
   id: 'kredit',
