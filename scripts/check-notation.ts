@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs'
 import { BpmnModdle } from 'bpmn-moddle'
 import { fixture } from './check-notation-fixture'
+import type { ProcessDraft } from '../shared/ir'
 import { toBpmnXml } from '../server/bpmn'
 import { compileDraft } from '../server/compile'
 import { parseDraft, validateDraft, validateMessageFlows } from '../server/validate'
@@ -37,6 +38,36 @@ for (const answers of [{}, { q1: 'a' }, { q1: 'b' }]) {
   const out = process.argv[process.argv.indexOf('--write') + 1]
   if (process.argv.includes('--write') && out) writeFileSync(out, xml)
 }
+// Regresi: cabang yang melompat (next) ke gap harus tersambung ke alur jawaban setelah pertanyaan dijawab.
+{
+  const jump: ProcessDraft = {
+    name: 'Lompat ke gap',
+    actors: [{ id: 'a', name: 'Analis', external: false, sourceRefs: ['S1'] }],
+    start: { id: 's', name: 'Pengajuan Masuk', actorId: 'a', trigger: 'none', sourceRefs: ['S1'] },
+    flow: [
+      { kind: 'task', id: 't1', name: 'Nilai Pengajuan', actorId: 'a', taskType: 'user', sourceRefs: ['S1'], inputs: [{ name: 'layak', label: 'Layak?', type: 'select', required: true, options: ['ya', 'tidak'], sourceRefs: ['S1'] }] },
+      {
+        kind: 'gateway', id: 'g', name: 'Layak?', actorId: 'a', gatewayType: 'xor', sourceRefs: ['S1'],
+        branches: [
+          { label: 'Ya', condition: { field: 'layak', op: 'eq', value: 'ya' }, sourceRefs: ['S1'], path: [{ kind: 'end', id: 'e_ok', name: 'Pengajuan Diterima', sourceRefs: ['S1'] }] },
+          { label: 'Tidak', isDefault: true, sourceRefs: ['S1'], path: [], next: 'gap1' },
+        ],
+      },
+      { kind: 'gap', id: 'gap1', name: 'Penanganan belum jelas', questionId: 'q', sourceRefs: [] },
+    ],
+    questions: [{ id: 'q', text: 'Apa yang terjadi bila tidak layak?', why: '', sourceRefs: ['S1'], options: [
+      { id: 'o1', label: 'Ditolak', hint: '', flow: [{ kind: 'end', id: 'e_tolak', name: 'Pengajuan Ditolak', sourceRefs: [] }] },
+      { id: 'o2', label: 'Dikembalikan', hint: '', flow: [{ kind: 'task', id: 't_kembali', name: 'Kembalikan Berkas', actorId: 'a', taskType: 'user', sourceRefs: [] }, { kind: 'end', id: 'e_kembali', name: 'Berkas Dikembalikan', sourceRefs: [] }] },
+    ] }],
+  }
+  for (const [opt, target] of [['o1', 'e_tolak'], ['o2', 't_kembali']] as const) {
+    const { graph } = compileDraft(jump, { q: opt })
+    const linked = graph.edges.some((e) => e.from === 'g' && e.to === target)
+    console.log(`\nregresi next → gap (${opt}): ${linked ? 'tersambung' : 'TERPUTUS'}`)
+    failed ||= !linked
+  }
+}
+
 if (process.argv.includes('--extraction')) {
   const ex = { id: 'uji', title: draft.name, processName: draft.name, fileName: 'fixture', kind: 'prosa', kindLabel: 'Fixture', identity: [], segments: segs, orgRoles: [], draft: parsed.draft, questions: draft.questions.map((q) => ({ id: q.id, about: q.aboutId ?? '', refs: q.sourceRefs, text: q.text, why: q.why, options: q.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint })) })), model: '-', attempts: 0, errors: [], log: [] }
   writeFileSync(process.argv[process.argv.indexOf('--extraction') + 1], JSON.stringify(ex))

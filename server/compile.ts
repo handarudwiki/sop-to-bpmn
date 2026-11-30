@@ -73,6 +73,8 @@ export function applyAnswers(draft: ProcessDraft, answers: Answers) {
       byOf.set(e.id, qid)
       for (const b of e.boundaryEvents ?? []) byOf.set(b.id, qid)
     })
+  // Gap yang diganti alur jawaban: ID gap → ID elemen pertama penggantinya, supaya `next` yang menunjuk gap tidak putus.
+  const renamed = new Map<string, string>()
   const replace = (els: FlowElementIR[] | undefined): FlowElementIR[] | undefined => {
     if (!els) return els
     const out: FlowElementIR[] = []
@@ -80,6 +82,7 @@ export function applyAnswers(draft: ProcessDraft, answers: Answers) {
       const opt = e.kind === 'gap' && e.questionId ? chosen.get(e.questionId) : undefined
       if (opt) {
         const repl = structuredClone(opt.flow ?? [])
+        if (repl[0]) renamed.set(e.id, repl[0].id)
         mark(repl, e.questionId!)
         out.push(...(replace(repl) ?? []))
         continue
@@ -93,6 +96,19 @@ export function applyAnswers(draft: ProcessDraft, answers: Answers) {
   }
   d.flow = replace(d.flow) ?? []
   for (const es of d.eventSubProcesses ?? []) es.flow = replace(es.flow) ?? []
+  const resolve = (id: string) => {
+    for (let i = 0; i < 20 && renamed.has(id); i++) id = renamed.get(id)!
+    return id
+  }
+  const retarget = (els: FlowElementIR[]) =>
+    walk(els, (e) => {
+      for (const b of e.branches ?? []) if (b.next) b.next = resolve(b.next)
+      for (const b of e.boundaryEvents ?? []) if (b.next) b.next = resolve(b.next)
+    })
+  if (renamed.size) {
+    retarget(d.flow)
+    for (const es of d.eventSubProcesses ?? []) retarget(es.flow)
+  }
   inlineForwardJumps(d.flow)
   for (const es of d.eventSubProcesses ?? []) inlineForwardJumps(es.flow)
   for (const [qid, opt] of chosen) {
