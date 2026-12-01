@@ -167,3 +167,9 @@ Hasil uji dicatat per butir: POSITIF / NEGATIF / BELUM DIUJI (alasan).
 - [x] Bug "Gagal menyimpan" (1 Des): id keputusan Efisiensi dari gabungan id langkah bisa >200 karakter → PATCH 400; autosave lalu mengirim ulang tiap render (loop). Perbaikan: batas kunci server 500, id >400 dipotong + hash, autosave tanpa kirim ulang untuk 4xx + backoff untuk gangguan sementara, tab pasif hanya kirim ringkasan. Uji: `check:audit`, `check:sops`, uji browser (400 → 1 PATCH; 503 → 3 percobaan lalu tersimpan).
 - [x] Preflight: gateway gabungan/satu jalur keluar tidak lagi wajib nama/kondisi (sama dengan bpmnlint label-required). Uji: `check:bpmn`.
 - [x] Lane tanpa jabatan AlurKerja kini bisa dipetakan reviewer lewat Antrean keputusan (sebelumnya hanya skrip E2E yang bisa). Uji: `check:controls`.
+- [x] Mode demo putar ulang (1 Des): `demo/replay/*.json` (surat keterangan, kredit UMKM, change request, izin trayek, izin reklame permanen; dua terakhir = halaman 104/107 Perwali Mojokerto 89/2022) dari hasil ekstraksi asli; 1,5 menit. Uji: `check:replay`.
+- [x] Koneksi LLM lewat VPN: tanpa TCP keepalive (keepalive libuv memutus saat VPN tersendat ±10 dtk), retry 3x dipulihkan, batas jawaban 20 menit.
+- [x] Review: Paket bukti dihapus (jejak tetap di tab Jejak); overflow bawah karena `<legend class="sr-only">` absolut lolos dari wadah scroll → wadah scroll `relative` + tab non-diagram dibatasi tingginya.
+- [x] Ringkasan SOP 6 gerbang (Kepatuhan, Efisiensi SOP ikut); ringkasan lama 4 gerbang dibaca lewat `gatesOf`; status "Siap kirim" = tidak ada yang menahan (`pending` 0). Uji: `check:library`.
+- [x] Intelijen UX: Ringkasan 3 temuan, satu aksi "Terapkan ke SOP" (usulan → Antrean keputusan SOP, migrasi `proposals`), Salin/Unduh/Laporan dihapus, input dipindah ke menu Sumber data. Uji: `check:audit`, `check:sops`.
+

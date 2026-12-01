@@ -1,0 +1,1944 @@
+{
+ "name": "izin-reklame-permanen",
+ "sha256": [
+  "c60f9b765c9278f96e5fa181be82febb5428e4bda8ce4dbe851dfd1bdc25e82b"
+ ],
+ "ingest": {
+  "fileName": "sop-izin-reklame-permanen.pdf",
+  "kind": "sop-ap",
+  "kindLabel": "Tabel SOP AP",
+  "title": "URAIAN PROSEDUR PEMROSESAN SURAT IZIN PENYELENGGARAAN REKLAME PERMANEN",
+  "identity": [],
+  "context": "Pelaksana: Pemohon, Petugas FO, Operator / Petugas BO, Sub Koordinator, Kabid Kadis, Tim Teknis, Bendahara Penerimaan",
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Petugas Front Office menyampaikan berkas permohonan ijin lengkap ke Bidang Perizinan melalui aplikasi SIMOJO",
+    "actor": "Petugas FO",
+    "waktu": "15 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R2",
+    "text": "Kabid menerima permohonan izin materi reklame, melakukan review dan meneruskan ke Sub Koordinator melalui aplikasi SIMOJO",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R3",
+    "text": "Sub Koordinator melakukan verifikasi data permohonan izin dan menjadwalkan survey di SIMOJO, verifikasi sistem dan membuat undangan survey lokasi untuk Tim Teknis",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Review data",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R4",
+    "text": "Tim Teknis melakukan survey lokasi, melakukan kajian teknis, mengisi berita acara di aplikasi SIMOJO",
+    "actor": "Tim Teknis",
+    "waktu": "3 hari",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "Data permohonan, lokasi"
+   },
+   {
+    "id": "R5",
+    "text": "Sub Koordinator memvalidasi surat penolakan rekomendasi perizinan dan disampaikan ke kabid perizinan melalui aplikasi SIMOJO",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Rekomendasi Teknis, surat penolakan",
+    "kelengkapan": "Direkom Ditolak"
+   },
+   {
+    "id": "R6",
+    "text": "Kabid memvalidasi surat penolakan rekomendasi perizinan dan disampaikan ke kepala dinas melalui aplikasi SIMOJO",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R7",
+    "text": "Kepala Dinas menandatangani surat penolakan",
+    "actor": "Kepala Dinas",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R8",
+    "text": "Pemohon menerima surat penolakan pengajuan perizinan",
+    "actor": "Pemohon",
+    "waktu": "15 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R9",
+    "text": "Sub Koordinator memvalidasi draft perizinan dan/atau menerbitkan pengantar bank garansi untuk pemohon",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "draft izin dan/atau Pengantar bank garansi",
+    "kelengkapan": "Diperlukan draft izin dan/atau Pengantar bank garansi"
+   },
+   {
+    "id": "R10",
+    "text": "Pemohon menerima surat pengantar bank garansi",
+    "actor": "Pemohon",
+    "waktu": "30 menit",
+    "output": "Pengantar bank garansi",
+    "kelengkapan": "Garansi Tanpa Bank"
+   },
+   {
+    "id": "R11",
+    "text": "Pemohon menyerahkan Bank Garansi ke Bendahara",
+    "actor": "Pemohon",
+    "waktu": "Bank garansi",
+    "output": "Bank garansi",
+    "kelengkapan": "Penerimaan 1 2 Garansi"
+   },
+   {
+    "id": "R12",
+    "text": "Bendahara Penerimaan menerima dan menyimpan bank garansi",
+    "actor": "Bendahara Penerimaan",
+    "waktu": "30 menit",
+    "output": "Bank garansi",
+    "kelengkapan": "1 Bank garansi"
+   },
+   {
+    "id": "R13",
+    "text": "Kabid memberikan validasi pada draft produk izin",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "draft izin",
+    "kelengkapan": "2 draft izin"
+   },
+   {
+    "id": "R14",
+    "text": "Kepala Dinas menandatangani produk izin dan stiker surat izin dan stiker",
+    "actor": "Kepala Dinas",
+    "waktu": "surat izin dan stiker",
+    "output": "surat izin dan stiker",
+    "kelengkapan": "30 menit"
+   },
+   {
+    "id": "R15",
+    "text": "Pemohon mendownload produk izin setelah mengisi survey kepuasan",
+    "actor": "Pemohon",
+    "waktu": "10 menit",
+    "output": "surat izin dan stiker",
+    "kelengkapan": "surat izin dan stiker"
+   }
+  ],
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "15 baris dinomori R1–R15"
+   }
+  ]
+ },
+ "extraction": {
+  "id": "proses_urainan_prosedur_pemrosesan_surat_7b3196",
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "15 baris dinomori R1–R15"
+   },
+   {
+    "stage": "Ekstraksi proses",
+    "detail": "6 aktor internal, 1 pihak eksternal, 13 aktivitas, 2 gateway"
+   },
+   {
+    "stage": "Validasi struktur",
+    "detail": "Lolos validator (3 percobaan) · 2 pertanyaan"
+   },
+   {
+    "stage": "Pemetaan jabatan",
+    "detail": "Petugas FO → Petugas Pelayanan"
+   },
+   {
+    "stage": "Kompilasi BPMN",
+    "detail": "BPMN 2.0 + DI · 19 elemen"
+   },
+   {
+    "stage": "BPMN Linter",
+    "detail": "3 error · 0 warning (aturan bpmn.id/rules)"
+   }
+  ],
+  "flow": {
+   "text": "{\n  \"name\": \"Proses Urainan Prosedur Pemrosesan Surat Ijin Penyelenggaraan Reklame Permanen\",\n  \"actors\": [\n    {\n      \"id\": \"a_petugas_fo\",\n      \"name\": \"Petugas FO\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Petugas Pelayanan\",\n      \"matchScore\": 0.9,\n      \"matchReason\": \"Petugas FO adalah petugas pelayanan di Front Office.\",\n      \"sourceRefs\": [\"R1\"]\n    },\n    {\n      \"id\": \"a_kabid\",\n      \"name\": \"Kabid Kadis\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R2\", \"R6\", \"R13\"]\n    },\n    {\n      \"id\": \"a_sub_koordinator\",\n      \"name\": \"Sub Koordinator\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R3\", \"R5\", \"R9\"]\n    },\n    {\n      \"id\": \"a_tim_teknis\",\n      \"name\": \"Tim Teknis\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R4\"]\n    },\n    {\n      \"id\": \"a_kepala_dinas\",\n      \"name\": \"Kepala Dinas\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Kepala Dinas\",\n      \"matchScore\": 1.0,\n      \"matchReason\": \"Nama jabatan persis.\",\n      \"sourceRefs\": [\"R7\", \"R14\"]\n    },\n    {\n      \"id\": \"a_bendahara\",\n      \"name\": \"Bendahara Penerimaan\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R12\"]\n    },\n    {\n      \"id\": \"a_pemohon\",\n      \"name\": \"Pemohon\",\n      \"external\": true,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R8\", \"R10\", \"R11\", \"R15\"]\n    }\n  ],\n  \"start\": {\n    \"id\": \"e_start\",\n    \"name\": \"Permohonan Ijin Reklame Permanen\",\n    \"actorId\": \"a_petugas_fo\",\n    \"def\": {\n      \"trigger\": \"message\",\n      \"triggers\": [\"message\"],\n      \"timer\": null,\n      \"condition\": null,\n      \"code\": null\n    },\n    \"inputs\": [],\n    \"sourceRefs\": [\"R1\"]\n  },\n  \"flow\": [\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_fo_sampaikan\",\n      \"name\": \"Sampaikan Berkas Permohonan Ijin Lengkap\",\n      \"actorId\": \"a_petugas_fo\",\n      \"sourceRefs\": [\"R1\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          }\n        ],\n        \"sla\": \"15 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_kabid_review\",\n      \"name\": \"Teruskan Permohonan Izin Materi Reklame\",\n      \"actorId\": \"a_kabid\",\n      \"sourceRefs\": [\"R2\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R2\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_sub_verifikasi\",\n      \"name\": \"Verifikasi Data Permohonan Izin dan Jadwalkan Survey\",\n      \"actorId\": \"a_sub_koordinator\",\n      \"sourceRefs\": [\"R3\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R3\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_tim_survey\",\n      \"name\": \"Lakukan Survey Lokasi dan Kajian Teknis\",\n      \"actorId\": \"a_tim_teknis\",\n      \"sourceRefs\": [\"R4\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"data_permohonan\",\n            \"label\": \"Data Permohonan\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R4\"]\n          },\n          {\n            \"name\": \"lokasi\",\n            \"label\": \"Lokasi\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R4\"]\n          },\n          {\n            \"name\": \"survey_hasil\",\n            \"label\": \"Hasil Survey\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"ditolak\", \"disetujui\"],\n            \"currency\": false,\n            \"sourceRefs\": [\"R4\"]\n          }\n        ],\n        \"sla\": \"3 hari\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"gateway\",\n      \"id\": \"g_survey_hasil\",\n      \"name\": \"Hasil Survey Lokasi?\",\n      \"actorId\": null,\n      \"sourceRefs\": [\"R4\", \"R5\", \"R9\"],\n      \"task\": null,\n      \"event\": null,\n      \"gatewayType\": \"xor\",\n      \"sub\": null,\n      \"questionId\": null,\n      \"branches\": [\n        {\n          \"label\": \"Direkomendasikan Ditolak\",\n          \"condition\": {\n            \"field\": \"survey_hasil\",\n            \"op\": \"eq\",\n            \"value\": \"ditolak\"\n          },\n          \"isDefault\": false,\n          \"next\": null,\n          \"sourceRefs\": [\"R5\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_sub_validasi_penolakan\",\n              \"name\": \"Validasi Surat Penolakan Rekomendasi Perizinan\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R5\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"direkom_ditolak\",\n                    \"label\": \"Direkom Ditolak\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R5\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kabid_validasi_penolakan\",\n              \"name\": \"Validasi Surat Penolakan Rekomendasi Perizinan\",\n              \"actorId\": \"a_kabid\",\n              \"sourceRefs\": [\"R6\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"surat_penolakan\",\n                    \"label\": \"Surat Penolakan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R6\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kepala_tanda_tangani_penolakan\",\n              \"name\": \"Tanda Tangani Surat Penolakan\",\n              \"actorId\": \"a_kepala_dinas\",\n              \"sourceRefs\": [\"R7\"],\n              \"task\": {\n                \"taskType\": \"manual\",\n                \"inputs\": [],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_ditolak\",\n              \"name\": \"Pengajuan Ditolak\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R8\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        },\n        {\n          \"label\": \"Direkomendasikan Disetujui\",\n          \"condition\": null,\n          \"isDefault\": true,\n          \"next\": null,\n          \"sourceRefs\": [\"R9\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_sub_validasi_draft\",\n              \"name\": \"Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R9\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"draft_izin\",\n                    \"label\": \"Draft Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                  },\n                  {\n                    \"name\": \"pengantar_bank_garansi\",\n                    \"label\": \"Pengantar Bank Garansi\",\n                    \"type\": \"file\",\n                    \"required\": false,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                  },\n                  {\n                    \"name\": \"garansi_diperlukan\",\n                    \"label\": \"Garansi Diperlukan\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"ya\", \"tidak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"gateway\",\n              \"id\": \"g_garansi\",\n              \"name\": \"Apakah Pengantar Bank Garansi Diperlukan?\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R9\", \"R10\", \"R11\", \"R12\"],\n              \"task\": null,\n              \"event\": null,\n              \"gatewayType\": \"xor\",\n              \"sub\": null,\n              \"questionId\": null,\n              \"branches\": [\n                {\n                  \"label\": \"Tidak Diperlukan\",\n                  \"condition\": {\n                    \"field\": \"garansi_diperlukan\",\n                    \"op\": \"eq\",\n                    \"value\": \"tidak\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R13\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_kabid_validasi_draft\",\n                    \"name\": \"Berikan Validasi pada Draft Produk Izin\",\n                    \"actorId\": \"a_kabid\",\n                    \"sourceRefs\": [\"R13\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"draft_izin\",\n                    \"label\": \"Draft Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R13\"]\n                    }\n                    ],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_kepala_tanda_tangani_izin\",\n                    \"name\": \"Tanda Tangani Produk Izin dan Stiker Surat Izin\",\n                    \"actorId\": \"a_kepala_dinas\",\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": {\n                    \"taskType\": \"manual\",\n                    \"inputs\": [],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_disetujui\",\n                    \"name\": \"Pengajuan Disetujui\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R15\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"message\",\n                    \"triggers\": [\"message\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                },\n                {\n                  \"label\": \"Diperlukan\",\n                  \"condition\": null,\n                  \"isDefault\": true,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R10\", \"R11\", \"R12\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_bendahara_terima_garansi\",\n                    \"name\": \"Terima dan Simpan Bank Garansi\",\n                    \"actorId\": \"a_bendahara\",\n                    \"sourceRefs\": [\"R12\"],\n                    \"task\": {\n                    \"taskType\": \"manual\",\n                    \"inputs\": [],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_kabid_validasi_draft_garansi\",\n                    \"name\": \"Berikan Validasi pada Draft Produk Izin\",\n                    \"actorId\": \"a_kabid\",\n                    \"sourceRefs\": [\"R13\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"draft_izin\",\n                    \"label\": \"Draft Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R13\"]\n                    }\n                    ],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_kepala_tanda_tangani_izin_garansi\",\n                    \"name\": \"Tanda Tangani Produk Izin dan Stiker Surat Izin\",\n                    \"actorId\": \"a_kepala_dinas\",\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": {\n                    \"taskType\": \"manual\",\n                    \"inputs\": [],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_disetujui_garansi\",\n                    \"name\": \"Pengajuan Disetujui\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R15\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"message\",\n                    \"triggers\": [\"message\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"questions\": [\n    {\n      \"id\": \"q_survey_hasil\",\n      \"aboutId\": \"g_survey_hasil\",\n      \"text\": \"Apa nilai field 'survey_hasil' yang dihasilkan oleh Tim Teknis pada R4 untuk menentukan jalur penolakan (R5-R8) atau persetujuan (R9-R15)?\",\n      \"why\": \"SOP tidak menyebutkan nilai kondisi survey yang memicu jalur penolakan atau persetujuan.\",\n      \"sourceRefs\": [\"R4\", \"R5\", \"R9\"],\n      \"options\": [\n        {\n          \"id\": \"opt_survey_ditolak\",\n          \"label\": \"Nilai 'ditolak' untuk jalur penolakan, 'disetujui' untuk jalur persetujuan\",\n          \"hint\": \"Pilih nilai yang paling sesuai dengan konteks survey teknis.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_tim_survey_q\",\n              \"name\": \"Lakukan Survey Lokasi dan Kajian Teknis\",\n              \"actorId\": \"a_tim_teknis\",\n              \"sourceRefs\": [\"R4\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"survey_hasil\",\n                    \"label\": \"Hasil Survey\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"ditolak\", \"disetujui\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R4\"]\n                  }\n                ],\n                \"sla\": \"3 hari\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        },\n        {\n          \"id\": \"opt_survey_rekomendasi\",\n          \"label\": \"Nilai 'rekomendasi_ditolak' dan 'rekomendasi_disetujui'\",\n          \"hint\": \"Pilih nilai yang lebih deskriptif untuk rekomendasi teknis.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_tim_survey_q2\",\n              \"name\": \"Lakukan Survey Lokasi dan Kajian Teknis\",\n              \"actorId\": \"a_tim_teknis\",\n              \"sourceRefs\": [\"R4\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"survey_hasil\",\n                    \"label\": \"Hasil Survey\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"rekomendasi_ditolak\", \"rekomendasi_disetujui\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R4\"]\n                  }\n                ],\n                \"sla\": \"3 hari\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"q_garansi\",\n      \"aboutId\": \"g_garansi\",\n      \"text\": \"Apa nilai field 'garansi_diperlukan' yang dihasilkan oleh Sub Koordinator pada R9 untuk menentukan jalur tanpa bank garansi (R13-R15) atau dengan bank garansi (R10-R15)?\",\n      \"why\": \"SOP tidak menyebutkan nilai kondisi yang menentukan apakah pengantar bank garansi diperlukan.\",\n      \"sourceRefs\": [\"R9\", \"R10\", \"R13\"],\n      \"options\": [\n        {\n          \"id\": \"opt_garansi_ya_tidak\",\n          \"label\": \"Nilai 'ya' untuk diperlukan, 'tidak' untuk tidak diperlukan\",\n          \"hint\": \"Pilih nilai biner sederhana.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_sub_validasi_draft_q\",\n              \"name\": \"Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R9\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"garansi_diperlukan\",\n                    \"label\": \"Garansi Diperlukan\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"ya\", \"tidak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        },\n        {\n          \"id\": \"opt_garansi_pilih\",\n          \"label\": \"Nilai 'diperlukan' dan 'tidak_diperlukan'\",\n          \"hint\": \"Pilih nilai yang lebih eksplisit.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_sub_validasi_draft_q2\",\n              \"name\": \"Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R9\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"garansi_diperlukan\",\n                    \"label\": \"Garansi Diperlukan\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"diperlukan\", \"tidak_diperlukan\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
+   "wire": {
+    "flow": [
+     {
+      "id": "t_fo_sampaikan",
+      "sub": null,
+      "kind": "task",
+      "name": "Sampaikan Berkas Permohonan Ijin Lengkap",
+      "task": {
+       "sla": "15 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_petugas_fo",
+      "questionId": null,
+      "sourceRefs": [
+       "R1"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_kabid_review",
+      "sub": null,
+      "kind": "task",
+      "name": "Teruskan Permohonan Izin Materi Reklame",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_kabid",
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_sub_verifikasi",
+      "sub": null,
+      "kind": "task",
+      "name": "Verifikasi Data Permohonan Izin dan Jadwalkan Survey",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R3"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_sub_koordinator",
+      "questionId": null,
+      "sourceRefs": [
+       "R3"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_tim_survey",
+      "sub": null,
+      "kind": "task",
+      "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+      "task": {
+       "sla": "3 hari",
+       "inputs": [
+        {
+         "name": "data_permohonan",
+         "type": "text",
+         "label": "Data Permohonan",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R4"
+         ]
+        },
+        {
+         "name": "lokasi",
+         "type": "text",
+         "label": "Lokasi",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R4"
+         ]
+        },
+        {
+         "name": "survey_hasil",
+         "type": "select",
+         "label": "Hasil Survey",
+         "options": [
+          "ditolak",
+          "disetujui"
+         ],
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R4"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_tim_teknis",
+      "questionId": null,
+      "sourceRefs": [
+       "R4"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "g_survey_hasil",
+      "sub": null,
+      "kind": "gateway",
+      "name": "Hasil Survey Lokasi?",
+      "task": null,
+      "event": null,
+      "actorId": null,
+      "branches": [
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_sub_validasi_penolakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi Surat Penolakan Rekomendasi Perizinan",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "direkom_ditolak",
+             "type": "file",
+             "label": "Direkom Ditolak",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_kabid_validasi_penolakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi Surat Penolakan Rekomendasi Perizinan",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "surat_penolakan",
+             "type": "file",
+             "label": "Surat Penolakan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R6"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kabid",
+          "questionId": null,
+          "sourceRefs": [
+           "R6"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_kepala_tanda_tangani_penolakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Tanda Tangani Surat Penolakan",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [],
+           "marker": null,
+           "taskType": "manual",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kepala_dinas",
+          "questionId": null,
+          "sourceRefs": [
+           "R7"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_ditolak",
+          "sub": null,
+          "kind": "end",
+          "name": "Pengajuan Ditolak",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R8"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "label": "Direkomendasikan Ditolak",
+        "condition": {
+         "op": "eq",
+         "field": "survey_hasil",
+         "value": "ditolak"
+        },
+        "isDefault": false,
+        "sourceRefs": [
+         "R5"
+        ]
+       },
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_sub_validasi_draft",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "draft_izin",
+             "type": "file",
+             "label": "Draft Izin",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R9"
+             ]
+            },
+            {
+             "name": "pengantar_bank_garansi",
+             "type": "file",
+             "label": "Pengantar Bank Garansi",
+             "options": null,
+             "currency": false,
+             "required": false,
+             "sourceRefs": [
+              "R9"
+             ]
+            },
+            {
+             "name": "garansi_diperlukan",
+             "type": "select",
+             "label": "Garansi Diperlukan",
+             "options": [
+              "ya",
+              "tidak"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R9"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R9"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "g_garansi",
+          "sub": null,
+          "kind": "gateway",
+          "name": "Apakah Pengantar Bank Garansi Diperlukan?",
+          "task": null,
+          "event": null,
+          "actorId": null,
+          "branches": [
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_kabid_validasi_draft",
+              "sub": null,
+              "kind": "task",
+              "name": "Berikan Validasi pada Draft Produk Izin",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [
+                {
+                 "name": "draft_izin",
+                 "type": "file",
+                 "label": "Draft Izin",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R13"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_kabid",
+              "questionId": null,
+              "sourceRefs": [
+               "R13"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_kepala_tanda_tangani_izin",
+              "sub": null,
+              "kind": "task",
+              "name": "Tanda Tangani Produk Izin dan Stiker Surat Izin",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [],
+               "marker": null,
+               "taskType": "manual",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_kepala_dinas",
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "e_disetujui",
+              "sub": null,
+              "kind": "end",
+              "name": "Pengajuan Disetujui",
+              "task": null,
+              "event": {
+               "def": {
+                "code": null,
+                "timer": null,
+                "trigger": "message",
+                "triggers": [
+                 "message"
+                ],
+                "condition": null
+               },
+               "mode": "throw",
+               "linkName": null
+              },
+              "actorId": null,
+              "questionId": null,
+              "sourceRefs": [
+               "R15"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Tidak Diperlukan",
+            "condition": {
+             "op": "eq",
+             "field": "garansi_diperlukan",
+             "value": "tidak"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R13"
+            ]
+           },
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_bendahara_terima_garansi",
+              "sub": null,
+              "kind": "task",
+              "name": "Terima dan Simpan Bank Garansi",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [],
+               "marker": null,
+               "taskType": "manual",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_bendahara",
+              "questionId": null,
+              "sourceRefs": [
+               "R12"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_kabid_validasi_draft_garansi",
+              "sub": null,
+              "kind": "task",
+              "name": "Berikan Validasi pada Draft Produk Izin",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [
+                {
+                 "name": "draft_izin",
+                 "type": "file",
+                 "label": "Draft Izin",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R13"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_kabid",
+              "questionId": null,
+              "sourceRefs": [
+               "R13"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_kepala_tanda_tangani_izin_garansi",
+              "sub": null,
+              "kind": "task",
+              "name": "Tanda Tangani Produk Izin dan Stiker Surat Izin",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [],
+               "marker": null,
+               "taskType": "manual",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_kepala_dinas",
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "e_disetujui_garansi",
+              "sub": null,
+              "kind": "end",
+              "name": "Pengajuan Disetujui",
+              "task": null,
+              "event": {
+               "def": {
+                "code": null,
+                "timer": null,
+                "trigger": "message",
+                "triggers": [
+                 "message"
+                ],
+                "condition": null
+               },
+               "mode": "throw",
+               "linkName": null
+              },
+              "actorId": null,
+              "questionId": null,
+              "sourceRefs": [
+               "R15"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Diperlukan",
+            "condition": null,
+            "isDefault": true,
+            "sourceRefs": [
+             "R10",
+             "R11",
+             "R12"
+            ]
+           }
+          ],
+          "questionId": null,
+          "sourceRefs": [
+           "R9",
+           "R10",
+           "R11",
+           "R12"
+          ],
+          "gatewayType": "xor"
+         }
+        ],
+        "label": "Direkomendasikan Disetujui",
+        "condition": null,
+        "isDefault": true,
+        "sourceRefs": [
+         "R9"
+        ]
+       }
+      ],
+      "questionId": null,
+      "sourceRefs": [
+       "R4",
+       "R5",
+       "R9"
+      ],
+      "gatewayType": "xor"
+     }
+    ],
+    "name": "Proses Urainan Prosedur Pemrosesan Surat Ijin Penyelenggaraan Reklame Permanen",
+    "start": {
+     "id": "e_start",
+     "def": {
+      "code": null,
+      "timer": null,
+      "trigger": "message",
+      "triggers": [
+       "message"
+      ],
+      "condition": null
+     },
+     "name": "Permohonan Ijin Reklame Permanen",
+     "inputs": [],
+     "actorId": "a_petugas_fo",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    "actors": [
+     {
+      "id": "a_petugas_fo",
+      "name": "Petugas FO",
+      "orgRole": "Petugas Pelayanan",
+      "external": false,
+      "parentId": null,
+      "matchScore": 0.9,
+      "sourceRefs": [
+       "R1"
+      ],
+      "matchReason": "Petugas FO adalah petugas pelayanan di Front Office."
+     },
+     {
+      "id": "a_kabid",
+      "name": "Kabid Kadis",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R2",
+       "R6",
+       "R13"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_sub_koordinator",
+      "name": "Sub Koordinator",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R3",
+       "R5",
+       "R9"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_tim_teknis",
+      "name": "Tim Teknis",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R4"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_kepala_dinas",
+      "name": "Kepala Dinas",
+      "orgRole": "Kepala Dinas",
+      "external": false,
+      "parentId": null,
+      "matchScore": 1,
+      "sourceRefs": [
+       "R7",
+       "R14"
+      ],
+      "matchReason": "Nama jabatan persis."
+     },
+     {
+      "id": "a_bendahara",
+      "name": "Bendahara Penerimaan",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R12"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_pemohon",
+      "name": "Pemohon",
+      "orgRole": null,
+      "external": true,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R8",
+       "R10",
+       "R11",
+       "R15"
+      ],
+      "matchReason": null
+     }
+    ],
+    "questions": [
+     {
+      "id": "q_survey_hasil",
+      "why": "SOP tidak menyebutkan nilai kondisi survey yang memicu jalur penolakan atau persetujuan.",
+      "text": "Apa nilai field 'survey_hasil' yang dihasilkan oleh Tim Teknis pada R4 untuk menentukan jalur penolakan (R5-R8) atau persetujuan (R9-R15)?",
+      "aboutId": "g_survey_hasil",
+      "options": [
+       {
+        "id": "opt_survey_ditolak",
+        "flow": [
+         {
+          "id": "t_tim_survey_q",
+          "sub": null,
+          "kind": "task",
+          "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+          "task": {
+           "sla": "3 hari",
+           "inputs": [
+            {
+             "name": "survey_hasil",
+             "type": "select",
+             "label": "Hasil Survey",
+             "options": [
+              "ditolak",
+              "disetujui"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R4"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_tim_teknis",
+          "questionId": null,
+          "sourceRefs": [
+           "R4"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pilih nilai yang paling sesuai dengan konteks survey teknis.",
+        "label": "Nilai 'ditolak' untuk jalur penolakan, 'disetujui' untuk jalur persetujuan",
+        "actors": []
+       },
+       {
+        "id": "opt_survey_rekomendasi",
+        "flow": [
+         {
+          "id": "t_tim_survey_q2",
+          "sub": null,
+          "kind": "task",
+          "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+          "task": {
+           "sla": "3 hari",
+           "inputs": [
+            {
+             "name": "survey_hasil",
+             "type": "select",
+             "label": "Hasil Survey",
+             "options": [
+              "rekomendasi_ditolak",
+              "rekomendasi_disetujui"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R4"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_tim_teknis",
+          "questionId": null,
+          "sourceRefs": [
+           "R4"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pilih nilai yang lebih deskriptif untuk rekomendasi teknis.",
+        "label": "Nilai 'rekomendasi_ditolak' dan 'rekomendasi_disetujui'",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R4",
+       "R5",
+       "R9"
+      ]
+     },
+     {
+      "id": "q_garansi",
+      "why": "SOP tidak menyebutkan nilai kondisi yang menentukan apakah pengantar bank garansi diperlukan.",
+      "text": "Apa nilai field 'garansi_diperlukan' yang dihasilkan oleh Sub Koordinator pada R9 untuk menentukan jalur tanpa bank garansi (R13-R15) atau dengan bank garansi (R10-R15)?",
+      "aboutId": "g_garansi",
+      "options": [
+       {
+        "id": "opt_garansi_ya_tidak",
+        "flow": [
+         {
+          "id": "t_sub_validasi_draft_q",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "garansi_diperlukan",
+             "type": "select",
+             "label": "Garansi Diperlukan",
+             "options": [
+              "ya",
+              "tidak"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R9"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R9"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pilih nilai biner sederhana.",
+        "label": "Nilai 'ya' untuk diperlukan, 'tidak' untuk tidak diperlukan",
+        "actors": []
+       },
+       {
+        "id": "opt_garansi_pilih",
+        "flow": [
+         {
+          "id": "t_sub_validasi_draft_q2",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "garansi_diperlukan",
+             "type": "select",
+             "label": "Garansi Diperlukan",
+             "options": [
+              "diperlukan",
+              "tidak_diperlukan"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R9"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R9"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pilih nilai yang lebih eksplisit.",
+        "label": "Nilai 'diperlukan' dan 'tidak_diperlukan'",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R9",
+       "R10",
+       "R13"
+      ]
+     }
+    ]
+   }
+  },
+  "kind": "sop-ap",
+  "draft": {
+   "flow": [
+    {
+     "id": "t_fo_sampaikan",
+     "sla": "15 menit",
+     "kind": "task",
+     "name": "Sampaikan Berkas Permohonan Ijin Lengkap",
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      }
+     ],
+     "actorId": "a_petugas_fo",
+     "taskType": "user",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "t_kabid_review",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Teruskan Permohonan Izin Materi Reklame",
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "actorId": "a_kabid",
+     "taskType": "user",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "t_sub_verifikasi",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Verifikasi Data Permohonan Izin dan Jadwalkan Survey",
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R3"
+       ]
+      }
+     ],
+     "actorId": "a_sub_koordinator",
+     "taskType": "user",
+     "sourceRefs": [
+      "R3"
+     ]
+    },
+    {
+     "id": "t_tim_survey",
+     "sla": "3 hari",
+     "kind": "task",
+     "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+     "inputs": [
+      {
+       "name": "data_permohonan",
+       "type": "text",
+       "label": "Data Permohonan",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R4"
+       ]
+      },
+      {
+       "name": "lokasi",
+       "type": "text",
+       "label": "Lokasi",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R4"
+       ]
+      },
+      {
+       "name": "survey_hasil",
+       "type": "select",
+       "label": "Hasil Survey",
+       "options": [
+        "ditolak",
+        "disetujui"
+       ],
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R4"
+       ]
+      }
+     ],
+     "actorId": "a_tim_teknis",
+     "taskType": "user",
+     "sourceRefs": [
+      "R4"
+     ]
+    },
+    {
+     "id": "g_survey_hasil",
+     "kind": "gateway",
+     "name": "Hasil Survey Lokasi?",
+     "branches": [
+      {
+       "path": [
+        {
+         "id": "t_sub_validasi_penolakan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi Surat Penolakan Rekomendasi Perizinan",
+         "inputs": [
+          {
+           "name": "direkom_ditolak",
+           "type": "file",
+           "label": "Direkom Ditolak",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R5"
+         ]
+        },
+        {
+         "id": "t_kabid_validasi_penolakan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi Surat Penolakan Rekomendasi Perizinan",
+         "inputs": [
+          {
+           "name": "surat_penolakan",
+           "type": "file",
+           "label": "Surat Penolakan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R6"
+           ]
+          }
+         ],
+         "actorId": "a_kabid",
+         "taskType": "user",
+         "sourceRefs": [
+          "R6"
+         ]
+        },
+        {
+         "id": "t_kepala_tanda_tangani_penolakan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Tanda Tangani Surat Penolakan",
+         "inputs": [],
+         "actorId": "a_kepala_dinas",
+         "taskType": "manual",
+         "sourceRefs": [
+          "R7"
+         ]
+        },
+        {
+         "id": "e_ditolak",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Pengajuan Ditolak",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R8"
+         ]
+        }
+       ],
+       "label": "Direkomendasikan Ditolak",
+       "condition": {
+        "op": "eq",
+        "field": "survey_hasil",
+        "value": "ditolak"
+       },
+       "isDefault": false,
+       "sourceRefs": [
+        "R5"
+       ]
+      },
+      {
+       "path": [
+        {
+         "id": "t_sub_validasi_draft",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+         "inputs": [
+          {
+           "name": "draft_izin",
+           "type": "file",
+           "label": "Draft Izin",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R9"
+           ]
+          },
+          {
+           "name": "pengantar_bank_garansi",
+           "type": "file",
+           "label": "Pengantar Bank Garansi",
+           "currency": false,
+           "required": false,
+           "sourceRefs": [
+            "R9"
+           ]
+          },
+          {
+           "name": "garansi_diperlukan",
+           "type": "select",
+           "label": "Garansi Diperlukan",
+           "options": [
+            "ya",
+            "tidak"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R9"
+           ]
+          }
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R9"
+         ]
+        },
+        {
+         "id": "g_garansi",
+         "kind": "gateway",
+         "name": "Apakah Pengantar Bank Garansi Diperlukan?",
+         "branches": [
+          {
+           "path": [
+            {
+             "id": "t_kabid_validasi_draft",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Berikan Validasi pada Draft Produk Izin",
+             "inputs": [
+              {
+               "name": "draft_izin",
+               "type": "file",
+               "label": "Draft Izin",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R13"
+               ]
+              }
+             ],
+             "actorId": "a_kabid",
+             "taskType": "user",
+             "sourceRefs": [
+              "R13"
+             ]
+            },
+            {
+             "id": "t_kepala_tanda_tangani_izin",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Tanda Tangani Produk Izin dan Stiker Surat Izin",
+             "inputs": [],
+             "actorId": "a_kepala_dinas",
+             "taskType": "manual",
+             "sourceRefs": [
+              "R14"
+             ]
+            },
+            {
+             "id": "e_disetujui",
+             "kind": "end",
+             "mode": "throw",
+             "name": "Pengajuan Disetujui",
+             "trigger": "message",
+             "triggers": [
+              "message"
+             ],
+             "sourceRefs": [
+              "R15"
+             ]
+            }
+           ],
+           "label": "Tidak Diperlukan",
+           "condition": {
+            "op": "eq",
+            "field": "garansi_diperlukan",
+            "value": "tidak"
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R13"
+           ]
+          },
+          {
+           "path": [
+            {
+             "id": "t_bendahara_terima_garansi",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Terima dan Simpan Bank Garansi",
+             "inputs": [],
+             "actorId": "a_bendahara",
+             "taskType": "manual",
+             "sourceRefs": [
+              "R12"
+             ]
+            },
+            {
+             "id": "t_kabid_validasi_draft_garansi",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Berikan Validasi pada Draft Produk Izin",
+             "inputs": [
+              {
+               "name": "draft_izin",
+               "type": "file",
+               "label": "Draft Izin",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R13"
+               ]
+              }
+             ],
+             "actorId": "a_kabid",
+             "taskType": "user",
+             "sourceRefs": [
+              "R13"
+             ]
+            },
+            {
+             "id": "t_kepala_tanda_tangani_izin_garansi",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Tanda Tangani Produk Izin dan Stiker Surat Izin",
+             "inputs": [],
+             "actorId": "a_kepala_dinas",
+             "taskType": "manual",
+             "sourceRefs": [
+              "R14"
+             ]
+            },
+            {
+             "id": "e_disetujui_garansi",
+             "kind": "end",
+             "mode": "throw",
+             "name": "Pengajuan Disetujui",
+             "trigger": "message",
+             "triggers": [
+              "message"
+             ],
+             "sourceRefs": [
+              "R15"
+             ]
+            }
+           ],
+           "label": "Diperlukan",
+           "isDefault": true,
+           "sourceRefs": [
+            "R10",
+            "R11",
+            "R12"
+           ]
+          }
+         ],
+         "sourceRefs": [
+          "R9",
+          "R10",
+          "R11",
+          "R12"
+         ],
+         "gatewayType": "xor"
+        }
+       ],
+       "label": "Direkomendasikan Disetujui",
+       "isDefault": true,
+       "sourceRefs": [
+        "R9"
+       ]
+      }
+     ],
+     "sourceRefs": [
+      "R4",
+      "R5",
+      "R9"
+     ],
+     "gatewayType": "xor"
+    }
+   ],
+   "name": "Proses Urainan Prosedur Pemrosesan Surat Ijin Penyelenggaraan Reklame Permanen",
+   "start": {
+    "id": "e_start",
+    "name": "Permohonan Ijin Reklame Permanen",
+    "inputs": [],
+    "actorId": "a_petugas_fo",
+    "trigger": "message",
+    "triggers": [
+     "message"
+    ],
+    "sourceRefs": [
+     "R1"
+    ]
+   },
+   "actors": [
+    {
+     "id": "a_petugas_fo",
+     "name": "Petugas FO",
+     "orgRole": "Petugas Pelayanan",
+     "external": false,
+     "matchScore": 0.9,
+     "sourceRefs": [
+      "R1"
+     ],
+     "matchReason": "Petugas FO adalah petugas pelayanan di Front Office."
+    },
+    {
+     "id": "a_kabid",
+     "name": "Kabid Kadis",
+     "external": false,
+     "sourceRefs": [
+      "R2",
+      "R6",
+      "R13"
+     ]
+    },
+    {
+     "id": "a_sub_koordinator",
+     "name": "Sub Koordinator",
+     "external": false,
+     "sourceRefs": [
+      "R3",
+      "R5",
+      "R9"
+     ]
+    },
+    {
+     "id": "a_tim_teknis",
+     "name": "Tim Teknis",
+     "external": false,
+     "sourceRefs": [
+      "R4"
+     ]
+    },
+    {
+     "id": "a_kepala_dinas",
+     "name": "Kepala Dinas",
+     "orgRole": "Kepala Dinas",
+     "external": false,
+     "matchScore": 1,
+     "sourceRefs": [
+      "R7",
+      "R14"
+     ],
+     "matchReason": "Nama jabatan persis."
+    },
+    {
+     "id": "a_bendahara",
+     "name": "Bendahara Penerimaan",
+     "external": false,
+     "sourceRefs": [
+      "R12"
+     ]
+    },
+    {
+     "id": "a_pemohon",
+     "name": "Pemohon",
+     "external": true,
+     "sourceRefs": [
+      "R8",
+      "R10",
+      "R11",
+      "R15"
+     ]
+    }
+   ],
+   "groups": [],
+   "messages": [],
+   "questions": [
+    {
+     "id": "q_survey_hasil",
+     "why": "SOP tidak menyebutkan nilai kondisi survey yang memicu jalur penolakan atau persetujuan.",
+     "text": "Apa nilai field 'survey_hasil' yang dihasilkan oleh Tim Teknis pada R4 untuk menentukan jalur penolakan (R5-R8) atau persetujuan (R9-R15)?",
+     "aboutId": "g_survey_hasil",
+     "options": [
+      {
+       "id": "opt_survey_ditolak",
+       "flow": [
+        {
+         "id": "t_tim_survey_q",
+         "sla": "3 hari",
+         "kind": "task",
+         "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+         "inputs": [
+          {
+           "name": "survey_hasil",
+           "type": "select",
+           "label": "Hasil Survey",
+           "options": [
+            "ditolak",
+            "disetujui"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R4"
+           ]
+          }
+         ],
+         "actorId": "a_tim_teknis",
+         "taskType": "user",
+         "sourceRefs": [
+          "R4"
+         ]
+        }
+       ],
+       "hint": "Pilih nilai yang paling sesuai dengan konteks survey teknis.",
+       "label": "Nilai 'ditolak' untuk jalur penolakan, 'disetujui' untuk jalur persetujuan",
+       "actors": []
+      },
+      {
+       "id": "opt_survey_rekomendasi",
+       "flow": [
+        {
+         "id": "t_tim_survey_q2",
+         "sla": "3 hari",
+         "kind": "task",
+         "name": "Lakukan Survey Lokasi dan Kajian Teknis",
+         "inputs": [
+          {
+           "name": "survey_hasil",
+           "type": "select",
+           "label": "Hasil Survey",
+           "options": [
+            "rekomendasi_ditolak",
+            "rekomendasi_disetujui"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R4"
+           ]
+          }
+         ],
+         "actorId": "a_tim_teknis",
+         "taskType": "user",
+         "sourceRefs": [
+          "R4"
+         ]
+        }
+       ],
+       "hint": "Pilih nilai yang lebih deskriptif untuk rekomendasi teknis.",
+       "label": "Nilai 'rekomendasi_ditolak' dan 'rekomendasi_disetujui'",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R4",
+      "R5",
+      "R9"
+     ]
+    },
+    {
+     "id": "q_garansi",
+     "why": "SOP tidak menyebutkan nilai kondisi yang menentukan apakah pengantar bank garansi diperlukan.",
+     "text": "Apa nilai field 'garansi_diperlukan' yang dihasilkan oleh Sub Koordinator pada R9 untuk menentukan jalur tanpa bank garansi (R13-R15) atau dengan bank garansi (R10-R15)?",
+     "aboutId": "g_garansi",
+     "options": [
+      {
+       "id": "opt_garansi_ya_tidak",
+       "flow": [
+        {
+         "id": "t_sub_validasi_draft_q",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+         "inputs": [
+          {
+           "name": "garansi_diperlukan",
+           "type": "select",
+           "label": "Garansi Diperlukan",
+           "options": [
+            "ya",
+            "tidak"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R9"
+           ]
+          }
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R9"
+         ]
+        }
+       ],
+       "hint": "Pilih nilai biner sederhana.",
+       "label": "Nilai 'ya' untuk diperlukan, 'tidak' untuk tidak diperlukan",
+       "actors": []
+      },
+      {
+       "id": "opt_garansi_pilih",
+       "flow": [
+        {
+         "id": "t_sub_validasi_draft_q2",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi Draft Perizinan dan/atau Terbitkan Pengantar Bank Garansi",
+         "inputs": [
+          {
+           "name": "garansi_diperlukan",
+           "type": "select",
+           "label": "Garansi Diperlukan",
+           "options": [
+            "diperlukan",
+            "tidak_diperlukan"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R9"
+           ]
+          }
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R9"
+         ]
+        }
+       ],
+       "hint": "Pilih nilai yang lebih eksplisit.",
+       "label": "Nilai 'diperlukan' dan 'tidak_diperlukan'",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R9",
+      "R10",
+      "R13"
+     ]
+    }
+   ],
+   "dataStores": [],
+   "annotations": [],
+   "dataObjects": [],
+   "eventSubProcesses": []
+  },
+  "model": "bonsai-27b",
+  "title": "URAIAN PROSEDUR PEMROSESAN SURAT IZIN PENYELENGGARAAN REKLAME PERMANEN",
+  "errors": [],
+  "context": "Pelaksana: Pemohon, Petugas FO, Operator / Petugas BO, Sub Koordinator, Kabid Kadis, Tim Teknis, Bendahara Penerimaan",
+  "attempts": 3,
+  "fileName": "sop-izin-reklame-permanen.pdf",
+  "identity": [],
+  "orgRoles": [
+   "Kepala Dinas",
+   "Kepala Subbagian Umum",
+   "Petugas Pelayanan"
+  ],
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Petugas Front Office menyampaikan berkas permohonan ijin lengkap ke Bidang Perizinan melalui aplikasi SIMOJO",
+    "actor": "Petugas FO",
+    "waktu": "15 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R2",
+    "text": "Kabid menerima permohonan izin materi reklame, melakukan review dan meneruskan ke Sub Koordinator melalui aplikasi SIMOJO",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R3",
+    "text": "Sub Koordinator melakukan verifikasi data permohonan izin dan menjadwalkan survey di SIMOJO, verifikasi sistem dan membuat undangan survey lokasi untuk Tim Teknis",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Review data",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R4",
+    "text": "Tim Teknis melakukan survey lokasi, melakukan kajian teknis, mengisi berita acara di aplikasi SIMOJO",
+    "actor": "Tim Teknis",
+    "waktu": "3 hari",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "Data permohonan, lokasi"
+   },
+   {
+    "id": "R5",
+    "text": "Sub Koordinator memvalidasi surat penolakan rekomendasi perizinan dan disampaikan ke kabid perizinan melalui aplikasi SIMOJO",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Rekomendasi Teknis, surat penolakan",
+    "kelengkapan": "Direkom Ditolak"
+   },
+   {
+    "id": "R6",
+    "text": "Kabid memvalidasi surat penolakan rekomendasi perizinan dan disampaikan ke kepala dinas melalui aplikasi SIMOJO",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R7",
+    "text": "Kepala Dinas menandatangani surat penolakan",
+    "actor": "Kepala Dinas",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R8",
+    "text": "Pemohon menerima surat penolakan pengajuan perizinan",
+    "actor": "Pemohon",
+    "waktu": "15 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R9",
+    "text": "Sub Koordinator memvalidasi draft perizinan dan/atau menerbitkan pengantar bank garansi untuk pemohon",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "draft izin dan/atau Pengantar bank garansi",
+    "kelengkapan": "Diperlukan draft izin dan/atau Pengantar bank garansi"
+   },
+   {
+    "id": "R10",
+    "text": "Pemohon menerima surat pengantar bank garansi",
+    "actor": "Pemohon",
+    "waktu": "30 menit",
+    "output": "Pengantar bank garansi",
+    "kelengkapan": "Garansi Tanpa Bank"
+   },
+   {
+    "id": "R11",
+    "text": "Pemohon menyerahkan Bank Garansi ke Bendahara",
+    "actor": "Pemohon",
+    "waktu": "Bank garansi",
+    "output": "Bank garansi",
+    "kelengkapan": "Penerimaan 1 2 Garansi"
+   },
+   {
+    "id": "R12",
+    "text": "Bendahara Penerimaan menerima dan menyimpan bank garansi",
+    "actor": "Bendahara Penerimaan",
+    "waktu": "30 menit",
+    "output": "Bank garansi",
+    "kelengkapan": "1 Bank garansi"
+   },
+   {
+    "id": "R13",
+    "text": "Kabid memberikan validasi pada draft produk izin",
+    "actor": "Kabid Kadis",
+    "waktu": "30 menit",
+    "output": "draft izin",
+    "kelengkapan": "2 draft izin"
+   },
+   {
+    "id": "R14",
+    "text": "Kepala Dinas menandatangani produk izin dan stiker surat izin dan stiker",
+    "actor": "Kepala Dinas",
+    "waktu": "surat izin dan stiker",
+    "output": "surat izin dan stiker",
+    "kelengkapan": "30 menit"
+   },
+   {
+    "id": "R15",
+    "text": "Pemohon mendownload produk izin setelah mengisi survey kepuasan",
+    "actor": "Pemohon",
+    "waktu": "10 menit",
+    "output": "surat izin dan stiker",
+    "kelengkapan": "surat izin dan stiker"
+   }
+  ],
+  "kindLabel": "Tabel SOP AP",
+  "questions": [
+   {
+    "id": "q_survey_hasil",
+    "why": "SOP tidak menyebutkan nilai kondisi survey yang memicu jalur penolakan atau persetujuan.",
+    "refs": [
+     "R4",
+     "R5",
+     "R9"
+    ],
+    "text": "Apa nilai field 'survey_hasil' yang dihasilkan oleh Tim Teknis pada R4 untuk menentukan jalur penolakan (R5-R8) atau persetujuan (R9-R15)?",
+    "about": "g_survey_hasil",
+    "options": [
+     {
+      "id": "opt_survey_ditolak",
+      "hint": "Pilih nilai yang paling sesuai dengan konteks survey teknis.",
+      "label": "Nilai 'ditolak' untuk jalur penolakan, 'disetujui' untuk jalur persetujuan"
+     },
+     {
+      "id": "opt_survey_rekomendasi",
+      "hint": "Pilih nilai yang lebih deskriptif untuk rekomendasi teknis.",
+      "label": "Nilai 'rekomendasi_ditolak' dan 'rekomendasi_disetujui'"
+     }
+    ]
+   },
+   {
+    "id": "q_garansi",
+    "why": "SOP tidak menyebutkan nilai kondisi yang menentukan apakah pengantar bank garansi diperlukan.",
+    "refs": [
+     "R9",
+     "R10",
+     "R13"
+    ],
+    "text": "Apa nilai field 'garansi_diperlukan' yang dihasilkan oleh Sub Koordinator pada R9 untuk menentukan jalur tanpa bank garansi (R13-R15) atau dengan bank garansi (R10-R15)?",
+    "about": "g_garansi",
+    "options": [
+     {
+      "id": "opt_garansi_ya_tidak",
+      "hint": "Pilih nilai biner sederhana.",
+      "label": "Nilai 'ya' untuk diperlukan, 'tidak' untuk tidak diperlukan"
+     },
+     {
+      "id": "opt_garansi_pilih",
+      "hint": "Pilih nilai yang lebih eksplisit.",
+      "label": "Nilai 'diperlukan' dan 'tidak_diperlukan'"
+     }
+    ]
+   }
+  ],
+  "processName": "Proses Urainan Prosedur Pemrosesan Surat Ijin Penyelenggaraan Reklame Permanen"
+ }
+}

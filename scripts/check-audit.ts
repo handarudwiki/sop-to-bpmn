@@ -5,7 +5,7 @@ import path from 'node:path'
 import { sharedRun } from '../server/audit-cache'
 import type { ComplianceReport } from '../shared/compliance'
 import type { InspectReport } from '../shared/inspector'
-import { complianceToFindings, inspectorToFindings } from '../src/lib/audit'
+import { complianceToFindings, inspectorToFindings, proposalsToFindings } from '../src/lib/audit'
 
 const hit = { regulationId: 'r1', clauseId: 'c1', source: 'eksternal' as const, code: 'PP 60/2008', ref: 'Ps. 18(3)', title: 'Pemisahan fungsi', text: '…' }
 const reg = (over: Partial<ComplianceReport['findings'][number]> = {}) => ({
@@ -142,5 +142,13 @@ const report = (findings: ComplianceReport['findings']): ComplianceReport => ({ 
   b.abort()
   await assert.rejects(pb)
   assert.equal(jobSignal?.aborted, true, 'semua tab pergi: panggilan LLM dibatalkan supaya slot tidak terkunci')
+}
+{
+  const [p] = proposalsToFindings([{ id: 'abc', kind: 'Aturan tersirat', title: 'Billboard > 24 m² selalu ditolak', evidence: '58 kasus, 96% konsisten.', change: 'Tambahkan kriteria luas di R3.', source: 'Log contoh', at: '' }])
+  assert.equal(p.id, 'intel:abc')
+  assert.equal(p.checker, 'intel')
+  assert.equal(p.level, 'confirm', 'usulan Intelijen tidak menahan pengiriman')
+  assert.match(p.why, /58 kasus.*Usulan: Tambahkan kriteria luas/)
+  assert.deepEqual(p.needsReason, ['tolak'], 'menolak usulan wajib beralasan')
 }
 console.log('check-audit: ok')

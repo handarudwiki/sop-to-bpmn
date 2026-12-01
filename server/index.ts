@@ -24,6 +24,7 @@ import { inspectProcess } from './inspector'
 import { cacheKey, sharedRun } from './audit-cache'
 import { answersKey } from '../shared/compliance'
 import { ingestFile, ingestText, pdfSections } from './ingest'
+import { playReplay, replayForFile, replayForIngest } from './replay'
 import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
 import { createSop, CreateSopSchema, deleteSop, getSop, listSops, updateSop, UpdateSopSchema } from './sops'
 
@@ -91,6 +92,11 @@ app.post('/api/ingest', upload.single('file'), async (req, res, next) => {
       const m = String(req.body?.pages ?? '').match(/^(\d{1,4})-(\d{1,4})$/)
       const range = m ? ([Number(m[1]), Number(m[2])] as [number, number]) : undefined
       if (range && (range[0] < 1 || range[1] < range[0])) return res.status(400).json({ error: 'Rentang halaman tidak valid.' })
+      const rep = replayForFile(req.file.buffer)
+      if (rep) {
+        await new Promise((ok) => setTimeout(ok, 2000))
+        return res.json(structuredClone(rep.ingest))
+      }
       result = await ingestFile(req.file.buffer, Buffer.from(req.file.originalname, 'latin1').toString('utf8'), range)
     } else {
       const text = z.object({ text: z.string().min(1).max(200_000) }).parse(req.body).text
@@ -121,6 +127,12 @@ app.post('/api/extract', async (req, res) => {
   const log: Extraction['log'] = [...ingest.log]
   const abort = new AbortController()
   res.on('close', () => !res.writableFinished && abort.abort())
+  const rep = replayForIngest(ingest)
+  if (rep) {
+    send({ type: 'stage', stage: 'Membaca dokumen', status: 'done', detail: ingest.log[0]?.detail })
+    await playReplay(rep, send, abort.signal)
+    return void res.end()
+  }
   try {
     send({ type: 'stage', stage: 'Membaca dokumen', status: 'done', detail: ingest.log[0]?.detail })
     const out = await extractDraft(ingest, orgRoles, (stage, status, detail) => send({ type: 'stage', stage, status, detail }), abort.signal, aliases)

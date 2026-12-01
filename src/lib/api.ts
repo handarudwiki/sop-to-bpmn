@@ -171,7 +171,7 @@ export async function createSopDoc(extraction: Extraction, source: string, summa
 
 export async function updateSopDoc(
   id: string,
-  patch: { answers?: Record<string, string>; decisions?: SopDoc['decisions']; summary?: SopSummary; deployed?: SopDeployed | null },
+  patch: { answers?: Record<string, string>; decisions?: SopDoc['decisions']; summary?: SopSummary; deployed?: SopDeployed | null; proposals?: SopDoc['proposals'] },
 ): Promise<SopListItem> {
   return json(await fetch(`/api/sops/${encodeURIComponent(id)}`, send('PATCH', patch)))
 }

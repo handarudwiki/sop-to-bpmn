@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { OrgBinding } from '../../shared/bpmn'
-import { statusOf, type GateState, type SopListItem, type SopStatus, type SopSummary } from '../../shared/sop'
+import { statusOf, type GateState, type IntelProposal, type SopListItem, type SopStatus, type SopSummary } from '../../shared/sop'
 import type { Extraction } from '../../shared/api'
 import type { Graph, Scenario } from '../../shared/types'
 import { withDecisions, type Decisions, type Finding } from './controls'
@@ -8,7 +8,7 @@ import type { PdpTags } from './controls/pdp'
 import { buildGraph, graphStats, type Answers } from './graph'
 import { preflight } from './preflight'
 import { branchCoverage, testPaths } from './testcases'
-import { createSopDoc, listSops } from './api'
+import { createSopDoc, getSopDoc, listSops, updateSopDoc } from './api'
 import { scenarios } from '../data/scenarios'
 import { DEMO_ORG } from '../data/alurkerja'
 
@@ -21,7 +21,10 @@ export function basisOf(identity: { label: string; value: string }[] = []): stri
     .slice(0, 8)
 }
 
-export function computeSummary(s: Scenario, base: Graph, answers: Answers, decisions: Decisions, org?: OrgBinding, tags?: PdpTags, extra: Finding[] = []): SopSummary {
+export type AuditGates = { kepatuhan: [GateState, string]; efisiensi: [GateState, string] }
+const UNCHECKED: AuditGates = { kepatuhan: ['na', 'Belum diperiksa'], efisiensi: ['na', 'Belum diperiksa'] }
+
+export function computeSummary(s: Scenario, base: Graph, answers: Answers, decisions: Decisions, org?: OrgBinding, tags?: PdpTags, extra: Finding[] = [], audit: AuditGates = UNCHECKED): SopSummary {
   const ctl = withDecisions(s, base, decisions, tags, org)
   const graph = ctl.graph
   const issues = preflight(s, graph, org)
@@ -34,11 +37,13 @@ export function computeSummary(s: Scenario, base: Graph, answers: Answers, decis
   const cov = branchCoverage(graph, paths)
   const st = graphStats(graph)
   return {
-    gates: [contract || jab ? 'bad' : 'ok', open || logic ? 'bad' : 'ok', kendali || extra.length ? 'warn' : 'ok', open ? 'warn' : 'ok'],
+    gates: [contract || jab ? 'bad' : 'ok', open || logic ? 'bad' : 'ok', kendali ? 'warn' : 'ok', audit.kepatuhan[0], audit.efisiensi[0], open ? 'warn' : 'ok'],
     gateNotes: [
       jab ? `${jab} lane perlu jabatan${contract ? ` · ${contract} lain` : ''}` : contract ? `${contract} masalah` : 'Lolos · 0 error',
       open ? `${open} jalur belum berakhir` : logic ? `${logic} masalah logika` : 'Semua jalur berakhir',
-      kendali + extra.length ? `${kendali + extra.length} perlu keputusan` : ctl.decided.length ? `${ctl.decided.length} sudah diputuskan` : 'Tidak ada temuan',
+      kendali ? `${kendali} perlu keputusan` : ctl.decided.length ? `${ctl.decided.length} sudah diputuskan` : 'Tidak ada temuan',
+      audit.kepatuhan[1],
+      audit.efisiensi[1],
       open ? `${paths.length} jalur · menunggu jawaban` : `${paths.length} jalur · ${cov}% cabang`,
     ],
     questions: s.questions.length,
@@ -125,4 +130,11 @@ export const STATUS_TONE: Record<SopStatus, string> = {
   'perlu-keputusan': 'bg-warn-soft text-warn-ink',
   siap: 'bg-accent-soft text-accent-strong',
   terdeploy: 'bg-ok-soft text-ok',
+}
+
+// Usulan revisi (dari Intelijen atau perubahan dasar hukum) masuk Antrean keputusan SOP; id stabil supaya tidak dobel.
+export async function proposeToSop(sopId: string, p: Omit<IntelProposal, 'id' | 'at'>): Promise<void> {
+  const id = [...`${p.kind}|${p.title}|${p.change}`].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)
+  const doc = await getSopDoc(sopId)
+  await updateSopDoc(sopId, { proposals: [...(doc.proposals ?? []).filter((x) => x.id !== id), { ...p, id, at: new Date().toISOString() }] })
 }

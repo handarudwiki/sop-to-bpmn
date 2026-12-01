@@ -59,6 +59,8 @@ const GATES: [string, string, 'ok' | 'warn'][] = [
   ['Kontrak deploy', 'Lane cocok dengan jabatan di struktur organisasi', 'ok'],
   ['Logika alur', 'Semua jalur berakhir', 'ok'],
   ['Kendali', 'Pemisahan tugas · data pribadi', 'warn'],
+  ['Kepatuhan', 'Langkah dipetakan ke pasal regulasi', 'ok'],
+  ['Efisiensi SOP', 'Langkah ganda dan serah terima berlebih', 'ok'],
   ['Skenario uji', 'Setiap cabang punya jalur uji', 'ok'],
 ]
 

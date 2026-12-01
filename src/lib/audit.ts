@@ -1,5 +1,6 @@
 import { CATEGORY_LABEL, type ComplianceReport } from '../../shared/compliance'
 import { fmtMinutes, KIND_LABEL, PATTERN_LABEL, type InspectReport } from '../../shared/inspector'
+import type { IntelProposal } from '../../shared/sop'
 import type { Finding } from './controls'
 
 const slug = (s: string) =>
@@ -62,4 +63,25 @@ export function inspectorToFindings(r: InspectReport): Finding[] {
       needsReason: ['pertahankan'],
     }
   })
+}
+
+export function proposalsToFindings(list: IntelProposal[]): Finding[] {
+  return list.map((p) => ({
+    id: `intel:${p.id}`,
+    checker: 'intel',
+    rule: p.kind,
+    level: 'confirm',
+    certainty: 'saran',
+    title: p.title,
+    why: `${p.evidence} Usulan: ${p.change}`,
+    refs: [],
+    basis: [{ reg: 'Intelijen Keputusan', pasal: p.source, url: '' }],
+    nodes: [],
+    lanes: [],
+    options: [
+      { id: 'setujui', label: 'Setujui revisi SOP', hint: 'Masuk daftar revisi SOP, tercatat di jejak' },
+      { id: 'tolak', label: 'Tolak usulan', hint: 'Alasan wajib, tercatat di jejak' },
+    ],
+    needsReason: ['tolak'],
+  }))
 }

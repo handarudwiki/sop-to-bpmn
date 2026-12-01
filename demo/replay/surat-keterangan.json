@@ -1,0 +1,1052 @@
+{
+ "name": "surat-keterangan",
+ "sha256": [
+  "f62f0c62cdb301323060e6b932784945517c0b880a8371bfd011a0e03ad05449"
+ ],
+ "ingest": {
+  "fileName": "sop-ap-surat-keterangan.pdf",
+  "kind": "sop-ap",
+  "kindLabel": "Tabel SOP AP",
+  "title": "Penerbitan Surat Keterangan",
+  "identity": [
+   {
+    "label": "Nomor SOP",
+    "value": "SOP/DPMPTSP/012/2026 (contoh)"
+   },
+   {
+    "label": "Kualifikasi Pelaksana",
+    "value": "Memahami tata naskah dinas"
+   },
+   {
+    "label": "Dasar Hukum",
+    "value": "Permenpan RB No. 35 Tahun 2012"
+   },
+   {
+    "label": "Peralatan",
+    "value": "Komputer, printer, formulir"
+   },
+   {
+    "label": "Peringatan",
+    "value": "Apabila berkas tidak lengkap, permohonan tidak dapat diproses."
+   },
+   {
+    "label": "Pencatatan",
+    "value": "Disimpan sebagai arsip elektronik"
+   }
+  ],
+  "context": "",
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Menerima berkas permohonan dan memeriksa kelengkapan",
+    "actor": "Petugas Loket",
+    "waktu": "15 menit",
+    "output": "Berkas permohonan",
+    "kelengkapan": "Formulir permohonan, fotokopi KTP"
+   },
+   {
+    "id": "R2",
+    "text": "Memverifikasi berkas; jika tidak lengkap, berkas dikembalikan kepada pemohon",
+    "actor": "Kasubbag Umum",
+    "waktu": "30 menit",
+    "output": "Berkas terverifikasi",
+    "kelengkapan": "Berkas permohonan"
+   },
+   {
+    "id": "R3",
+    "text": "Menyusun konsep surat keterangan",
+    "actor": "Petugas Loket",
+    "waktu": "1 jam",
+    "output": "Konsep surat",
+    "kelengkapan": "Berkas terverifikasi"
+   },
+   {
+    "id": "R4",
+    "text": "Memaraf konsep surat",
+    "actor": "Kasubbag Umum",
+    "waktu": "30 menit",
+    "output": "Konsep terparaf",
+    "kelengkapan": "Konsep surat"
+   },
+   {
+    "id": "R5",
+    "text": "Menandatangani surat; jika belum sesuai, dikembalikan untuk diperbaiki",
+    "actor": "Kepala Dinas",
+    "waktu": "1 hari",
+    "output": "Surat bertanda tangan",
+    "kelengkapan": "Konsep terparaf"
+   },
+   {
+    "id": "R6",
+    "text": "Menyerahkan surat keterangan kepada pemohon",
+    "actor": "Petugas Loket",
+    "waktu": "15 menit",
+    "output": "Surat keterangan",
+    "kelengkapan": "Surat bertanda tangan"
+   }
+  ],
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "6 baris dinomori R1–R6"
+   }
+  ]
+ },
+ "extraction": {
+  "id": "penerbitan_surat_keterangan_187427",
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "6 baris dinomori R1–R6"
+   },
+   {
+    "stage": "Ekstraksi proses",
+    "detail": "3 aktor internal, 1 pihak eksternal, 7 aktivitas, 2 gateway"
+   },
+   {
+    "stage": "Validasi struktur",
+    "detail": "Lolos validator (3 percobaan) · 0 pertanyaan"
+   },
+   {
+    "stage": "Pemetaan jabatan",
+    "detail": "Petugas Loket → Petugas Pelayanan · Kasubbag Umum → Kepala Subbagian Umum"
+   },
+   {
+    "stage": "Kompilasi BPMN",
+    "detail": "BPMN 2.0 + DI · 23 elemen"
+   },
+   {
+    "stage": "BPMN Linter",
+    "detail": "Lolos semua aturan bpmn.id/rules"
+   }
+  ],
+  "flow": {
+   "text": "{\n  \"name\": \"Penerbitan Surat Keterangan\",\n  \"actors\": [\n    {\n      \"id\": \"a_petugas_loket\",\n      \"name\": \"Petugas Loket\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Petugas Pelayanan\",\n      \"matchScore\": 0.95,\n      \"matchReason\": \"Petugas Loket adalah pelaksana tugas di loket, sesuai jabatan Petugas Pelayanan.\",\n      \"sourceRefs\": [\"R1\", \"R3\", \"R6\"]\n    },\n    {\n      \"id\": \"a_kasubbag_umum\",\n      \"name\": \"Kasubbag Umum\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Kepala Subbagian Umum\",\n      \"matchScore\": 0.9,\n      \"matchReason\": \"Kasubbag Umum adalah jabatan di bawah Kepala Subbagian Umum.\",\n      \"sourceRefs\": [\"R2\", \"R4\"]\n    },\n    {\n      \"id\": \"a_kepala_dinas\",\n      \"name\": \"Kepala Dinas\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Kepala Dinas\",\n      \"matchScore\": 1.0,\n      \"matchReason\": \"Sesuai persis dengan daftar jabatan.\",\n      \"sourceRefs\": [\"R5\"]\n    },\n    {\n      \"id\": \"a_pemohon\",\n      \"name\": \"Pemohon\",\n      \"external\": true,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Pihak luar organisasi.\",\n      \"sourceRefs\": [\"R1\", \"R2\", \"R6\"]\n    }\n  ],\n  \"start\": {\n    \"id\": \"e_start\",\n    \"name\": \"Permohonan Diterima\",\n    \"actorId\": \"a_petugas_loket\",\n    \"def\": {\n      \"trigger\": \"message\",\n      \"triggers\": [\"message\"],\n      \"timer\": null,\n      \"condition\": null,\n      \"code\": null\n    },\n    \"inputs\": [],\n    \"sourceRefs\": [\"R1\"]\n  },\n  \"flow\": [\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_menerima_berkas\",\n      \"name\": \"Menerima Berkas Permohonan\",\n      \"actorId\": \"a_petugas_loket\",\n      \"sourceRefs\": [\"R1\"],\n      \"task\": {\n        \"taskType\": \"manual\",\n        \"inputs\": [],\n        \"sla\": \"15 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_verifikasi_berkas\",\n      \"name\": \"Verifikasi Berkas\",\n      \"actorId\": \"a_kasubbag_umum\",\n      \"sourceRefs\": [\"R2\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"berkas_lengkap\",\n            \"label\": \"Berkas Lengkap?\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"ya\", \"tidak\"],\n            \"currency\": false,\n            \"sourceRefs\": [\"R2\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"gateway\",\n      \"id\": \"g_berkas_lengkap\",\n      \"name\": \"Berkas Lengkap?\",\n      \"actorId\": null,\n      \"sourceRefs\": [\"R2\"],\n      \"task\": null,\n      \"event\": null,\n      \"gatewayType\": \"xor\",\n      \"sub\": null,\n      \"questionId\": null,\n      \"branches\": [\n        {\n          \"label\": \"Ya\",\n          \"condition\": {\n            \"field\": \"berkas_lengkap\",\n            \"op\": \"eq\",\n            \"value\": \"ya\"\n          },\n          \"isDefault\": false,\n          \"next\": null,\n          \"sourceRefs\": [\"R2\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_susun_konsep\",\n              \"name\": \"Susun Konsep Surat Keterangan\",\n              \"actorId\": \"a_petugas_loket\",\n              \"sourceRefs\": [\"R3\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [],\n                \"sla\": \"1 jam\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_memaraf_konsep\",\n              \"name\": \"Memaraf Konsep Surat\",\n              \"actorId\": \"a_kasubbag_umum\",\n              \"sourceRefs\": [\"R4\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_tandatangani_surat\",\n              \"name\": \"Menandatangani Surat\",\n              \"actorId\": \"a_kepala_dinas\",\n              \"sourceRefs\": [\"R5\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"surat_sesuai\",\n                    \"label\": \"Surat Sesuai?\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"ya\", \"tidak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R5\"]\n                  }\n                ],\n                \"sla\": \"1 hari\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"gateway\",\n              \"id\": \"g_surat_sesuai\",\n              \"name\": \"Surat Sesuai?\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R5\"],\n              \"task\": null,\n              \"event\": null,\n              \"gatewayType\": \"xor\",\n              \"sub\": null,\n              \"questionId\": null,\n              \"branches\": [\n                {\n                  \"label\": \"Ya\",\n                  \"condition\": {\n                    \"field\": \"surat_sesuai\",\n                    \"op\": \"eq\",\n                    \"value\": \"ya\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R5\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_serahkan_surat\",\n                    \"name\": \"Menyerahkan Surat Keterangan\",\n                    \"actorId\": \"a_petugas_loket\",\n                    \"sourceRefs\": [\"R6\"],\n                    \"task\": {\n                    \"taskType\": \"manual\",\n                    \"inputs\": [],\n                    \"sla\": \"15 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_selesai\",\n                    \"name\": \"Surat Keterangan Diserahkan\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R6\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"message\",\n                    \"triggers\": [\"message\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                },\n                {\n                  \"label\": \"Tidak\",\n                  \"condition\": null,\n                  \"isDefault\": true,\n                  \"next\": \"t_susun_konsep\",\n                  \"sourceRefs\": [\"R5\"],\n                  \"path\": []\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"label\": \"Tidak\",\n          \"condition\": null,\n          \"isDefault\": true,\n          \"next\": null,\n          \"sourceRefs\": [\"R2\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kembalikan_berkas\",\n              \"name\": \"Mengembalikan Berkas\",\n              \"actorId\": \"a_kasubbag_umum\",\n              \"sourceRefs\": [\"R2\"],\n              \"task\": {\n                \"taskType\": \"manual\",\n                \"inputs\": [],\n                \"sla\": null,\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_berkas_dikembalikan\",\n              \"name\": \"Berkas Dikembalikan\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R2\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"questions\": []\n}",
+   "wire": {
+    "flow": [
+     {
+      "id": "t_menerima_berkas",
+      "sub": null,
+      "kind": "task",
+      "name": "Menerima Berkas Permohonan",
+      "task": {
+       "sla": "15 menit",
+       "inputs": [],
+       "marker": null,
+       "taskType": "manual",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_petugas_loket",
+      "questionId": null,
+      "sourceRefs": [
+       "R1"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_verifikasi_berkas",
+      "sub": null,
+      "kind": "task",
+      "name": "Verifikasi Berkas",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "berkas_lengkap",
+         "type": "select",
+         "label": "Berkas Lengkap?",
+         "options": [
+          "ya",
+          "tidak"
+         ],
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_kasubbag_umum",
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "g_berkas_lengkap",
+      "sub": null,
+      "kind": "gateway",
+      "name": "Berkas Lengkap?",
+      "task": null,
+      "event": null,
+      "actorId": null,
+      "branches": [
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_susun_konsep",
+          "sub": null,
+          "kind": "task",
+          "name": "Susun Konsep Surat Keterangan",
+          "task": {
+           "sla": "1 jam",
+           "inputs": [],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_petugas_loket",
+          "questionId": null,
+          "sourceRefs": [
+           "R3"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_memaraf_konsep",
+          "sub": null,
+          "kind": "task",
+          "name": "Memaraf Konsep Surat",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kasubbag_umum",
+          "questionId": null,
+          "sourceRefs": [
+           "R4"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_tandatangani_surat",
+          "sub": null,
+          "kind": "task",
+          "name": "Menandatangani Surat",
+          "task": {
+           "sla": "1 hari",
+           "inputs": [
+            {
+             "name": "surat_sesuai",
+             "type": "select",
+             "label": "Surat Sesuai?",
+             "options": [
+              "ya",
+              "tidak"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kepala_dinas",
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "g_surat_sesuai",
+          "sub": null,
+          "kind": "gateway",
+          "name": "Surat Sesuai?",
+          "task": null,
+          "event": null,
+          "actorId": null,
+          "branches": [
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_serahkan_surat",
+              "sub": null,
+              "kind": "task",
+              "name": "Menyerahkan Surat Keterangan",
+              "task": {
+               "sla": "15 menit",
+               "inputs": [],
+               "marker": null,
+               "taskType": "manual",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_petugas_loket",
+              "questionId": null,
+              "sourceRefs": [
+               "R6"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "e_selesai",
+              "sub": null,
+              "kind": "end",
+              "name": "Surat Keterangan Diserahkan",
+              "task": null,
+              "event": {
+               "def": {
+                "code": null,
+                "timer": null,
+                "trigger": "message",
+                "triggers": [
+                 "message"
+                ],
+                "condition": null
+               },
+               "mode": "throw",
+               "linkName": null
+              },
+              "actorId": null,
+              "questionId": null,
+              "sourceRefs": [
+               "R6"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Ya",
+            "condition": {
+             "op": "eq",
+             "field": "surat_sesuai",
+             "value": "ya"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R5"
+            ]
+           },
+           {
+            "next": "t_susun_konsep",
+            "path": [],
+            "label": "Tidak",
+            "condition": null,
+            "isDefault": true,
+            "sourceRefs": [
+             "R5"
+            ]
+           }
+          ],
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": "xor"
+         }
+        ],
+        "label": "Ya",
+        "condition": {
+         "op": "eq",
+         "field": "berkas_lengkap",
+         "value": "ya"
+        },
+        "isDefault": false,
+        "sourceRefs": [
+         "R2"
+        ]
+       },
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_kembalikan_berkas",
+          "sub": null,
+          "kind": "task",
+          "name": "Mengembalikan Berkas",
+          "task": {
+           "sla": null,
+           "inputs": [],
+           "marker": null,
+           "taskType": "manual",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kasubbag_umum",
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_berkas_dikembalikan",
+          "sub": null,
+          "kind": "end",
+          "name": "Berkas Dikembalikan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "label": "Tidak",
+        "condition": null,
+        "isDefault": true,
+        "sourceRefs": [
+         "R2"
+        ]
+       }
+      ],
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": "xor"
+     }
+    ],
+    "name": "Penerbitan Surat Keterangan",
+    "start": {
+     "id": "e_start",
+     "def": {
+      "code": null,
+      "timer": null,
+      "trigger": "message",
+      "triggers": [
+       "message"
+      ],
+      "condition": null
+     },
+     "name": "Permohonan Diterima",
+     "inputs": [],
+     "actorId": "a_petugas_loket",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    "actors": [
+     {
+      "id": "a_petugas_loket",
+      "name": "Petugas Loket",
+      "orgRole": "Petugas Pelayanan",
+      "external": false,
+      "parentId": null,
+      "matchScore": 0.95,
+      "sourceRefs": [
+       "R1",
+       "R3",
+       "R6"
+      ],
+      "matchReason": "Petugas Loket adalah pelaksana tugas di loket, sesuai jabatan Petugas Pelayanan."
+     },
+     {
+      "id": "a_kasubbag_umum",
+      "name": "Kasubbag Umum",
+      "orgRole": "Kepala Subbagian Umum",
+      "external": false,
+      "parentId": null,
+      "matchScore": 0.9,
+      "sourceRefs": [
+       "R2",
+       "R4"
+      ],
+      "matchReason": "Kasubbag Umum adalah jabatan di bawah Kepala Subbagian Umum."
+     },
+     {
+      "id": "a_kepala_dinas",
+      "name": "Kepala Dinas",
+      "orgRole": "Kepala Dinas",
+      "external": false,
+      "parentId": null,
+      "matchScore": 1,
+      "sourceRefs": [
+       "R5"
+      ],
+      "matchReason": "Sesuai persis dengan daftar jabatan."
+     },
+     {
+      "id": "a_pemohon",
+      "name": "Pemohon",
+      "orgRole": null,
+      "external": true,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R1",
+       "R2",
+       "R6"
+      ],
+      "matchReason": "Pihak luar organisasi."
+     }
+    ],
+    "questions": []
+   }
+  },
+  "kind": "sop-ap",
+  "draft": {
+   "flow": [
+    {
+     "id": "t_menerima_berkas",
+     "sla": "15 menit",
+     "kind": "task",
+     "name": "Menerima Berkas Permohonan",
+     "reads": [
+      "do_berkas_permohonan"
+     ],
+     "inputs": [],
+     "writes": [
+      "do_berkas_permohonan"
+     ],
+     "actorId": "a_petugas_loket",
+     "taskType": "manual",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "t_verifikasi_berkas",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Verifikasi Berkas",
+     "reads": [
+      "do_berkas_permohonan"
+     ],
+     "inputs": [
+      {
+       "name": "berkas_lengkap",
+       "type": "select",
+       "label": "Berkas Lengkap?",
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "writes": [
+      "do_berkas_terverifikasi"
+     ],
+     "actorId": "a_kasubbag_umum",
+     "taskType": "user",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "g_berkas_lengkap",
+     "kind": "gateway",
+     "name": "Berkas Lengkap?",
+     "branches": [
+      {
+       "path": [
+        {
+         "id": "t_susun_konsep",
+         "sla": "1 jam",
+         "kind": "task",
+         "name": "Susun Konsep Surat Keterangan",
+         "reads": [
+          "do_berkas_terverifikasi"
+         ],
+         "inputs": [],
+         "writes": [
+          "do_konsep_surat"
+         ],
+         "actorId": "a_petugas_loket",
+         "taskType": "user",
+         "sourceRefs": [
+          "R3"
+         ]
+        },
+        {
+         "id": "t_memaraf_konsep",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Memaraf Konsep Surat",
+         "reads": [
+          "do_konsep_surat"
+         ],
+         "inputs": [],
+         "writes": [
+          "do_konsep_terparaf"
+         ],
+         "actorId": "a_kasubbag_umum",
+         "taskType": "user",
+         "sourceRefs": [
+          "R4"
+         ]
+        },
+        {
+         "id": "t_tandatangani_surat",
+         "sla": "1 hari",
+         "kind": "task",
+         "name": "Menandatangani Surat",
+         "reads": [
+          "do_konsep_terparaf"
+         ],
+         "inputs": [
+          {
+           "name": "surat_sesuai",
+           "type": "select",
+           "label": "Surat Sesuai?",
+           "options": [
+            "ya",
+            "tidak"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "writes": [
+          "do_surat_bertanda_tangan"
+         ],
+         "actorId": "a_kepala_dinas",
+         "taskType": "user",
+         "sourceRefs": [
+          "R5"
+         ]
+        },
+        {
+         "id": "g_surat_sesuai",
+         "kind": "gateway",
+         "name": "Surat Sesuai?",
+         "branches": [
+          {
+           "path": [
+            {
+             "id": "t_serahkan_surat",
+             "sla": "15 menit",
+             "kind": "task",
+             "name": "Menyerahkan Surat Keterangan",
+             "reads": [
+              "do_surat_bertanda_tangan"
+             ],
+             "inputs": [],
+             "writes": [
+              "do_surat_keterangan"
+             ],
+             "actorId": "a_petugas_loket",
+             "taskType": "manual",
+             "sourceRefs": [
+              "R6"
+             ]
+            },
+            {
+             "id": "e_selesai",
+             "kind": "end",
+             "mode": "throw",
+             "name": "Surat Keterangan Diserahkan",
+             "trigger": "message",
+             "triggers": [
+              "message"
+             ],
+             "sourceRefs": [
+              "R6"
+             ]
+            }
+           ],
+           "label": "Ya",
+           "condition": {
+            "op": "eq",
+            "field": "surat_sesuai",
+            "value": "ya"
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R5"
+           ]
+          },
+          {
+           "next": "t_susun_konsep",
+           "path": [],
+           "label": "Tidak",
+           "isDefault": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "sourceRefs": [
+          "R5"
+         ],
+         "gatewayType": "xor"
+        }
+       ],
+       "label": "Ya",
+       "condition": {
+        "op": "eq",
+        "field": "berkas_lengkap",
+        "value": "ya"
+       },
+       "isDefault": false,
+       "sourceRefs": [
+        "R2"
+       ]
+      },
+      {
+       "path": [
+        {
+         "id": "t_kembalikan_berkas",
+         "kind": "task",
+         "name": "Mengembalikan Berkas",
+         "inputs": [],
+         "actorId": "a_kasubbag_umum",
+         "taskType": "manual",
+         "sourceRefs": [
+          "R2"
+         ]
+        },
+        {
+         "id": "e_berkas_dikembalikan",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Berkas Dikembalikan",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "label": "Tidak",
+       "isDefault": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "sourceRefs": [
+      "R2"
+     ],
+     "gatewayType": "xor"
+    }
+   ],
+   "name": "Penerbitan Surat Keterangan",
+   "start": {
+    "id": "e_start",
+    "name": "Permohonan Diterima",
+    "inputs": [],
+    "actorId": "a_petugas_loket",
+    "trigger": "message",
+    "triggers": [
+     "message"
+    ],
+    "sourceRefs": [
+     "R1"
+    ]
+   },
+   "actors": [
+    {
+     "id": "a_petugas_loket",
+     "name": "Petugas Loket",
+     "orgRole": "Petugas Pelayanan",
+     "external": false,
+     "matchScore": 0.95,
+     "sourceRefs": [
+      "R1",
+      "R3",
+      "R6"
+     ],
+     "matchReason": "Petugas Loket adalah pelaksana tugas di loket, sesuai jabatan Petugas Pelayanan."
+    },
+    {
+     "id": "a_kasubbag_umum",
+     "name": "Kasubbag Umum",
+     "orgRole": "Kepala Subbagian Umum",
+     "external": false,
+     "matchScore": 0.9,
+     "sourceRefs": [
+      "R2",
+      "R4"
+     ],
+     "matchReason": "Kasubbag Umum adalah jabatan di bawah Kepala Subbagian Umum."
+    },
+    {
+     "id": "a_kepala_dinas",
+     "name": "Kepala Dinas",
+     "orgRole": "Kepala Dinas",
+     "external": false,
+     "matchScore": 1,
+     "sourceRefs": [
+      "R5"
+     ],
+     "matchReason": "Sesuai persis dengan daftar jabatan."
+    },
+    {
+     "id": "a_pemohon",
+     "name": "Pemohon",
+     "external": true,
+     "sourceRefs": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "matchReason": "Pihak luar organisasi."
+    }
+   ],
+   "groups": [],
+   "messages": [
+    {
+     "id": "m_permohonan_diterima",
+     "to": "e_start",
+     "from": "a_pemohon",
+     "name": "Berkas Permohonan",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "m_berkas_dikembalikan",
+     "to": "a_pemohon",
+     "from": "t_kembalikan_berkas",
+     "name": "Berkas Dikembalikan",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "m_berkas_dikembalikan_end",
+     "to": "a_pemohon",
+     "from": "e_berkas_dikembalikan",
+     "name": "Berkas Dikembalikan",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "m_surat_diserahkan",
+     "to": "a_pemohon",
+     "from": "e_selesai",
+     "name": "Surat Keterangan",
+     "sourceRefs": [
+      "R6"
+     ]
+    }
+   ],
+   "questions": [],
+   "dataStores": [
+    {
+     "id": "ds_arsip_elektronik",
+     "name": "Arsip Elektronik",
+     "sourceRefs": [
+      "R6"
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "ann_dasar_hukum",
+     "text": "Dasar Hukum: Permenpan RB No. 35 Tahun 2012",
+     "attachTo": "e_start",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "ann_peringatan",
+     "text": "Peringatan: Apabila berkas tidak lengkap, permohonan tidak dapat diproses.",
+     "attachTo": "t_verifikasi_berkas",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "ann_peralatan",
+     "text": "Peralatan: Komputer, printer, formulir",
+     "attachTo": "t_susun_konsep",
+     "sourceRefs": [
+      "R3"
+     ]
+    },
+    {
+     "id": "ann_pencatatan",
+     "text": "Pencatatan: Disimpan sebagai arsip elektronik",
+     "attachTo": "e_selesai",
+     "sourceRefs": [
+      "R6"
+     ]
+    }
+   ],
+   "dataObjects": [
+    {
+     "id": "do_berkas_permohonan",
+     "io": "input",
+     "name": "Berkas Permohonan",
+     "sourceRefs": [
+      "R1"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_berkas_terverifikasi",
+     "io": "none",
+     "name": "Berkas Terverifikasi",
+     "sourceRefs": [
+      "R2"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_konsep_surat",
+     "io": "none",
+     "name": "Konsep Surat",
+     "sourceRefs": [
+      "R3"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_konsep_terparaf",
+     "io": "none",
+     "name": "Konsep Terparaf",
+     "sourceRefs": [
+      "R4"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_surat_bertanda_tangan",
+     "io": "none",
+     "name": "Surat Bertanda Tangan",
+     "sourceRefs": [
+      "R5"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_surat_keterangan",
+     "io": "output",
+     "name": "Surat Keterangan",
+     "sourceRefs": [
+      "R6"
+     ],
+     "isCollection": false
+    }
+   ],
+   "eventSubProcesses": []
+  },
+  "model": "bonsai-27b",
+  "title": "Penerbitan Surat Keterangan",
+  "errors": [],
+  "context": "",
+  "attempts": 3,
+  "fileName": "sop-ap-surat-keterangan.pdf",
+  "identity": [
+   {
+    "label": "Nomor SOP",
+    "value": "SOP/DPMPTSP/012/2026 (contoh)"
+   },
+   {
+    "label": "Kualifikasi Pelaksana",
+    "value": "Memahami tata naskah dinas"
+   },
+   {
+    "label": "Dasar Hukum",
+    "value": "Permenpan RB No. 35 Tahun 2012"
+   },
+   {
+    "label": "Peralatan",
+    "value": "Komputer, printer, formulir"
+   },
+   {
+    "label": "Peringatan",
+    "value": "Apabila berkas tidak lengkap, permohonan tidak dapat diproses."
+   },
+   {
+    "label": "Pencatatan",
+    "value": "Disimpan sebagai arsip elektronik"
+   }
+  ],
+  "orgRoles": [
+   "Kepala Dinas",
+   "Kepala Subbagian Umum",
+   "Petugas Pelayanan"
+  ],
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Menerima berkas permohonan dan memeriksa kelengkapan",
+    "actor": "Petugas Loket",
+    "waktu": "15 menit",
+    "output": "Berkas permohonan",
+    "kelengkapan": "Formulir permohonan, fotokopi KTP"
+   },
+   {
+    "id": "R2",
+    "text": "Memverifikasi berkas; jika tidak lengkap, berkas dikembalikan kepada pemohon",
+    "actor": "Kasubbag Umum",
+    "waktu": "30 menit",
+    "output": "Berkas terverifikasi",
+    "kelengkapan": "Berkas permohonan"
+   },
+   {
+    "id": "R3",
+    "text": "Menyusun konsep surat keterangan",
+    "actor": "Petugas Loket",
+    "waktu": "1 jam",
+    "output": "Konsep surat",
+    "kelengkapan": "Berkas terverifikasi"
+   },
+   {
+    "id": "R4",
+    "text": "Memaraf konsep surat",
+    "actor": "Kasubbag Umum",
+    "waktu": "30 menit",
+    "output": "Konsep terparaf",
+    "kelengkapan": "Konsep surat"
+   },
+   {
+    "id": "R5",
+    "text": "Menandatangani surat; jika belum sesuai, dikembalikan untuk diperbaiki",
+    "actor": "Kepala Dinas",
+    "waktu": "1 hari",
+    "output": "Surat bertanda tangan",
+    "kelengkapan": "Konsep terparaf"
+   },
+   {
+    "id": "R6",
+    "text": "Menyerahkan surat keterangan kepada pemohon",
+    "actor": "Petugas Loket",
+    "waktu": "15 menit",
+    "output": "Surat keterangan",
+    "kelengkapan": "Surat bertanda tangan"
+   }
+  ],
+  "kindLabel": "Tabel SOP AP",
+  "questions": [],
+  "processName": "Penerbitan Surat Keterangan"
+ }
+}

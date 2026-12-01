@@ -3,15 +3,6 @@ import type { Decision, Finding } from './controls'
 import type { Answers } from './graph'
 import type { Graph, PNode, Ref, Scenario } from '../../shared/types'
 
-// Append-only: pembatalan dicatat sebagai kejadian baru agar rantai hash tetap utuh.
-export interface LogEvent {
-  type: 'ekstraksi' | 'jawab' | 'batal-jawab' | 'putus' | 'batal-putus'
-  ref: string
-  label: string
-  reason?: string
-  at: string
-}
-
 export interface TraceRow {
   ref: Ref
   text: string
@@ -47,23 +38,6 @@ export function toCsv(rows: (string | number | undefined)[][]): string {
   }
   return rows.map((r) => r.map(cell).join(',')).join('\n')
 }
-
-export async function sha256Hex(text: string): Promise<string> {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
-
-export async function hashChain(events: LogEvent[]): Promise<string[]> {
-  const out: string[] = []
-  let prev = ''
-  for (const e of events) {
-    prev = await sha256Hex(prev + JSON.stringify(e))
-    out.push(prev)
-  }
-  return out
-}
-
-export const shortHash = (h: string) => (h ? `${h.slice(0, 4)} ${h.slice(4, 8)} … ${h.slice(-4)}` : '…')
 
 export function downloadText(name: string, text: string, mime = 'text/plain') {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` })

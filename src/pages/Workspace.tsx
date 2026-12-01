@@ -29,6 +29,7 @@ interface Saved {
   answers: SopDoc['answers']
   decisions: SopDoc['decisions']
   deployed?: SopDoc['deployed']
+  proposals?: SopDoc['proposals']
 }
 
 export default function Workspace() {
@@ -51,7 +52,7 @@ export default function Workspace() {
     getSopDoc(libraryId, c.signal)
       .then(async (doc) => {
         const { graph } = await compile(doc.extraction, doc.answers, c.signal)
-        setSaved({ id: doc.id, answers: doc.answers, decisions: doc.decisions, deployed: doc.deployed })
+        setSaved({ id: doc.id, answers: doc.answers, decisions: doc.decisions, deployed: doc.deployed, proposals: doc.proposals })
         setReal({ scenario: { ...doc.extraction, summary: `${doc.extraction.segments.length} segmen · ${doc.extraction.model}`, graph }, extraction: doc.extraction })
       })
       .catch((e: unknown) => !c.signal.aborted && setLoadError(e instanceof Error ? e.message : String(e)))
@@ -138,7 +139,7 @@ export default function Workspace() {
             (job ? <ExtractStep ingest={job.ingest} orgRoles={job.orgRoles} onDone={(r) => void finish(r)} onBack={() => setStep('input')} /> : <ProcessingStep scenario={scenario} onDone={() => setStep('review')} />)}
           {step === 'review' &&
             (real ? (
-              <Review scenario={real.scenario} extraction={real.extraction} onRestart={() => setStep('input')} sopId={saved?.id} initialAnswers={saved?.answers} initialDecisions={saved?.decisions} initialDeployed={saved?.deployed} />
+              <Review scenario={real.scenario} extraction={real.extraction} onRestart={() => setStep('input')} sopId={saved?.id} initialAnswers={saved?.answers} initialDecisions={saved?.decisions} initialDeployed={saved?.deployed} initialProposals={saved?.proposals} />
             ) : (
               <Review scenario={scenario} onRestart={() => setStep('input')} />
             ))}

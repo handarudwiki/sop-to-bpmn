@@ -1,0 +1,2179 @@
+{
+ "name": "izin-trayek",
+ "sha256": [
+  "69e9d2943c8686470d7066e8230f254e2689cc951640744f7b24b481b51efe8f"
+ ],
+ "ingest": {
+  "fileName": "sop-izin-trayek.pdf",
+  "kind": "sop-ap",
+  "kindLabel": "Tabel SOP AP",
+  "title": "URAIAN PROSEDUR PEMROSESAN IZIN TRAYEK",
+  "identity": [
+   {
+    "label": "Pelaksana",
+    "value": "Petugas FO, Kabid, Sub Koordinator, Petugas Arsip, Dinas Teknis (Dishub), Petugas FO, Operator / Sub Petugas Koordinator, BO, Kabid Kadis Dinas Teknis (Dishub), Petugas Arsip"
+   }
+  ],
+  "context": "CATATAN : JANGKA WAKTU PELAYANAN PEMROSESAN IZIN PALING LAMA 14 HARI KERJA TERHITUNG SEJAK DITERIMANYA DOKUMEN SECARA LENGKAP DAN BENAR, KECUALI YANG DIATUR WAKTUNGA DALAM UNDANG-UNDANG ATAU PP\nHARI KERJA ADALAH 8 JAM",
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Petugas Front Office menyampaikan berkas permohonan izin lengkap ke Bidang Perizinan (serah terima dengan bukuekspedisi) dan verifikasi sistem",
+    "actor": "Petugas FO",
+    "waktu": "10 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R2",
+    "text": "Kabid menerima permohonan izin trayek, melakukan review dan meneruskan ke Sub Koordinator dan verifikasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R3",
+    "text": "Sub Koordinator melakukan verifikasi data permohonan izin dan membuat permohonan rekomendasi teknis dan verifikasi sistem",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Review data",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R4",
+    "text": "Sub Koordinator mengirim permohonan rekomendasi izin kepada dinas teknis beserta berkas persyaratan dan verifikasi sistem",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R5",
+    "text": "Dinas Teknis melakukan survey lokasi, melakukan kajian teknis, membuat berita acara dan menerbitkan rekomendasi perizinan dan verifikasi sistem",
+    "actor": "Dinas Teknis (Dishub)",
+    "waktu": "10 hari",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "Data permohonan, lokasi"
+   },
+   {
+    "id": "R6",
+    "text": "Kabid menerima hasil rekomendasi dari dinas teknis untuk pemrosesan selanjutnya dan verifikasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "BA Tinjauan lapangan, Rekomendasi Teknis"
+   },
+   {
+    "id": "R7",
+    "text": "Sub Koordinator memberikan surat penolakan rekomendasi perizinan kepada pemohon dan verifikasi SIMOJO",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Disetujui Rekomendasi Teknis, surat penolakan"
+   },
+   {
+    "id": "R8",
+    "text": "Petugas FO menyampaikan surat/informasi penolakan terhadap pengajuan perizinan kepada pemohon",
+    "actor": "Petugas FO",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R9",
+    "text": "Pemohon menerima surat penolakan pengajuan perizinan",
+    "actor": "Pemohon",
+    "waktu": "15 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R10",
+    "text": "Sub Koordinator memverifikasi data dan menyampaikan ke Operator",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Rekomendasi Teknis",
+    "kelengkapan": "BA Tinjauan lapangan, Rekomendasi Teknis"
+   },
+   {
+    "id": "R11",
+    "text": "Operator / BO (Back Office) mencetak surat izin dan disampaikan ke Sub Koordinator dan verifikasi sistem",
+    "actor": "Operator / BO (Back Office)",
+    "waktu": "30 menit",
+    "output": "Draft surat izin",
+    "kelengkapan": "Draft surat izin"
+   },
+   {
+    "id": "R12",
+    "text": "Sub Koordinator memvalidasi dan membubuhkan paraf pada produk Izin dan meneruskan ke Kepala Bidang",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Draft surat izin, berkas persyaratan",
+    "kelengkapan": "Draft surat izin, berkas persyaratan"
+   },
+   {
+    "id": "R13",
+    "text": "Kabid membubuhkan paraf pada surat izin dan menyampaikan ke Kepala Dinas dan validasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "Draft surat izin, berkas persyaratan",
+    "kelengkapan": "Draft surat izin, berkas persyaratan"
+   },
+   {
+    "id": "R14",
+    "text": "Kepala Dinas menandatangani Surat izin dan memvalidasi sistem",
+    "actor": "Kepala Dinas",
+    "waktu": "30 menit",
+    "output": "surat izin",
+    "kelengkapan": "Draft surat izin, penomoran"
+   },
+   {
+    "id": "R15",
+    "text": "Pemohon mendownload produk izin setelah mengisi surve kepuasan",
+    "actor": "Pemohon",
+    "waktu": "10 menit",
+    "output": "Surat Izin",
+    "kelengkapan": "Surat Izin"
+   }
+  ],
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "15 baris dinomori R1–R15"
+   }
+  ]
+ },
+ "extraction": {
+  "id": "proses_izin_trayek_ac399b",
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "15 baris dinomori R1–R15"
+   },
+   {
+    "stage": "Ekstraksi proses",
+    "detail": "5 aktor internal, 2 pihak eksternal, 12 aktivitas, 1 gateway"
+   },
+   {
+    "stage": "Validasi struktur",
+    "detail": "Lolos validator (3 percobaan) · 3 pertanyaan"
+   },
+   {
+    "stage": "Pemetaan jabatan",
+    "detail": "Petugas FO → Petugas Pelayanan"
+   },
+   {
+    "stage": "Kompilasi BPMN",
+    "detail": "BPMN 2.0 + DI · 32 elemen · 2 catatan"
+   },
+   {
+    "stage": "BPMN Linter",
+    "detail": "2 error · 0 warning (aturan bpmn.id/rules)"
+   }
+  ],
+  "flow": {
+   "text": "{\n  \"name\": \"Proses Izin Trayek\",\n  \"actors\": [\n    {\n      \"id\": \"a_petugas_fo\",\n      \"name\": \"Petugas FO\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Petugas Pelayanan\",\n      \"matchScore\": 0.9,\n      \"matchReason\": \"Petugas FO adalah pelaksana pelayanan di depan, sesuai jabatan Petugas Pelayanan.\",\n      \"sourceRefs\": [\"R1\", \"R8\"]\n    },\n    {\n      \"id\": \"a_kabid\",\n      \"name\": \"Kabid\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R2\", \"R6\", \"R13\"]\n    },\n    {\n      \"id\": \"a_sub_koordinator\",\n      \"name\": \"Sub Koordinator\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R3\", \"R4\", \"R7\", \"R10\", \"R12\"]\n    },\n    {\n      \"id\": \"a_dinas_teknis\",\n      \"name\": \"Dinas Teknis (Dishub)\",\n      \"external\": true,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R5\"]\n    },\n    {\n      \"id\": \"a_operator_bo\",\n      \"name\": \"Operator / BO (Back Office)\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R11\"]\n    },\n    {\n      \"id\": \"a_kepala_dinas\",\n      \"name\": \"Kepala Dinas\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": \"Kepala Dinas\",\n      \"matchScore\": 1.0,\n      \"matchReason\": \"Nama jabatan persis.\",\n      \"sourceRefs\": [\"R14\"]\n    },\n    {\n      \"id\": \"a_pemohon\",\n      \"name\": \"Pemohon\",\n      \"external\": true,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R9\", \"R15\"]\n    }\n  ],\n  \"start\": {\n    \"id\": \"e_start\",\n    \"name\": \"Permohonan Izin Trayek Diterima\",\n    \"actorId\": \"a_petugas_fo\",\n    \"def\": {\n      \"trigger\": \"message\",\n      \"triggers\": [\"message\"],\n      \"timer\": null,\n      \"condition\": null,\n      \"code\": null\n    },\n    \"inputs\": [\n      {\n        \"name\": \"scan_permohonan_lengkap\",\n        \"label\": \"Scan Permohonan Lengkap\",\n        \"type\": \"file\",\n        \"required\": true,\n        \"options\": null,\n        \"currency\": false,\n        \"sourceRefs\": [\"R1\"]\n      }\n    ],\n    \"sourceRefs\": [\"R1\"]\n  },\n  \"flow\": [\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_r1_fo\",\n      \"name\": \"Serah Terima dan Verifikasi Sistem Berkas Permohonan\",\n      \"actorId\": \"a_petugas_fo\",\n      \"sourceRefs\": [\"R1\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          }\n        ],\n        \"sla\": \"10 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_r2_kabid\",\n      \"name\": \"Menerima, Review, dan Meneruskan Permohonan\",\n      \"actorId\": \"a_kabid\",\n      \"sourceRefs\": [\"R2\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R2\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_r3_sub_koordinator\",\n      \"name\": \"Verifikasi Data dan Buat Permohonan Rekomendasi Teknis\",\n      \"actorId\": \"a_sub_koordinator\",\n      \"sourceRefs\": [\"R3\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R3\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_r4_kirim_dinas_teknis\",\n      \"name\": \"Kirim Permohonan Rekomendasi kepada Dinas Teknis\",\n      \"actorId\": \"a_sub_koordinator\",\n      \"sourceRefs\": [\"R4\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"scan_permohonan_lengkap\",\n            \"label\": \"Scan Permohonan Lengkap\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R4\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"event\",\n      \"id\": \"e_r5_dinas_teknis\",\n      \"name\": \"Terima Rekomendasi Teknis dari Dinas Teknis\",\n      \"actorId\": \"a_dinas_teknis\",\n      \"sourceRefs\": [\"R5\"],\n      \"task\": null,\n      \"event\": {\n        \"mode\": \"catch\",\n        \"def\": {\n          \"trigger\": \"message\",\n          \"triggers\": [\"message\"],\n          \"timer\": null,\n          \"condition\": null,\n          \"code\": null\n        },\n        \"linkName\": null\n      },\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_r6_kabid_terima\",\n      \"name\": \"Terima Hasil Rekomendasi dari Dinas Teknis\",\n      \"actorId\": \"a_kabid\",\n      \"sourceRefs\": [\"R6\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"rekomendasi_disetujui\",\n            \"label\": \"Keputusan Rekomendasi\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"ya\", \"tidak\"],\n            \"currency\": false,\n            \"sourceRefs\": [\"R6\"]\n          },\n          {\n            \"name\": \"ba_tinjauan_lapangan\",\n            \"label\": \"BA Tinjauan Lapangan\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R6\"]\n          },\n          {\n            \"name\": \"rekomendasi_teknis\",\n            \"label\": \"Rekomendasi Teknis\",\n            \"type\": \"file\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R6\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"gateway\",\n      \"id\": \"g_rekomendasi\",\n      \"name\": \"Rekomendasi Teknis Disetujui?\",\n      \"actorId\": null,\n      \"sourceRefs\": [\"R6\", \"R7\", \"R10\"],\n      \"task\": null,\n      \"event\": null,\n      \"gatewayType\": \"xor\",\n      \"sub\": null,\n      \"questionId\": null,\n      \"branches\": [\n        {\n          \"label\": \"Tidak\",\n          \"condition\": {\n            \"field\": \"rekomendasi_disetujui\",\n            \"op\": \"eq\",\n            \"value\": \"tidak\"\n          },\n          \"isDefault\": false,\n          \"next\": null,\n          \"sourceRefs\": [\"R7\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r7_penolakan\",\n              \"name\": \"Buat Surat Penolakan Rekomendasi\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R7\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"surat_penolakan\",\n                    \"label\": \"Surat Penolakan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R7\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r8_fo_penolakan\",\n              \"name\": \"Sampaikan Surat Penolakan kepada Pemohon\",\n              \"actorId\": \"a_petugas_fo\",\n              \"sourceRefs\": [\"R8\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"surat_penolakan\",\n                    \"label\": \"Surat Penolakan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R8\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"event\",\n              \"id\": \"e_r9_pemohon_terima\",\n              \"name\": \"Pemohon Menerima Surat Penolakan\",\n              \"actorId\": \"a_pemohon\",\n              \"sourceRefs\": [\"R9\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"catch\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_ditolak\",\n              \"name\": \"Pengajuan Ditolak\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R9\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        },\n        {\n          \"label\": \"Ya\",\n          \"condition\": null,\n          \"isDefault\": true,\n          \"next\": null,\n          \"sourceRefs\": [\"R10\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r10_verifikasi_operator\",\n              \"name\": \"Verifikasi Data dan Sampaikan ke Operator\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R10\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"ba_tinjauan_lapangan\",\n                    \"label\": \"BA Tinjauan Lapangan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R10\"]\n                  },\n                  {\n                    \"name\": \"rekomendasi_teknis\",\n                    \"label\": \"Rekomendasi Teknis\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R10\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r11_operator_cetak\",\n              \"name\": \"Cetak Surat Izin dan Sampaikan ke Sub Koordinator\",\n              \"actorId\": \"a_operator_bo\",\n              \"sourceRefs\": [\"R11\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"draft_surat_izin\",\n                    \"label\": \"Draft Surat Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R11\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r12_sub_koordinator_paraf\",\n              \"name\": \"Validasi dan Bubuhkan Paraf pada Produk Izin\",\n              \"actorId\": \"a_sub_koordinator\",\n              \"sourceRefs\": [\"R12\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"draft_surat_izin\",\n                    \"label\": \"Draft Surat Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R12\"]\n                  },\n                  {\n                    \"name\": \"berkas_persyaratan\",\n                    \"label\": \"Berkas Persyaratan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R12\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r13_kabid_paraf\",\n              \"name\": \"Bubuhkan Paraf pada Surat Izin dan Sampaikan ke Kepala Dinas\",\n              \"actorId\": \"a_kabid\",\n              \"sourceRefs\": [\"R13\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"draft_surat_izin\",\n                    \"label\": \"Draft Surat Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R13\"]\n                  },\n                  {\n                    \"name\": \"berkas_persyaratan\",\n                    \"label\": \"Berkas Persyaratan\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R13\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_r14_kepala_dinas_tanda_tangan\",\n              \"name\": \"Tandatangani Surat Izin dan Validasi Sistem\",\n              \"actorId\": \"a_kepala_dinas\",\n              \"sourceRefs\": [\"R14\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"draft_surat_izin\",\n                    \"label\": \"Draft Surat Izin\",\n                    \"type\": \"file\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R14\"]\n                  },\n                  {\n                    \"name\": \"penomoran\",\n                    \"label\": \"Ponomoran\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R14\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"event\",\n              \"id\": \"e_r15_pemohon_download\",\n              \"name\": \"Pemohon Download Produk Izin\",\n              \"actorId\": \"a_pemohon\",\n              \"sourceRefs\": [\"R15\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"catch\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_disetujui\",\n              \"name\": \"Izin Diterbitkan\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R15\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"questions\": [\n    {\n      \"id\": \"q_org_role_kabid\",\n      \"aboutId\": \"a_kabid\",\n      \"text\": \"Apa jabatan resmi 'Kabid' dalam struktur organisasi?\",\n      \"why\": \"Daftar jabatan hanya berisi Kepala Dinas, Kepala Subbagian Umum, dan Petugas Pelayanan. Kabid tidak tercantum.\",\n      \"sourceRefs\": [\"R2\", \"R6\", \"R13\"],\n      \"options\": [\n        {\n          \"id\": \"opt_kabid_1\",\n          \"label\": \"Kepala Bidang\",\n          \"hint\": \"Kabid adalah singkatan dari Kepala Bidang.\",\n          \"actors\": [],\n          \"flow\": []\n        },\n        {\n          \"id\": \"opt_kabid_2\",\n          \"label\": \"Kepala Subbagian Umum\",\n          \"hint\": \"Jika Kabid merujuk pada Kepala Subbagian.\",\n          \"actors\": [],\n          \"flow\": []\n        }\n      ]\n    },\n    {\n      \"id\": \"q_org_role_sub_koordinator\",\n      \"aboutId\": \"a_sub_koordinator\",\n      \"text\": \"Apa jabatan resmi 'Sub Koordinator' dalam struktur organisasi?\",\n      \"why\": \"Daftar jabatan tidak mencantumkan Sub Koordinator.\",\n      \"sourceRefs\": [\"R3\", \"R4\", \"R7\", \"R10\", \"R12\"],\n      \"options\": [\n        {\n          \"id\": \"opt_sub_koordinator_1\",\n          \"label\": \"Kepala Subbagian Umum\",\n          \"hint\": \"Jika Sub Koordinator adalah atasan langsung di subbagian.\",\n          \"actors\": [],\n          \"flow\": []\n        },\n        {\n          \"id\": \"opt_sub_koordinator_2\",\n          \"label\": \"Petugas Pelayanan\",\n          \"hint\": \"Jika Sub Koordinator berperan sebagai petugas pelayanan inti.\",\n          \"actors\": [],\n          \"flow\": []\n        }\n      ]\n    },\n    {\n      \"id\": \"q_org_role_operator_bo\",\n      \"aboutId\": \"a_operator_bo\",\n      \"text\": \"Apa jabatan resmi 'Operator / BO (Back Office)' dalam struktur organisasi?\",\n      \"why\": \"Daftar jabatan tidak mencantumkan Operator atau Back Office.\",\n      \"sourceRefs\": [\"R11\"],\n      \"options\": [\n        {\n          \"id\": \"opt_operator_1\",\n          \"label\": \"Petugas Pelayanan\",\n          \"hint\": \"Jika Operator BO termasuk dalam petugas pelayanan.\",\n          \"actors\": [],\n          \"flow\": []\n        },\n        {\n          \"id\": \"opt_operator_2\",\n          \"label\": \"Kepala Subbagian Umum\",\n          \"hint\": \"Jika Operator BO berada di bawah Kepala Subbagian.\",\n          \"actors\": [],\n          \"flow\": []\n        }\n      ]\n    }\n  ]\n}",
+   "wire": {
+    "flow": [
+     {
+      "id": "t_r1_fo",
+      "sub": null,
+      "kind": "task",
+      "name": "Serah Terima dan Verifikasi Sistem Berkas Permohonan",
+      "task": {
+       "sla": "10 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_petugas_fo",
+      "questionId": null,
+      "sourceRefs": [
+       "R1"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_r2_kabid",
+      "sub": null,
+      "kind": "task",
+      "name": "Menerima, Review, dan Meneruskan Permohonan",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_kabid",
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_r3_sub_koordinator",
+      "sub": null,
+      "kind": "task",
+      "name": "Verifikasi Data dan Buat Permohonan Rekomendasi Teknis",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R3"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_sub_koordinator",
+      "questionId": null,
+      "sourceRefs": [
+       "R3"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_r4_kirim_dinas_teknis",
+      "sub": null,
+      "kind": "task",
+      "name": "Kirim Permohonan Rekomendasi kepada Dinas Teknis",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "scan_permohonan_lengkap",
+         "type": "file",
+         "label": "Scan Permohonan Lengkap",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R4"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_sub_koordinator",
+      "questionId": null,
+      "sourceRefs": [
+       "R4"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "e_r5_dinas_teknis",
+      "sub": null,
+      "kind": "event",
+      "name": "Terima Rekomendasi Teknis dari Dinas Teknis",
+      "task": null,
+      "event": {
+       "def": {
+        "code": null,
+        "timer": null,
+        "trigger": "message",
+        "triggers": [
+         "message"
+        ],
+        "condition": null
+       },
+       "mode": "catch",
+       "linkName": null
+      },
+      "actorId": "a_dinas_teknis",
+      "questionId": null,
+      "sourceRefs": [
+       "R5"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_r6_kabid_terima",
+      "sub": null,
+      "kind": "task",
+      "name": "Terima Hasil Rekomendasi dari Dinas Teknis",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "rekomendasi_disetujui",
+         "type": "select",
+         "label": "Keputusan Rekomendasi",
+         "options": [
+          "ya",
+          "tidak"
+         ],
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R6"
+         ]
+        },
+        {
+         "name": "ba_tinjauan_lapangan",
+         "type": "file",
+         "label": "BA Tinjauan Lapangan",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R6"
+         ]
+        },
+        {
+         "name": "rekomendasi_teknis",
+         "type": "file",
+         "label": "Rekomendasi Teknis",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R6"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_kabid",
+      "questionId": null,
+      "sourceRefs": [
+       "R6"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "g_rekomendasi",
+      "sub": null,
+      "kind": "gateway",
+      "name": "Rekomendasi Teknis Disetujui?",
+      "task": null,
+      "event": null,
+      "actorId": null,
+      "branches": [
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_r7_penolakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Buat Surat Penolakan Rekomendasi",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "surat_penolakan",
+             "type": "file",
+             "label": "Surat Penolakan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R7"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R7"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_r8_fo_penolakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Sampaikan Surat Penolakan kepada Pemohon",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "surat_penolakan",
+             "type": "file",
+             "label": "Surat Penolakan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R8"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_petugas_fo",
+          "questionId": null,
+          "sourceRefs": [
+           "R8"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_r9_pemohon_terima",
+          "sub": null,
+          "kind": "event",
+          "name": "Pemohon Menerima Surat Penolakan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "catch",
+           "linkName": null
+          },
+          "actorId": "a_pemohon",
+          "questionId": null,
+          "sourceRefs": [
+           "R9"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_ditolak",
+          "sub": null,
+          "kind": "end",
+          "name": "Pengajuan Ditolak",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R9"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "label": "Tidak",
+        "condition": {
+         "op": "eq",
+         "field": "rekomendasi_disetujui",
+         "value": "tidak"
+        },
+        "isDefault": false,
+        "sourceRefs": [
+         "R7"
+        ]
+       },
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_r10_verifikasi_operator",
+          "sub": null,
+          "kind": "task",
+          "name": "Verifikasi Data dan Sampaikan ke Operator",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "ba_tinjauan_lapangan",
+             "type": "file",
+             "label": "BA Tinjauan Lapangan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R10"
+             ]
+            },
+            {
+             "name": "rekomendasi_teknis",
+             "type": "file",
+             "label": "Rekomendasi Teknis",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R10"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R10"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_r11_operator_cetak",
+          "sub": null,
+          "kind": "task",
+          "name": "Cetak Surat Izin dan Sampaikan ke Sub Koordinator",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "draft_surat_izin",
+             "type": "file",
+             "label": "Draft Surat Izin",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R11"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_operator_bo",
+          "questionId": null,
+          "sourceRefs": [
+           "R11"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_r12_sub_koordinator_paraf",
+          "sub": null,
+          "kind": "task",
+          "name": "Validasi dan Bubuhkan Paraf pada Produk Izin",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "draft_surat_izin",
+             "type": "file",
+             "label": "Draft Surat Izin",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R12"
+             ]
+            },
+            {
+             "name": "berkas_persyaratan",
+             "type": "file",
+             "label": "Berkas Persyaratan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R12"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_sub_koordinator",
+          "questionId": null,
+          "sourceRefs": [
+           "R12"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_r13_kabid_paraf",
+          "sub": null,
+          "kind": "task",
+          "name": "Bubuhkan Paraf pada Surat Izin dan Sampaikan ke Kepala Dinas",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "draft_surat_izin",
+             "type": "file",
+             "label": "Draft Surat Izin",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R13"
+             ]
+            },
+            {
+             "name": "berkas_persyaratan",
+             "type": "file",
+             "label": "Berkas Persyaratan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R13"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kabid",
+          "questionId": null,
+          "sourceRefs": [
+           "R13"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_r14_kepala_dinas_tanda_tangan",
+          "sub": null,
+          "kind": "task",
+          "name": "Tandatangani Surat Izin dan Validasi Sistem",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "draft_surat_izin",
+             "type": "file",
+             "label": "Draft Surat Izin",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R14"
+             ]
+            },
+            {
+             "name": "penomoran",
+             "type": "text",
+             "label": "Ponomoran",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R14"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_kepala_dinas",
+          "questionId": null,
+          "sourceRefs": [
+           "R14"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_r15_pemohon_download",
+          "sub": null,
+          "kind": "event",
+          "name": "Pemohon Download Produk Izin",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "catch",
+           "linkName": null
+          },
+          "actorId": "a_pemohon",
+          "questionId": null,
+          "sourceRefs": [
+           "R15"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_disetujui",
+          "sub": null,
+          "kind": "end",
+          "name": "Izin Diterbitkan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R15"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "label": "Ya",
+        "condition": null,
+        "isDefault": true,
+        "sourceRefs": [
+         "R10"
+        ]
+       }
+      ],
+      "questionId": null,
+      "sourceRefs": [
+       "R6",
+       "R7",
+       "R10"
+      ],
+      "gatewayType": "xor"
+     }
+    ],
+    "name": "Proses Izin Trayek",
+    "start": {
+     "id": "e_start",
+     "def": {
+      "code": null,
+      "timer": null,
+      "trigger": "message",
+      "triggers": [
+       "message"
+      ],
+      "condition": null
+     },
+     "name": "Permohonan Izin Trayek Diterima",
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "options": null,
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      }
+     ],
+     "actorId": "a_petugas_fo",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    "actors": [
+     {
+      "id": "a_petugas_fo",
+      "name": "Petugas FO",
+      "orgRole": "Petugas Pelayanan",
+      "external": false,
+      "parentId": null,
+      "matchScore": 0.9,
+      "sourceRefs": [
+       "R1",
+       "R8"
+      ],
+      "matchReason": "Petugas FO adalah pelaksana pelayanan di depan, sesuai jabatan Petugas Pelayanan."
+     },
+     {
+      "id": "a_kabid",
+      "name": "Kabid",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R2",
+       "R6",
+       "R13"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_sub_koordinator",
+      "name": "Sub Koordinator",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R3",
+       "R4",
+       "R7",
+       "R10",
+       "R12"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_dinas_teknis",
+      "name": "Dinas Teknis (Dishub)",
+      "orgRole": null,
+      "external": true,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R5"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_operator_bo",
+      "name": "Operator / BO (Back Office)",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R11"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_kepala_dinas",
+      "name": "Kepala Dinas",
+      "orgRole": "Kepala Dinas",
+      "external": false,
+      "parentId": null,
+      "matchScore": 1,
+      "sourceRefs": [
+       "R14"
+      ],
+      "matchReason": "Nama jabatan persis."
+     },
+     {
+      "id": "a_pemohon",
+      "name": "Pemohon",
+      "orgRole": null,
+      "external": true,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R9",
+       "R15"
+      ],
+      "matchReason": null
+     }
+    ],
+    "questions": [
+     {
+      "id": "q_org_role_kabid",
+      "why": "Daftar jabatan hanya berisi Kepala Dinas, Kepala Subbagian Umum, dan Petugas Pelayanan. Kabid tidak tercantum.",
+      "text": "Apa jabatan resmi 'Kabid' dalam struktur organisasi?",
+      "aboutId": "a_kabid",
+      "options": [
+       {
+        "id": "opt_kabid_1",
+        "flow": [],
+        "hint": "Kabid adalah singkatan dari Kepala Bidang.",
+        "label": "Kepala Bidang",
+        "actors": []
+       },
+       {
+        "id": "opt_kabid_2",
+        "flow": [],
+        "hint": "Jika Kabid merujuk pada Kepala Subbagian.",
+        "label": "Kepala Subbagian Umum",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R2",
+       "R6",
+       "R13"
+      ]
+     },
+     {
+      "id": "q_org_role_sub_koordinator",
+      "why": "Daftar jabatan tidak mencantumkan Sub Koordinator.",
+      "text": "Apa jabatan resmi 'Sub Koordinator' dalam struktur organisasi?",
+      "aboutId": "a_sub_koordinator",
+      "options": [
+       {
+        "id": "opt_sub_koordinator_1",
+        "flow": [],
+        "hint": "Jika Sub Koordinator adalah atasan langsung di subbagian.",
+        "label": "Kepala Subbagian Umum",
+        "actors": []
+       },
+       {
+        "id": "opt_sub_koordinator_2",
+        "flow": [],
+        "hint": "Jika Sub Koordinator berperan sebagai petugas pelayanan inti.",
+        "label": "Petugas Pelayanan",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R3",
+       "R4",
+       "R7",
+       "R10",
+       "R12"
+      ]
+     },
+     {
+      "id": "q_org_role_operator_bo",
+      "why": "Daftar jabatan tidak mencantumkan Operator atau Back Office.",
+      "text": "Apa jabatan resmi 'Operator / BO (Back Office)' dalam struktur organisasi?",
+      "aboutId": "a_operator_bo",
+      "options": [
+       {
+        "id": "opt_operator_1",
+        "flow": [],
+        "hint": "Jika Operator BO termasuk dalam petugas pelayanan.",
+        "label": "Petugas Pelayanan",
+        "actors": []
+       },
+       {
+        "id": "opt_operator_2",
+        "flow": [],
+        "hint": "Jika Operator BO berada di bawah Kepala Subbagian.",
+        "label": "Kepala Subbagian Umum",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R11"
+      ]
+     }
+    ]
+   }
+  },
+  "kind": "sop-ap",
+  "draft": {
+   "flow": [
+    {
+     "id": "t_r1_fo",
+     "sla": "10 menit",
+     "kind": "task",
+     "name": "Serah Terima dan Verifikasi Sistem Berkas Permohonan",
+     "reads": [
+      "do_scan_permohonan"
+     ],
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      }
+     ],
+     "writes": [
+      "do_scan_permohonan",
+      "ds_sistem_verifikasi"
+     ],
+     "actorId": "a_petugas_fo",
+     "taskType": "user",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "t_r2_kabid",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Menerima, Review, dan Meneruskan Permohonan",
+     "reads": [
+      "do_scan_permohonan"
+     ],
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "writes": [
+      "do_scan_permohonan",
+      "ds_sistem_verifikasi"
+     ],
+     "actorId": "a_kabid",
+     "taskType": "user",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "t_r3_sub_koordinator",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Verifikasi Data dan Buat Permohonan Rekomendasi Teknis",
+     "reads": [
+      "do_scan_permohonan"
+     ],
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R3"
+       ]
+      }
+     ],
+     "writes": [
+      "do_review_data",
+      "ds_sistem_verifikasi"
+     ],
+     "actorId": "a_sub_koordinator",
+     "taskType": "user",
+     "sourceRefs": [
+      "R3"
+     ]
+    },
+    {
+     "id": "t_r4_kirim_dinas_teknis",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Kirim Permohonan Rekomendasi kepada Dinas Teknis",
+     "reads": [
+      "do_scan_permohonan",
+      "do_review_data"
+     ],
+     "inputs": [
+      {
+       "name": "scan_permohonan_lengkap",
+       "type": "file",
+       "label": "Scan Permohonan Lengkap",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R4"
+       ]
+      }
+     ],
+     "writes": [
+      "do_scan_permohonan",
+      "ds_sistem_verifikasi"
+     ],
+     "actorId": "a_sub_koordinator",
+     "taskType": "user",
+     "sourceRefs": [
+      "R4"
+     ]
+    },
+    {
+     "id": "e_r5_dinas_teknis",
+     "kind": "event",
+     "mode": "catch",
+     "name": "Terima Rekomendasi Teknis dari Dinas Teknis",
+     "reads": [
+      "do_ba_tinjauan_lapangan",
+      "do_rekomendasi_teknis"
+     ],
+     "actorId": "a_dinas_teknis",
+     "trigger": "message",
+     "triggers": [
+      "message"
+     ],
+     "sourceRefs": [
+      "R5"
+     ]
+    },
+    {
+     "id": "t_r6_kabid_terima",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Terima Hasil Rekomendasi dari Dinas Teknis",
+     "reads": [
+      "do_ba_tinjauan_lapangan",
+      "do_rekomendasi_teknis"
+     ],
+     "inputs": [
+      {
+       "name": "rekomendasi_disetujui",
+       "type": "select",
+       "label": "Keputusan Rekomendasi",
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R6"
+       ]
+      },
+      {
+       "name": "ba_tinjauan_lapangan",
+       "type": "file",
+       "label": "BA Tinjauan Lapangan",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R6"
+       ]
+      },
+      {
+       "name": "rekomendasi_teknis",
+       "type": "file",
+       "label": "Rekomendasi Teknis",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R6"
+       ]
+      }
+     ],
+     "writes": [
+      "do_ba_tinjauan_lapangan",
+      "do_rekomendasi_teknis",
+      "ds_sistem_verifikasi"
+     ],
+     "actorId": "a_kabid",
+     "taskType": "user",
+     "sourceRefs": [
+      "R6"
+     ]
+    },
+    {
+     "id": "g_rekomendasi",
+     "kind": "gateway",
+     "name": "Rekomendasi Teknis Disetujui?",
+     "branches": [
+      {
+       "path": [
+        {
+         "id": "t_r7_penolakan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Buat Surat Penolakan Rekomendasi",
+         "reads": [
+          "do_ba_tinjauan_lapangan",
+          "do_rekomendasi_teknis"
+         ],
+         "inputs": [
+          {
+           "name": "surat_penolakan",
+           "type": "file",
+           "label": "Surat Penolakan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R7"
+           ]
+          }
+         ],
+         "writes": [
+          "do_surat_penolakan",
+          "ds_simoyo"
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R7"
+         ]
+        },
+        {
+         "id": "t_r8_fo_penolakan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Sampaikan Surat Penolakan kepada Pemohon",
+         "reads": [
+          "do_surat_penolakan"
+         ],
+         "inputs": [
+          {
+           "name": "surat_penolakan",
+           "type": "file",
+           "label": "Surat Penolakan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R8"
+           ]
+          }
+         ],
+         "writes": [
+          "do_surat_penolakan"
+         ],
+         "actorId": "a_petugas_fo",
+         "taskType": "user",
+         "sourceRefs": [
+          "R8"
+         ]
+        },
+        {
+         "id": "e_r9_pemohon_terima",
+         "kind": "event",
+         "mode": "catch",
+         "name": "Pemohon Menerima Surat Penolakan",
+         "reads": [
+          "do_surat_penolakan"
+         ],
+         "actorId": "a_pemohon",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R9"
+         ]
+        },
+        {
+         "id": "e_ditolak",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Pengajuan Ditolak",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R9"
+         ]
+        }
+       ],
+       "label": "Tidak",
+       "condition": {
+        "op": "eq",
+        "field": "rekomendasi_disetujui",
+        "value": "tidak"
+       },
+       "isDefault": false,
+       "sourceRefs": [
+        "R7"
+       ]
+      },
+      {
+       "path": [
+        {
+         "id": "t_r10_verifikasi_operator",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Verifikasi Data dan Sampaikan ke Operator",
+         "reads": [
+          "do_ba_tinjauan_lapangan",
+          "do_rekomendasi_teknis"
+         ],
+         "inputs": [
+          {
+           "name": "ba_tinjauan_lapangan",
+           "type": "file",
+           "label": "BA Tinjauan Lapangan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R10"
+           ]
+          },
+          {
+           "name": "rekomendasi_teknis",
+           "type": "file",
+           "label": "Rekomendasi Teknis",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R10"
+           ]
+          }
+         ],
+         "writes": [
+          "do_rekomendasi_teknis"
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R10"
+         ]
+        },
+        {
+         "id": "t_r11_operator_cetak",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Cetak Surat Izin dan Sampaikan ke Sub Koordinator",
+         "reads": [
+          "do_rekomendasi_teknis"
+         ],
+         "inputs": [
+          {
+           "name": "draft_surat_izin",
+           "type": "file",
+           "label": "Draft Surat Izin",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R11"
+           ]
+          }
+         ],
+         "writes": [
+          "do_draft_surat_izin"
+         ],
+         "actorId": "a_operator_bo",
+         "taskType": "user",
+         "sourceRefs": [
+          "R11"
+         ]
+        },
+        {
+         "id": "t_r12_sub_koordinator_paraf",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Validasi dan Bubuhkan Paraf pada Produk Izin",
+         "reads": [
+          "do_draft_surat_izin",
+          "do_berkas_persyaratan"
+         ],
+         "inputs": [
+          {
+           "name": "draft_surat_izin",
+           "type": "file",
+           "label": "Draft Surat Izin",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R12"
+           ]
+          },
+          {
+           "name": "berkas_persyaratan",
+           "type": "file",
+           "label": "Berkas Persyaratan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R12"
+           ]
+          }
+         ],
+         "writes": [
+          "do_draft_surat_izin",
+          "do_berkas_persyaratan"
+         ],
+         "actorId": "a_sub_koordinator",
+         "taskType": "user",
+         "sourceRefs": [
+          "R12"
+         ]
+        },
+        {
+         "id": "t_r13_kabid_paraf",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Bubuhkan Paraf pada Surat Izin dan Sampaikan ke Kepala Dinas",
+         "reads": [
+          "do_draft_surat_izin",
+          "do_berkas_persyaratan"
+         ],
+         "inputs": [
+          {
+           "name": "draft_surat_izin",
+           "type": "file",
+           "label": "Draft Surat Izin",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R13"
+           ]
+          },
+          {
+           "name": "berkas_persyaratan",
+           "type": "file",
+           "label": "Berkas Persyaratan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R13"
+           ]
+          }
+         ],
+         "writes": [
+          "do_draft_surat_izin",
+          "do_berkas_persyaratan"
+         ],
+         "actorId": "a_kabid",
+         "taskType": "user",
+         "sourceRefs": [
+          "R13"
+         ]
+        },
+        {
+         "id": "t_r14_kepala_dinas_tanda_tangan",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Tandatangani Surat Izin dan Validasi Sistem",
+         "reads": [
+          "do_draft_surat_izin",
+          "do_ponomoran"
+         ],
+         "inputs": [
+          {
+           "name": "draft_surat_izin",
+           "type": "file",
+           "label": "Draft Surat Izin",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R14"
+           ]
+          },
+          {
+           "name": "penomoran",
+           "type": "text",
+           "label": "Ponomoran",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R14"
+           ]
+          }
+         ],
+         "writes": [
+          "do_surat_izin",
+          "do_ponomoran",
+          "ds_sistem_verifikasi"
+         ],
+         "actorId": "a_kepala_dinas",
+         "taskType": "user",
+         "sourceRefs": [
+          "R14"
+         ]
+        },
+        {
+         "id": "e_r15_pemohon_download",
+         "kind": "event",
+         "mode": "catch",
+         "name": "Pemohon Download Produk Izin",
+         "reads": [
+          "do_surat_izin"
+         ],
+         "actorId": "a_pemohon",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R15"
+         ]
+        },
+        {
+         "id": "e_disetujui",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Izin Diterbitkan",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R15"
+         ]
+        }
+       ],
+       "label": "Ya",
+       "isDefault": true,
+       "sourceRefs": [
+        "R10"
+       ]
+      }
+     ],
+     "sourceRefs": [
+      "R6",
+      "R7",
+      "R10"
+     ],
+     "gatewayType": "xor"
+    }
+   ],
+   "name": "Proses Izin Trayek",
+   "start": {
+    "id": "e_start",
+    "name": "Permohonan Izin Trayek Diterima",
+    "inputs": [
+     {
+      "name": "scan_permohonan_lengkap",
+      "type": "file",
+      "label": "Scan Permohonan Lengkap",
+      "currency": false,
+      "required": true,
+      "sourceRefs": [
+       "R1"
+      ]
+     }
+    ],
+    "actorId": "a_petugas_fo",
+    "trigger": "message",
+    "triggers": [
+     "message"
+    ],
+    "sourceRefs": [
+     "R1"
+    ]
+   },
+   "actors": [
+    {
+     "id": "a_petugas_fo",
+     "name": "Petugas FO",
+     "orgRole": "Petugas Pelayanan",
+     "external": false,
+     "matchScore": 0.9,
+     "sourceRefs": [
+      "R1",
+      "R8"
+     ],
+     "matchReason": "Petugas FO adalah pelaksana pelayanan di depan, sesuai jabatan Petugas Pelayanan."
+    },
+    {
+     "id": "a_kabid",
+     "name": "Kabid",
+     "external": false,
+     "sourceRefs": [
+      "R2",
+      "R6",
+      "R13"
+     ]
+    },
+    {
+     "id": "a_sub_koordinator",
+     "name": "Sub Koordinator",
+     "external": false,
+     "sourceRefs": [
+      "R3",
+      "R4",
+      "R7",
+      "R10",
+      "R12"
+     ]
+    },
+    {
+     "id": "a_dinas_teknis",
+     "name": "Dinas Teknis (Dishub)",
+     "external": true,
+     "sourceRefs": [
+      "R5"
+     ]
+    },
+    {
+     "id": "a_operator_bo",
+     "name": "Operator / BO (Back Office)",
+     "external": false,
+     "sourceRefs": [
+      "R11"
+     ]
+    },
+    {
+     "id": "a_kepala_dinas",
+     "name": "Kepala Dinas",
+     "orgRole": "Kepala Dinas",
+     "external": false,
+     "matchScore": 1,
+     "sourceRefs": [
+      "R14"
+     ],
+     "matchReason": "Nama jabatan persis."
+    },
+    {
+     "id": "a_pemohon",
+     "name": "Pemohon",
+     "external": true,
+     "sourceRefs": [
+      "R9",
+      "R15"
+     ]
+    }
+   ],
+   "groups": [],
+   "messages": [
+    {
+     "id": "m_permohonan_diterima",
+     "to": "e_start",
+     "from": "a_pemohon",
+     "name": "Permohonan Izin Trayek",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "m_kirim_dinas_teknis",
+     "to": "a_dinas_teknis",
+     "from": "t_r4_kirim_dinas_teknis",
+     "name": "Permohonan Rekomendasi dan Berkas Persyaratan",
+     "sourceRefs": [
+      "R4"
+     ]
+    },
+    {
+     "id": "m_terima_dinas_teknis",
+     "to": "e_r5_dinas_teknis",
+     "from": "a_dinas_teknis",
+     "name": "BA Tinjauan Lapangan dan Rekomendasi Teknis",
+     "sourceRefs": [
+      "R5"
+     ]
+    },
+    {
+     "id": "m_penolakan_ke_pemohon",
+     "to": "a_pemohon",
+     "from": "t_r8_fo_penolakan",
+     "name": "Surat Penolakan",
+     "sourceRefs": [
+      "R8"
+     ]
+    },
+    {
+     "id": "m_terima_penolakan",
+     "to": "e_r9_pemohon_terima",
+     "from": "a_pemohon",
+     "name": "Penerimaan Surat Penolakan",
+     "sourceRefs": [
+      "R9"
+     ]
+    },
+    {
+     "id": "m_izin_ke_pemohon",
+     "to": "a_pemohon",
+     "from": "t_r14_kepala_dinas_tanda_tangan",
+     "name": "Surat Izin",
+     "sourceRefs": [
+      "R15"
+     ]
+    },
+    {
+     "id": "m_terima_izin",
+     "to": "e_r15_pemohon_download",
+     "from": "a_pemohon",
+     "name": "Penerimaan Surat Izin",
+     "sourceRefs": [
+      "R15"
+     ]
+    },
+    {
+     "id": "m_ditolak_dikabari",
+     "to": "a_pemohon",
+     "from": "e_ditolak",
+     "name": "Notifikasi Penolakan",
+     "sourceRefs": [
+      "R9"
+     ]
+    },
+    {
+     "id": "m_disetujui_dikabari",
+     "to": "a_pemohon",
+     "from": "e_disetujui",
+     "name": "Notifikasi Izin Diterbitkan",
+     "sourceRefs": [
+      "R15"
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "id": "q_org_role_kabid",
+     "why": "Daftar jabatan hanya berisi Kepala Dinas, Kepala Subbagian Umum, dan Petugas Pelayanan. Kabid tidak tercantum.",
+     "text": "Apa jabatan resmi 'Kabid' dalam struktur organisasi?",
+     "aboutId": "a_kabid",
+     "options": [
+      {
+       "id": "opt_kabid_1",
+       "flow": [],
+       "hint": "Kabid adalah singkatan dari Kepala Bidang.",
+       "label": "Kepala Bidang",
+       "actors": []
+      },
+      {
+       "id": "opt_kabid_2",
+       "flow": [],
+       "hint": "Jika Kabid merujuk pada Kepala Subbagian.",
+       "label": "Kepala Subbagian Umum",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R2",
+      "R6",
+      "R13"
+     ]
+    },
+    {
+     "id": "q_org_role_sub_koordinator",
+     "why": "Daftar jabatan tidak mencantumkan Sub Koordinator.",
+     "text": "Apa jabatan resmi 'Sub Koordinator' dalam struktur organisasi?",
+     "aboutId": "a_sub_koordinator",
+     "options": [
+      {
+       "id": "opt_sub_koordinator_1",
+       "flow": [],
+       "hint": "Jika Sub Koordinator adalah atasan langsung di subbagian.",
+       "label": "Kepala Subbagian Umum",
+       "actors": []
+      },
+      {
+       "id": "opt_sub_koordinator_2",
+       "flow": [],
+       "hint": "Jika Sub Koordinator berperan sebagai petugas pelayanan inti.",
+       "label": "Petugas Pelayanan",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R3",
+      "R4",
+      "R7",
+      "R10",
+      "R12"
+     ]
+    },
+    {
+     "id": "q_org_role_operator_bo",
+     "why": "Daftar jabatan tidak mencantumkan Operator atau Back Office.",
+     "text": "Apa jabatan resmi 'Operator / BO (Back Office)' dalam struktur organisasi?",
+     "aboutId": "a_operator_bo",
+     "options": [
+      {
+       "id": "opt_operator_1",
+       "flow": [],
+       "hint": "Jika Operator BO termasuk dalam petugas pelayanan.",
+       "label": "Petugas Pelayanan",
+       "actors": []
+      },
+      {
+       "id": "opt_operator_2",
+       "flow": [],
+       "hint": "Jika Operator BO berada di bawah Kepala Subbagian.",
+       "label": "Kepala Subbagian Umum",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R11"
+     ]
+    }
+   ],
+   "dataStores": [
+    {
+     "id": "ds_sistem_verifikasi",
+     "name": "Sistem Verifikasi",
+     "sourceRefs": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R6",
+      "R14"
+     ]
+    },
+    {
+     "id": "ds_simoyo",
+     "name": "SIMOJO",
+     "sourceRefs": [
+      "R7"
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "ann_jangka_waktu",
+     "text": "JANGKA WAKTU PELAYANAN PEMROSESAN IZIN PALING LAMA 14 HARI KERJA TERHITUNG SEJAK DITERIMANYA DOKUMEN SECARA LENGKAP DAN BENAR, KECUALI YANG DIATUR WAKTUNGA DALAM UNDANG-UNDANG ATAU PP",
+     "attachTo": "e_start",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "ann_hari_kerja",
+     "text": "HARI KERJA ADALAH 8 JAM",
+     "attachTo": "e_start",
+     "sourceRefs": [
+      "R1"
+     ]
+    }
+   ],
+   "dataObjects": [
+    {
+     "id": "do_scan_permohonan",
+     "io": "none",
+     "name": "Scan Permohonan Lengkap",
+     "sourceRefs": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_review_data",
+     "io": "none",
+     "name": "Review Data",
+     "sourceRefs": [
+      "R3"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_ba_tinjauan_lapangan",
+     "io": "none",
+     "name": "BA Tinjauan Lapangan",
+     "sourceRefs": [
+      "R5",
+      "R6",
+      "R10"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_rekomendasi_teknis",
+     "io": "none",
+     "name": "Rekomendasi Teknis",
+     "sourceRefs": [
+      "R5",
+      "R6",
+      "R10"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_surat_penolakan",
+     "io": "none",
+     "name": "Surat Penolakan",
+     "sourceRefs": [
+      "R7",
+      "R8",
+      "R9"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_draft_surat_izin",
+     "io": "none",
+     "name": "Draft Surat Izin",
+     "sourceRefs": [
+      "R11",
+      "R12",
+      "R13"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_berkas_persyaratan",
+     "io": "none",
+     "name": "Berkas Persyaratan",
+     "sourceRefs": [
+      "R12",
+      "R13"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_surat_izin",
+     "io": "none",
+     "name": "Surat Izin",
+     "sourceRefs": [
+      "R14",
+      "R15"
+     ],
+     "isCollection": false
+    },
+    {
+     "id": "do_ponomoran",
+     "io": "none",
+     "name": "Ponomoran",
+     "sourceRefs": [
+      "R14"
+     ],
+     "isCollection": false
+    }
+   ],
+   "eventSubProcesses": []
+  },
+  "model": "bonsai-27b",
+  "title": "URAIAN PROSEDUR PEMROSESAN IZIN TRAYEK",
+  "errors": [],
+  "context": "CATATAN : JANGKA WAKTU PELAYANAN PEMROSESAN IZIN PALING LAMA 14 HARI KERJA TERHITUNG SEJAK DITERIMANYA DOKUMEN SECARA LENGKAP DAN BENAR, KECUALI YANG DIATUR WAKTUNGA DALAM UNDANG-UNDANG ATAU PP\nHARI KERJA ADALAH 8 JAM",
+  "attempts": 3,
+  "fileName": "sop-izin-trayek.pdf",
+  "identity": [
+   {
+    "label": "Pelaksana",
+    "value": "Petugas FO, Kabid, Sub Koordinator, Petugas Arsip, Dinas Teknis (Dishub), Petugas FO, Operator / Sub Petugas Koordinator, BO, Kabid Kadis Dinas Teknis (Dishub), Petugas Arsip"
+   }
+  ],
+  "orgRoles": [
+   "Kepala Dinas",
+   "Kepala Subbagian Umum",
+   "Petugas Pelayanan"
+  ],
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Petugas Front Office menyampaikan berkas permohonan izin lengkap ke Bidang Perizinan (serah terima dengan bukuekspedisi) dan verifikasi sistem",
+    "actor": "Petugas FO",
+    "waktu": "10 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R2",
+    "text": "Kabid menerima permohonan izin trayek, melakukan review dan meneruskan ke Sub Koordinator dan verifikasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R3",
+    "text": "Sub Koordinator melakukan verifikasi data permohonan izin dan membuat permohonan rekomendasi teknis dan verifikasi sistem",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Review data",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R4",
+    "text": "Sub Koordinator mengirim permohonan rekomendasi izin kepada dinas teknis beserta berkas persyaratan dan verifikasi sistem",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Scan permohonan lengkap",
+    "kelengkapan": "Scan permohonan lengkap"
+   },
+   {
+    "id": "R5",
+    "text": "Dinas Teknis melakukan survey lokasi, melakukan kajian teknis, membuat berita acara dan menerbitkan rekomendasi perizinan dan verifikasi sistem",
+    "actor": "Dinas Teknis (Dishub)",
+    "waktu": "10 hari",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "Data permohonan, lokasi"
+   },
+   {
+    "id": "R6",
+    "text": "Kabid menerima hasil rekomendasi dari dinas teknis untuk pemrosesan selanjutnya dan verifikasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "BA Tinjauan lapangan, Rekomendasi Teknis",
+    "kelengkapan": "BA Tinjauan lapangan, Rekomendasi Teknis"
+   },
+   {
+    "id": "R7",
+    "text": "Sub Koordinator memberikan surat penolakan rekomendasi perizinan kepada pemohon dan verifikasi SIMOJO",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Disetujui Rekomendasi Teknis, surat penolakan"
+   },
+   {
+    "id": "R8",
+    "text": "Petugas FO menyampaikan surat/informasi penolakan terhadap pengajuan perizinan kepada pemohon",
+    "actor": "Petugas FO",
+    "waktu": "30 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R9",
+    "text": "Pemohon menerima surat penolakan pengajuan perizinan",
+    "actor": "Pemohon",
+    "waktu": "15 menit",
+    "output": "Surat penolakan",
+    "kelengkapan": "Surat penolakan"
+   },
+   {
+    "id": "R10",
+    "text": "Sub Koordinator memverifikasi data dan menyampaikan ke Operator",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Rekomendasi Teknis",
+    "kelengkapan": "BA Tinjauan lapangan, Rekomendasi Teknis"
+   },
+   {
+    "id": "R11",
+    "text": "Operator / BO (Back Office) mencetak surat izin dan disampaikan ke Sub Koordinator dan verifikasi sistem",
+    "actor": "Operator / BO (Back Office)",
+    "waktu": "30 menit",
+    "output": "Draft surat izin",
+    "kelengkapan": "Draft surat izin"
+   },
+   {
+    "id": "R12",
+    "text": "Sub Koordinator memvalidasi dan membubuhkan paraf pada produk Izin dan meneruskan ke Kepala Bidang",
+    "actor": "Sub Koordinator",
+    "waktu": "30 menit",
+    "output": "Draft surat izin, berkas persyaratan",
+    "kelengkapan": "Draft surat izin, berkas persyaratan"
+   },
+   {
+    "id": "R13",
+    "text": "Kabid membubuhkan paraf pada surat izin dan menyampaikan ke Kepala Dinas dan validasi sistem",
+    "actor": "Kabid",
+    "waktu": "30 menit",
+    "output": "Draft surat izin, berkas persyaratan",
+    "kelengkapan": "Draft surat izin, berkas persyaratan"
+   },
+   {
+    "id": "R14",
+    "text": "Kepala Dinas menandatangani Surat izin dan memvalidasi sistem",
+    "actor": "Kepala Dinas",
+    "waktu": "30 menit",
+    "output": "surat izin",
+    "kelengkapan": "Draft surat izin, penomoran"
+   },
+   {
+    "id": "R15",
+    "text": "Pemohon mendownload produk izin setelah mengisi surve kepuasan",
+    "actor": "Pemohon",
+    "waktu": "10 menit",
+    "output": "Surat Izin",
+    "kelengkapan": "Surat Izin"
+   }
+  ],
+  "kindLabel": "Tabel SOP AP",
+  "questions": [
+   {
+    "id": "q_org_role_kabid",
+    "why": "Daftar jabatan hanya berisi Kepala Dinas, Kepala Subbagian Umum, dan Petugas Pelayanan. Kabid tidak tercantum.",
+    "refs": [
+     "R2",
+     "R6",
+     "R13"
+    ],
+    "text": "Apa jabatan resmi 'Kabid' dalam struktur organisasi?",
+    "about": "a_kabid",
+    "options": [
+     {
+      "id": "opt_kabid_1",
+      "hint": "Kabid adalah singkatan dari Kepala Bidang.",
+      "label": "Kepala Bidang"
+     },
+     {
+      "id": "opt_kabid_2",
+      "hint": "Jika Kabid merujuk pada Kepala Subbagian.",
+      "label": "Kepala Subbagian Umum"
+     }
+    ]
+   },
+   {
+    "id": "q_org_role_sub_koordinator",
+    "why": "Daftar jabatan tidak mencantumkan Sub Koordinator.",
+    "refs": [
+     "R3",
+     "R4",
+     "R7",
+     "R10",
+     "R12"
+    ],
+    "text": "Apa jabatan resmi 'Sub Koordinator' dalam struktur organisasi?",
+    "about": "a_sub_koordinator",
+    "options": [
+     {
+      "id": "opt_sub_koordinator_1",
+      "hint": "Jika Sub Koordinator adalah atasan langsung di subbagian.",
+      "label": "Kepala Subbagian Umum"
+     },
+     {
+      "id": "opt_sub_koordinator_2",
+      "hint": "Jika Sub Koordinator berperan sebagai petugas pelayanan inti.",
+      "label": "Petugas Pelayanan"
+     }
+    ]
+   },
+   {
+    "id": "q_org_role_operator_bo",
+    "why": "Daftar jabatan tidak mencantumkan Operator atau Back Office.",
+    "refs": [
+     "R11"
+    ],
+    "text": "Apa jabatan resmi 'Operator / BO (Back Office)' dalam struktur organisasi?",
+    "about": "a_operator_bo",
+    "options": [
+     {
+      "id": "opt_operator_1",
+      "hint": "Jika Operator BO termasuk dalam petugas pelayanan.",
+      "label": "Petugas Pelayanan"
+     },
+     {
+      "id": "opt_operator_2",
+      "hint": "Jika Operator BO berada di bawah Kepala Subbagian.",
+      "label": "Kepala Subbagian Umum"
+     }
+    ]
+   }
+  ],
+  "processName": "Proses Izin Trayek"
+ }
+}

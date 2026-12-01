@@ -1,0 +1,2037 @@
+{
+ "name": "change-request",
+ "sha256": [
+  "8ab0435fb8135ca631d84736fc32237b18ef6c18e1bdb87e0df7cf6640342b9e"
+ ],
+ "ingest": {
+  "fileName": "sop-change-request-rilis.docx",
+  "kind": "sop-ap",
+  "kindLabel": "Tabel SOP AP",
+  "title": "CONTOH FIKTIF untuk demo FlowForge. Bukan dokumen resmi organisasi mana pun.",
+  "identity": [
+   {
+    "label": "PROSEDUR",
+    "value": "PENGELOLAAN CHANGE REQUEST DAN RILIS APLIKASI"
+   }
+  ],
+  "context": "Target waktu layanan: CR diputus (langkah 1–3) maksimal 3 hari kerja sejak diajukan; dari CR disetujui sampai rilis mengikuti prioritas (kritis 2, tinggi 10, sedang 20 hari kerja); rollback maksimal 30 menit sejak kegagalan terdeteksi.\nPT CONTOH SOLUSI DIGITAL\nDivisi Engineering\nSTANDAR OPERASIONAL PROSEDUR\n| Nomor SOP | SOP-ENG/CSD/007/2026 |\n| Tanggal Pembuatan | 12 Januari 2026 |\n| Tanggal Revisi | 3 Agustus 2026 (Revisi 2) |\n| Tanggal Efektif | 1 September 2026 |\n| Disahkan oleh | Chief Technology Officer PT Contoh Solusi Digital |\n| Nama SOP | Pengelolaan Change Request dan Rilis Aplikasi |\n| Dasar Hukum / Acuan | 1. Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi;2. Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik;3. ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements;4. Kebijakan Manajemen Perubahan PT Contoh Solusi Digital (dokumen internal fiktif). |\n| Kualifikasi Pelaksana | 1. Product Owner: memahami kebutuhan bisnis dan backlog produk;2. Tech Lead: minimal 5 tahun pengalaman pengembangan, memahami arsitektur aplikasi;3. Developer: menguasai bahasa pemrograman, version control (Git), dan unit testing;4. QA Engineer: memahami teknik pengujian fungsional, regresi, dan otomasi uji;5. DevOps: menguasai CI/CD, deployment, monitoring, dan prosedur rollback;6. Change Advisory Board (CAB): CTO, Head of Engineering, Head of QA, dan perwakilan Keamanan Informasi. |\n| Keterkaitan | 1. SOP Penanganan Insiden Produksi;2. SOP Pengelolaan Akses Sistem;3. SOP Pengujian Perangkat Lunak;4. SOP Pelindungan Data Pribadi Pengguna. |\n| Peralatan/Perlengkapan | 1. Sistem tiket Change Request;2. Repositori kode (Git) dan fitur pull request;3. Pipeline CI/CD, lingkungan staging dan produksi;4. Alat uji otomatis dan dasbor monitoring aplikasi. |\n| Peringatan | 1. Tidak ada perubahan yang boleh dirilis ke produksi tanpa tiket CR yang disetujui;2. Reviewer kode tidak boleh penulis kode yang sama (four-eyes principle);3. Perubahan berisiko tinggi wajib mendapat persetujuan CAB sebelum dirilis;4. Setiap rilis wajib memiliki rencana rollback yang sudah diuji;5. Bila SOP tidak dilaksanakan, risiko gangguan layanan, kebocoran data pribadi, dan pelanggaran komitmen layanan kepada klien meningkat. |\n| Pencatatan dan Pendataan | Tiket CR dicatat dengan field:- ID CR, judul, pemohon;- modul: Pembayaran / Akun Pengguna / Laporan / Notifikasi / Integrasi API;- jenis perubahan: fitur / bugfix / konfigurasi;- prioritas: kritis / tinggi / sedang / rendah;- tingkat risiko: rendah / sedang / tinggi;- estimasi (jam), tautan pull request, laporan uji, notulen CAB, log deployment, laporan rollback;- status: diajukan / disetujui / ditolak / dikembangkan / diuji / dirilis / di-rollback / ditutup. |",
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Mengajukan Change Request (CR) melalui sistem tiket dengan mengisi judul, modul, jenis perubahan, prioritas, alasan bisnis, dan kriteria penerimaan.",
+    "actor": "Product Owner",
+    "waktu": "1 hari kerja",
+    "output": "Tiket CR berstatus Diajukan",
+    "kelengkapan": "Formulir CR, kriteria penerimaan"
+   },
+   {
+    "id": "R2",
+    "text": "Melakukan triase CR: menilai dampak teknis, keterkaitan antarmodul, dan menetapkan tingkat risiko.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Tiket CR dengan tingkat risiko",
+    "kelengkapan": "Tiket CR, peta dependensi modul"
+   },
+   {
+    "id": "R3",
+    "text": "Memutuskan persetujuan CR.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Keputusan CR: disetujui / ditolak",
+    "kelengkapan": "Tiket CR hasil triase"
+   },
+   {
+    "id": "R4",
+    "text": "Menyusun estimasi effort, menetapkan target rilis, dan menugaskan Developer.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Estimasi (jam) dan penugasan Developer",
+    "kelengkapan": "Tiket CR disetujui"
+   },
+   {
+    "id": "R5",
+    "text": "Mengembangkan perubahan pada branch terpisah, menulis unit test, dan membuat pull request.",
+    "actor": "Developer",
+    "waktu": "Sesuai estimasi (maks. 10 hari kerja)",
+    "output": "Pull request dengan unit test lulus",
+    "kelengkapan": "Tiket CR, estimasi, standar kode"
+   },
+   {
+    "id": "R6",
+    "text": "Melakukan code review atas pull request.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Pull request disetujui / perlu revisi",
+    "kelengkapan": "Pull request, hasil unit test dan analisis statis"
+   },
+   {
+    "id": "R7",
+    "text": "Membangun (build) artefak dan melakukan deployment ke lingkungan staging.",
+    "actor": "DevOps",
+    "waktu": "2 jam",
+    "output": "Build ter-deploy di staging",
+    "kelengkapan": "Pull request yang telah di-merge"
+   },
+   {
+    "id": "R8",
+    "text": "Melakukan pengujian fungsional dan regresi di lingkungan staging berdasarkan kriteria penerimaan.",
+    "actor": "QA Engineer",
+    "waktu": "2 hari kerja",
+    "output": "Laporan uji: lolos / gagal",
+    "kelengkapan": "Skenario uji, kriteria penerimaan, build staging"
+   },
+   {
+    "id": "R9",
+    "text": "Menyusun rencana rilis dan rencana rollback, lalu menentukan jalur persetujuan rilis berdasarkan tingkat risiko.",
+    "actor": "Tech Lead",
+    "waktu": "4 jam",
+    "output": "Rencana rilis dan rencana rollback",
+    "kelengkapan": "Laporan uji lolos, tingkat risiko CR"
+   },
+   {
+    "id": "R10",
+    "text": "Menelaah dan memutuskan persetujuan rilis untuk perubahan berisiko tinggi dalam rapat CAB.",
+    "actor": "Change Advisory Board (CAB)",
+    "waktu": "Maks. 2 hari kerja (rapat CAB setiap Selasa dan Kamis)",
+    "output": "Notulen dan keputusan CAB: disetujui / ditolak",
+    "kelengkapan": "Rencana rilis, rencana rollback, laporan uji, analisis dampak"
+   },
+   {
+    "id": "R11",
+    "text": "Melakukan deployment ke lingkungan produksi pada jendela rilis yang ditetapkan.",
+    "actor": "DevOps",
+    "waktu": "2 jam",
+    "output": "Log deployment produksi",
+    "kelengkapan": "Persetujuan rilis (Tech Lead atau CAB), rencana rollback"
+   },
+   {
+    "id": "R12",
+    "text": "Melakukan verifikasi pasca-rilis (smoke test) di produksi dan memantau indikator kesehatan aplikasi.",
+    "actor": "QA Engineer",
+    "waktu": "30 menit",
+    "output": "Hasil verifikasi pasca-rilis: berhasil / gagal",
+    "kelengkapan": "Daftar smoke test, dasbor monitoring"
+   },
+   {
+    "id": "R13",
+    "text": "Melakukan rollback ke versi stabil sebelumnya dan menyusun laporan rollback.",
+    "actor": "DevOps",
+    "waktu": "Maks. 30 menit sejak kegagalan terdeteksi",
+    "output": "Aplikasi kembali ke versi sebelumnya; laporan rollback",
+    "kelengkapan": "Rencana rollback, artefak versi sebelumnya"
+   },
+   {
+    "id": "R14",
+    "text": "Memastikan kriteria penerimaan terpenuhi, memperbarui catatan rilis (release notes), dan menutup tiket CR.",
+    "actor": "Product Owner",
+    "waktu": "1 hari kerja",
+    "output": "Release notes; tiket CR berstatus Ditutup",
+    "kelengkapan": "Hasil verifikasi pasca-rilis, kriteria penerimaan"
+   }
+  ],
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "14 baris dinomori R1–R14"
+   }
+  ]
+ },
+ "extraction": {
+  "id": "pengelolaan_change_request_dan_rilis_apl_a1a260",
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "14 baris dinomori R1–R14"
+   },
+   {
+    "stage": "Ekstraksi proses",
+    "detail": "6 aktor internal, 0 pihak eksternal, 14 aktivitas, 6 gateway"
+   },
+   {
+    "stage": "Validasi struktur",
+    "detail": "6 error tersisa setelah 3 percobaan"
+   },
+   {
+    "stage": "Pemetaan jabatan",
+    "detail": "Nama aktor sudah sama dengan jabatan"
+   },
+   {
+    "stage": "Kompilasi BPMN",
+    "detail": "BPMN 2.0 + DI · 23 elemen"
+   },
+   {
+    "stage": "BPMN Linter",
+    "detail": "0 error · 5 warning (aturan bpmn.id/rules)"
+   }
+  ],
+  "flow": {
+   "text": "{\n  \"name\": \"pengelolaan_change_request_dan_rilis_aplikasi\",\n  \"actors\": [\n    {\n      \"id\": \"a_product_owner\",\n      \"name\": \"Product Owner\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R1\", \"R14\"]\n    },\n    {\n      \"id\": \"a_tech_lead\",\n      \"name\": \"Tech Lead\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R2\", \"R3\", \"R4\", \"R6\", \"R9\"]\n    },\n    {\n      \"id\": \"a_developer\",\n      \"name\": \"Developer\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R5\"]\n    },\n    {\n      \"id\": \"a_qa_engineer\",\n      \"name\": \"QA Engineer\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R8\", \"R12\"]\n    },\n    {\n      \"id\": \"a_devops\",\n      \"name\": \"DevOps\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R7\", \"R11\", \"R13\"]\n    },\n    {\n      \"id\": \"a_cab\",\n      \"name\": \"Change Advisory Board (CAB)\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R10\"]\n    }\n  ],\n  \"start\": {\n    \"id\": \"e_start_cr\",\n    \"name\": \"Permohonan Change Request\",\n    \"actorId\": \"a_product_owner\",\n    \"def\": {\n      \"trigger\": \"message\",\n      \"triggers\": [\n        \"message\"\n      ],\n      \"timer\": null,\n      \"condition\": null,\n      \"code\": null\n    },\n    \"inputs\": null,\n    \"sourceRefs\": [\"R1\"]\n  },\n  \"flow\": [\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_mengajukan_cr\",\n      \"name\": \"Mengajukan Change Request\",\n      \"actorId\": \"a_product_owner\",\n      \"sourceRefs\": [\"R1\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"judul_cr\",\n            \"label\": \"Judul\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"modul_cr\",\n            \"label\": \"Modul\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"Pembayaran\", \"Akun Pengguna\", \"Laporan\", \"Notifikasi\", \"Integrasi API\"],\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"jenis_perubahan\",\n            \"label\": \"Jenis Perubahan\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"fitur\", \"bugfix\", \"konfigurasi\"],\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"prioritas_cr\",\n            \"label\": \"Prioritas\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"kritis\", \"tinggi\", \"sedang\", \"rendah\"],\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"alasan_bisnis\",\n            \"label\": \"Alasan Bisnis\",\n            \"type\": \"longtext\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"kriteria_penerimaan\",\n            \"label\": \"Kriteria Penerimaan\",\n            \"type\": \"longtext\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": null,\n            \"sourceRefs\": [\"R1\"]\n          }\n        ],\n        \"sla\": \"1 hari kerja\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_triase_cr\",\n      \"name\": \"Melakukan Triase CR\",\n      \"actorId\": \"a_tech_lead\",\n      \"sourceRefs\": [\"R2\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"tingkat_risiko\",\n            \"label\": \"Tingkat Risiko\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"rendah\", \"sedang\", \"tinggi\"],\n            \"currency\": null,\n            \"sourceRefs\": [\"R2\"]\n          }\n        ],\n        \"sla\": \"1 hari kerja\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_putuskan_persetujuan_cr\",\n      \"name\": \"Memutuskan Persetujuan CR\",\n      \"actorId\": \"a_tech_lead\",\n      \"sourceRefs\": [\"R3\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"keputusan_cr\",\n            \"label\": \"Keputusan CR\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"disetujui\", \"ditolak\"],\n            \"currency\": null,\n            \"sourceRefs\": [\"R3\"]\n          }\n        ],\n        \"sla\": \"1 hari kerja\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"gateway\",\n      \"id\": \"g_cr_disetujui\",\n      \"name\": \"CR Disetujui?\",\n      \"actorId\": null,\n      \"sourceRefs\": [\"R3\"],\n      \"task\": null,\n      \"event\": null,\n      \"gatewayType\": \"xor\",\n      \"sub\": null,\n      \"questionId\": null,\n      \"branches\": [\n        {\n          \"label\": \"Disetujui\",\n          \"condition\": {\n            \"field\": \"keputusan_cr\",\n            \"op\": \"eq\",\n            \"value\": \"disetujui\"\n          },\n          \"isDefault\": false,\n          \"next\": null,\n          \"sourceRefs\": [\"R3\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_estimasi_penugasan\",\n              \"name\": \"Menyusun Estimasi dan Menugaskan Developer\",\n              \"actorId\": \"a_tech_lead\",\n              \"sourceRefs\": [\"R4\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"estimasi_jam\",\n                    \"label\": \"Estimasi (Jam)\",\n                    \"type\": \"number\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R4\"]\n                  }\n                ],\n                \"sla\": \"1 hari kerja\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kembangkan_cr\",\n              \"name\": \"Mengembangkan Perubahan\",\n              \"actorId\": \"a_developer\",\n              \"sourceRefs\": [\"R5\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"tautan_pull_request\",\n                    \"label\": \"Tautan Pull Request\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R5\"]\n                  }\n                ],\n                \"sla\": \"Sesuai estimasi (maks. 10 hari kerja)\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_code_review\",\n              \"name\": \"Melakukan Code Review\",\n              \"actorId\": \"a_tech_lead\",\n              \"sourceRefs\": [\"R6\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"keputusan_code_review\",\n                    \"label\": \"Keputusan Code Review\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"perlu revisi\"],\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R6\"]\n                  }\n                ],\n                \"sla\": \"1 hari kerja\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"gateway\",\n              \"id\": \"g_code_review\",\n              \"name\": \"Code Review Disetujui?\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R6\"],\n              \"task\": null,\n              \"event\": null,\n              \"gatewayType\": \"xor\",\n              \"sub\": null,\n              \"questionId\": null,\n              \"branches\": [\n                {\n                  \"label\": \"Disetujui\",\n                  \"condition\": {\n                    \"field\": \"keputusan_code_review\",\n                    \"op\": \"eq\",\n                    \"value\": \"disetujui\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R6\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_deploy_staging\",\n                    \"name\": \"Membangun dan Deploy ke Staging\",\n                    \"actorId\": \"a_devops\",\n                    \"sourceRefs\": [\"R7\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"id_build_staging\",\n                    \"label\": \"ID Build Staging\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R7\"]\n                    }\n                    ],\n                    \"sla\": \"2 jam\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_uji_staging\",\n                    \"name\": \"Melakukan Pengujian di Staging\",\n                    \"actorId\": \"a_qa_engineer\",\n                    \"sourceRefs\": [\"R8\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"hasil_uji_staging\",\n                    \"label\": \"Hasil Uji Staging\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"lolos\", \"gagal\"],\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R8\"]\n                    }\n                    ],\n                    \"sla\": \"2 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"gateway\",\n                    \"id\": \"g_uji_staging\",\n                    \"name\": \"Uji Staging Lolos?\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R8\"],\n                    \"task\": null,\n                    \"event\": null,\n                    \"gatewayType\": \"xor\",\n                    \"sub\": null,\n                    \"questionId\": null,\n                    \"branches\": [\n                    {\n                    \"label\": \"Lolos\",\n                    \"condition\": {\n                    \"field\": \"hasil_uji_staging\",\n                    \"op\": \"eq\",\n                    \"value\": \"lolos\"\n                    },\n                    \"isDefault\": false,\n                    \"next\": null,\n                    \"sourceRefs\": [\"R8\"],\n                    \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_rencana_rilis\",\n                    \"name\": \"Menyusun Rencana Rilis dan Rollback\",\n                    \"actorId\": \"a_tech_lead\",\n                    \"sourceRefs\": [\"R9\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"jenis_risiko_rilis\",\n                    \"label\": \"Jenis Risiko Rilis\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"berisiko tinggi\", \"berisiko rendah/sedang\"],\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R9\"]\n                    }\n                    ],\n                    \"sla\": \"4 jam\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"gateway\",\n                    \"id\": \"g_risiko_rilis\",\n                    \"name\": \"Risiko Rilis Tinggi?\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R9\", \"R10\"],\n                    \"task\": null,\n                    \"event\": null,\n                    \"gatewayType\": \"xor\",\n                    \"sub\": null,\n                    \"questionId\": null,\n                    \"branches\": [\n                    {\n                    \"label\": \"Ya\",\n                    \"condition\": {\n                    \"field\": \"jenis_risiko_rilis\",\n                    \"op\": \"eq\",\n                    \"value\": \"berisiko tinggi\"\n                    },\n                    \"isDefault\": false,\n                    \"next\": null,\n                    \"sourceRefs\": [\"R10\"],\n                    \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_persetujuan_cab\",\n                    \"name\": \"Menelaah dan Menentukan Persetujuan Rilis\",\n                    \"actorId\": \"a_cab\",\n                    \"sourceRefs\": [\"R10\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"keputusan_cab\",\n                    \"label\": \"Keputusan CAB\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"ditolak\"],\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R10\"]\n                    }\n                    ],\n                    \"sla\": \"Maks. 2 hari kerja (rapat CAB setiap Selasa dan Kamis)\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"gateway\",\n                    \"id\": \"g_cab\",\n                    \"name\": \"CAB Menyetujui Rilis?\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R10\"],\n                    \"task\": null,\n                    \"event\": null,\n                    \"gatewayType\": \"xor\",\n                    \"sub\": null,\n                    \"questionId\": null,\n                    \"branches\": [\n                    {\n                    \"label\": \"Disetujui\",\n                    \"condition\": {\n                    \"field\": \"keputusan_cab\",\n                    \"op\": \"eq\",\n                    \"value\": \"disetujui\"\n                    },\n                    \"isDefault\": false,\n                    \"next\": null,\n                    \"sourceRefs\": [\"R10\"],\n                    \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_deploy_produksi\",\n                    \"name\": \"Melakukan Deployment ke Produksi\",\n                    \"actorId\": \"a_devops\",\n                    \"sourceRefs\": [\"R11\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"id_log_deployment\",\n                    \"label\": \"ID Log Deployment\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R11\"]\n                    }\n                    ],\n                    \"sla\": \"2 jam\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_verifikasi_produksi\",\n                    \"name\": \"Melakukan Verifikasi Pasca-Rilis\",\n                    \"actorId\": \"a_qa_engineer\",\n                    \"sourceRefs\": [\"R12\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"hasil_verifikasi\",\n                    \"label\": \"Hasil Verifikasi Pasca-Rilis\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"berhasil\", \"gagal\"],\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R12\"]\n                    }\n                    ],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"gateway\",\n                    \"id\": \"g_verifikasi\",\n                    \"name\": \"Verifikasi Pasca-Rilis Berhasil?\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R12\"],\n                    \"task\": null,\n                    \"event\": null,\n                    \"gatewayType\": \"xor\",\n                    \"sub\": null,\n                    \"questionId\": null,\n                    \"branches\": [\n                    {\n                    \"label\": \"Berhasil\",\n                    \"condition\": {\n                    \"field\": \"hasil_verifikasi\",\n                    \"op\": \"eq\",\n                    \"value\": \"berhasil\"\n                    },\n                    \"isDefault\": false,\n                    \"next\": null,\n                    \"sourceRefs\": [\"R12\"],\n                    \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_tutup_cr\",\n                    \"name\": \"Menutup Tiket CR\",\n                    \"actorId\": \"a_product_owner\",\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"release_notes\",\n                    \"label\": \"Release Notes\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R14\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_cr_ditutup\",\n                    \"name\": \"Tiket CR Ditutup\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"none\",\n                    \"triggers\": [\"none\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                    ]\n                    },\n                    {\n                    \"label\": \"Gagal\",\n                    \"condition\": {\n                    \"field\": \"hasil_verifikasi\",\n                    \"op\": \"eq\",\n                    \"value\": \"gagal\"\n                    },\n                    \"isDefault\": false,\n                    \"next\": null,\n                    \"sourceRefs\": [\"R12\"],\n                    \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_rollback\",\n                    \"name\": \"Melakukan Rollback\",\n                    \"actorId\": \"a_devops\",\n                    \"sourceRefs\": [\"R13\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"laporan_rollback\",\n                    \"label\": \"Laporan Rollback\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R13\"]\n                    }\n                    ],\n                    \"sla\": \"Maks. 30 menit sejak kegagalan terdeteksi\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_rollback_selesai\",\n                    \"name\": \"Rollback Selesai\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R13\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"none\",\n                    \"triggers\": [\"none\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ],\n                    \"questions\": [\n                    {\n                    \"id\": \"q1\",\n                    \"aboutId\": \"t_code_review\",\n                    \"text\": \"Apa yang dilakukan Developer jika code review 'perlu revisi'?\",\n                    \"why\": \"SOP tidak menyebutkan langkah revisi setelah code review gagal.\",\n                    \"sourceRefs\": [\"R6\"],\n                    \"options\": [\n                    {\n                    \"id\": \"opt_q1_a\",\n                    \"label\": \"Loop kembali ke pengembangan\",\n                    \"hint\": \"Developer memperbaiki dan membuat pull request ulang.\",\n                    \"actors\": [],\n                    \"flow\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_revisi_cr\",\n                    \"name\": \"Memperbaiki Perubahan\",\n                    \"actorId\": \"a_developer\",\n                    \"sourceRefs\": [\"R5\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"tautan_pull_request_baru\",\n                    \"label\": \"Tautan Pull Request Baru\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": null,\n                    \"sourceRefs\": [\"R5\"]\n                    }\n                    ],\n                    \"sla\": \"Sesuai estimasi\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_revisi_selesai\",\n                    \"name\": \"Revisi Selesai\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R5\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"none\",\n                    \"triggers\": [\"none\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                    ]\n                    }\n                    ]\n                    }\n                    ]\n                    }",
+   "wire": {
+    "flow": [
+     {
+      "id": "t_mengajukan_cr",
+      "sub": null,
+      "kind": "task",
+      "name": "Mengajukan Change Request",
+      "task": {
+       "sla": "1 hari kerja",
+       "inputs": [
+        {
+         "name": "judul_cr",
+         "type": "text",
+         "label": "Judul",
+         "options": null,
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "modul_cr",
+         "type": "select",
+         "label": "Modul",
+         "options": [
+          "Pembayaran",
+          "Akun Pengguna",
+          "Laporan",
+          "Notifikasi",
+          "Integrasi API"
+         ],
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "jenis_perubahan",
+         "type": "select",
+         "label": "Jenis Perubahan",
+         "options": [
+          "fitur",
+          "bugfix",
+          "konfigurasi"
+         ],
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "prioritas_cr",
+         "type": "select",
+         "label": "Prioritas",
+         "options": [
+          "kritis",
+          "tinggi",
+          "sedang",
+          "rendah"
+         ],
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "alasan_bisnis",
+         "type": "longtext",
+         "label": "Alasan Bisnis",
+         "options": null,
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "kriteria_penerimaan",
+         "type": "longtext",
+         "label": "Kriteria Penerimaan",
+         "options": null,
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_product_owner",
+      "questionId": null,
+      "sourceRefs": [
+       "R1"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_triase_cr",
+      "sub": null,
+      "kind": "task",
+      "name": "Melakukan Triase CR",
+      "task": {
+       "sla": "1 hari kerja",
+       "inputs": [
+        {
+         "name": "tingkat_risiko",
+         "type": "select",
+         "label": "Tingkat Risiko",
+         "options": [
+          "rendah",
+          "sedang",
+          "tinggi"
+         ],
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_tech_lead",
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_putuskan_persetujuan_cr",
+      "sub": null,
+      "kind": "task",
+      "name": "Memutuskan Persetujuan CR",
+      "task": {
+       "sla": "1 hari kerja",
+       "inputs": [
+        {
+         "name": "keputusan_cr",
+         "type": "select",
+         "label": "Keputusan CR",
+         "options": [
+          "disetujui",
+          "ditolak"
+         ],
+         "currency": null,
+         "required": true,
+         "sourceRefs": [
+          "R3"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_tech_lead",
+      "questionId": null,
+      "sourceRefs": [
+       "R3"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "g_cr_disetujui",
+      "sub": null,
+      "kind": "gateway",
+      "name": "CR Disetujui?",
+      "task": null,
+      "event": null,
+      "actorId": null,
+      "branches": [
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_estimasi_penugasan",
+          "sub": null,
+          "kind": "task",
+          "name": "Menyusun Estimasi dan Menugaskan Developer",
+          "task": {
+           "sla": "1 hari kerja",
+           "inputs": [
+            {
+             "name": "estimasi_jam",
+             "type": "number",
+             "label": "Estimasi (Jam)",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R4"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_tech_lead",
+          "questionId": null,
+          "sourceRefs": [
+           "R4"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_kembangkan_cr",
+          "sub": null,
+          "kind": "task",
+          "name": "Mengembangkan Perubahan",
+          "task": {
+           "sla": "Sesuai estimasi (maks. 10 hari kerja)",
+           "inputs": [
+            {
+             "name": "tautan_pull_request",
+             "type": "text",
+             "label": "Tautan Pull Request",
+             "options": null,
+             "currency": null,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_developer",
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_code_review",
+          "sub": null,
+          "kind": "task",
+          "name": "Melakukan Code Review",
+          "task": {
+           "sla": "1 hari kerja",
+           "inputs": [
+            {
+             "name": "keputusan_code_review",
+             "type": "select",
+             "label": "Keputusan Code Review",
+             "options": [
+              "disetujui",
+              "perlu revisi"
+             ],
+             "currency": null,
+             "required": true,
+             "sourceRefs": [
+              "R6"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_tech_lead",
+          "questionId": null,
+          "sourceRefs": [
+           "R6"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "g_code_review",
+          "sub": null,
+          "kind": "gateway",
+          "name": "Code Review Disetujui?",
+          "task": null,
+          "event": null,
+          "actorId": null,
+          "branches": [
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_deploy_staging",
+              "sub": null,
+              "kind": "task",
+              "name": "Membangun dan Deploy ke Staging",
+              "task": {
+               "sla": "2 jam",
+               "inputs": [
+                {
+                 "name": "id_build_staging",
+                 "type": "text",
+                 "label": "ID Build Staging",
+                 "options": null,
+                 "currency": null,
+                 "required": true,
+                 "sourceRefs": [
+                  "R7"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_devops",
+              "questionId": null,
+              "sourceRefs": [
+               "R7"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_uji_staging",
+              "sub": null,
+              "kind": "task",
+              "name": "Melakukan Pengujian di Staging",
+              "task": {
+               "sla": "2 hari kerja",
+               "inputs": [
+                {
+                 "name": "hasil_uji_staging",
+                 "type": "select",
+                 "label": "Hasil Uji Staging",
+                 "options": [
+                  "lolos",
+                  "gagal"
+                 ],
+                 "currency": null,
+                 "required": true,
+                 "sourceRefs": [
+                  "R8"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_qa_engineer",
+              "questionId": null,
+              "sourceRefs": [
+               "R8"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "g_uji_staging",
+              "sub": null,
+              "kind": "gateway",
+              "name": "Uji Staging Lolos?",
+              "task": null,
+              "event": null,
+              "actorId": null,
+              "branches": [
+               {
+                "next": null,
+                "path": [
+                 {
+                  "id": "t_rencana_rilis",
+                  "sub": null,
+                  "kind": "task",
+                  "name": "Menyusun Rencana Rilis dan Rollback",
+                  "task": {
+                   "sla": "4 jam",
+                   "inputs": [
+                    {
+                     "name": "jenis_risiko_rilis",
+                     "type": "select",
+                     "label": "Jenis Risiko Rilis",
+                     "options": [
+                      "berisiko tinggi",
+                      "berisiko rendah/sedang"
+                     ],
+                     "currency": null,
+                     "required": true,
+                     "sourceRefs": [
+                      "R9"
+                     ]
+                    }
+                   ],
+                   "marker": null,
+                   "taskType": "user",
+                   "collection": null
+                  },
+                  "event": null,
+                  "actorId": "a_tech_lead",
+                  "questionId": null,
+                  "sourceRefs": [
+                   "R9"
+                  ],
+                  "gatewayType": null
+                 },
+                 {
+                  "id": "g_risiko_rilis",
+                  "sub": null,
+                  "kind": "gateway",
+                  "name": "Risiko Rilis Tinggi?",
+                  "task": null,
+                  "event": null,
+                  "actorId": null,
+                  "branches": [
+                   {
+                    "next": null,
+                    "path": [
+                     {
+                      "id": "t_persetujuan_cab",
+                      "sub": null,
+                      "kind": "task",
+                      "name": "Menelaah dan Menentukan Persetujuan Rilis",
+                      "task": {
+                       "sla": "Maks. 2 hari kerja (rapat CAB setiap Selasa dan Kamis)",
+                       "inputs": [
+                        {
+                         "name": "keputusan_cab",
+                         "type": "select",
+                         "label": "Keputusan CAB",
+                         "options": [
+                          "disetujui",
+                          "ditolak"
+                         ],
+                         "currency": null,
+                         "required": true,
+                         "sourceRefs": [
+                          "R10"
+                         ]
+                        }
+                       ],
+                       "marker": null,
+                       "taskType": "user",
+                       "collection": null
+                      },
+                      "event": null,
+                      "actorId": "a_cab",
+                      "questionId": null,
+                      "sourceRefs": [
+                       "R10"
+                      ],
+                      "gatewayType": null
+                     },
+                     {
+                      "id": "g_cab",
+                      "sub": null,
+                      "kind": "gateway",
+                      "name": "CAB Menyetujui Rilis?",
+                      "task": null,
+                      "event": null,
+                      "actorId": null,
+                      "branches": [
+                       {
+                        "next": null,
+                        "path": [
+                         {
+                          "id": "t_deploy_produksi",
+                          "sub": null,
+                          "kind": "task",
+                          "name": "Melakukan Deployment ke Produksi",
+                          "task": {
+                           "sla": "2 jam",
+                           "inputs": [
+                            {
+                             "name": "id_log_deployment",
+                             "type": "text",
+                             "label": "ID Log Deployment",
+                             "options": null,
+                             "currency": null,
+                             "required": true,
+                             "sourceRefs": [
+                              "R11"
+                             ]
+                            }
+                           ],
+                           "marker": null,
+                           "taskType": "user",
+                           "collection": null
+                          },
+                          "event": null,
+                          "actorId": "a_devops",
+                          "questionId": null,
+                          "sourceRefs": [
+                           "R11"
+                          ],
+                          "gatewayType": null
+                         },
+                         {
+                          "id": "t_verifikasi_produksi",
+                          "sub": null,
+                          "kind": "task",
+                          "name": "Melakukan Verifikasi Pasca-Rilis",
+                          "task": {
+                           "sla": "30 menit",
+                           "inputs": [
+                            {
+                             "name": "hasil_verifikasi",
+                             "type": "select",
+                             "label": "Hasil Verifikasi Pasca-Rilis",
+                             "options": [
+                              "berhasil",
+                              "gagal"
+                             ],
+                             "currency": null,
+                             "required": true,
+                             "sourceRefs": [
+                              "R12"
+                             ]
+                            }
+                           ],
+                           "marker": null,
+                           "taskType": "user",
+                           "collection": null
+                          },
+                          "event": null,
+                          "actorId": "a_qa_engineer",
+                          "questionId": null,
+                          "sourceRefs": [
+                           "R12"
+                          ],
+                          "gatewayType": null
+                         },
+                         {
+                          "id": "g_verifikasi",
+                          "sub": null,
+                          "kind": "gateway",
+                          "name": "Verifikasi Pasca-Rilis Berhasil?",
+                          "task": null,
+                          "event": null,
+                          "actorId": null,
+                          "branches": [
+                           {
+                            "next": null,
+                            "path": [
+                             {
+                              "id": "t_tutup_cr",
+                              "sub": null,
+                              "kind": "task",
+                              "name": "Menutup Tiket CR",
+                              "task": {
+                               "sla": "1 hari kerja",
+                               "inputs": [
+                                {
+                                 "name": "release_notes",
+                                 "type": "longtext",
+                                 "label": "Release Notes",
+                                 "options": null,
+                                 "currency": null,
+                                 "required": true,
+                                 "sourceRefs": [
+                                  "R14"
+                                 ]
+                                }
+                               ],
+                               "marker": null,
+                               "taskType": "user",
+                               "collection": null
+                              },
+                              "event": null,
+                              "actorId": "a_product_owner",
+                              "questionId": null,
+                              "sourceRefs": [
+                               "R14"
+                              ],
+                              "gatewayType": null
+                             },
+                             {
+                              "id": "e_cr_ditutup",
+                              "sub": null,
+                              "kind": "end",
+                              "name": "Tiket CR Ditutup",
+                              "task": null,
+                              "event": {
+                               "def": {
+                                "code": null,
+                                "timer": null,
+                                "trigger": "none",
+                                "triggers": [
+                                 "none"
+                                ],
+                                "condition": null
+                               },
+                               "mode": "throw",
+                               "linkName": null
+                              },
+                              "actorId": null,
+                              "questionId": null,
+                              "sourceRefs": [
+                               "R14"
+                              ],
+                              "gatewayType": null
+                             }
+                            ],
+                            "label": "Berhasil",
+                            "condition": {
+                             "op": "eq",
+                             "field": "hasil_verifikasi",
+                             "value": "berhasil"
+                            },
+                            "isDefault": false,
+                            "sourceRefs": [
+                             "R12"
+                            ]
+                           },
+                           {
+                            "next": null,
+                            "path": [
+                             {
+                              "id": "t_rollback",
+                              "sub": null,
+                              "kind": "task",
+                              "name": "Melakukan Rollback",
+                              "task": {
+                               "sla": "Maks. 30 menit sejak kegagalan terdeteksi",
+                               "inputs": [
+                                {
+                                 "name": "laporan_rollback",
+                                 "type": "longtext",
+                                 "label": "Laporan Rollback",
+                                 "options": null,
+                                 "currency": null,
+                                 "required": true,
+                                 "sourceRefs": [
+                                  "R13"
+                                 ]
+                                }
+                               ],
+                               "marker": null,
+                               "taskType": "user",
+                               "collection": null
+                              },
+                              "event": null,
+                              "actorId": "a_devops",
+                              "questionId": null,
+                              "sourceRefs": [
+                               "R13"
+                              ],
+                              "gatewayType": null
+                             },
+                             {
+                              "id": "e_rollback_selesai",
+                              "sub": null,
+                              "kind": "end",
+                              "name": "Rollback Selesai",
+                              "task": null,
+                              "event": {
+                               "def": {
+                                "code": null,
+                                "timer": null,
+                                "trigger": "none",
+                                "triggers": [
+                                 "none"
+                                ],
+                                "condition": null
+                               },
+                               "mode": "throw",
+                               "linkName": null
+                              },
+                              "actorId": null,
+                              "questionId": null,
+                              "sourceRefs": [
+                               "R13"
+                              ],
+                              "gatewayType": null
+                             }
+                            ],
+                            "label": "Gagal",
+                            "condition": {
+                             "op": "eq",
+                             "field": "hasil_verifikasi",
+                             "value": "gagal"
+                            },
+                            "isDefault": false,
+                            "sourceRefs": [
+                             "R12"
+                            ]
+                           }
+                          ],
+                          "questionId": null,
+                          "sourceRefs": [
+                           "R12"
+                          ],
+                          "gatewayType": "xor"
+                         }
+                        ],
+                        "label": "Disetujui",
+                        "condition": {
+                         "op": "eq",
+                         "field": "keputusan_cab",
+                         "value": "disetujui"
+                        },
+                        "isDefault": false,
+                        "sourceRefs": [
+                         "R10"
+                        ]
+                       }
+                      ],
+                      "questionId": null,
+                      "sourceRefs": [
+                       "R10"
+                      ],
+                      "gatewayType": "xor"
+                     }
+                    ],
+                    "label": "Ya",
+                    "condition": {
+                     "op": "eq",
+                     "field": "jenis_risiko_rilis",
+                     "value": "berisiko tinggi"
+                    },
+                    "isDefault": false,
+                    "sourceRefs": [
+                     "R10"
+                    ]
+                   }
+                  ],
+                  "questionId": null,
+                  "sourceRefs": [
+                   "R9",
+                   "R10"
+                  ],
+                  "gatewayType": "xor"
+                 }
+                ],
+                "label": "Lolos",
+                "condition": {
+                 "op": "eq",
+                 "field": "hasil_uji_staging",
+                 "value": "lolos"
+                },
+                "isDefault": false,
+                "sourceRefs": [
+                 "R8"
+                ]
+               }
+              ],
+              "questionId": null,
+              "sourceRefs": [
+               "R8"
+              ],
+              "gatewayType": "xor"
+             }
+            ],
+            "label": "Disetujui",
+            "condition": {
+             "op": "eq",
+             "field": "keputusan_code_review",
+             "value": "disetujui"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R6"
+            ]
+           }
+          ],
+          "questionId": null,
+          "sourceRefs": [
+           "R6"
+          ],
+          "gatewayType": "xor"
+         }
+        ],
+        "label": "Disetujui",
+        "condition": {
+         "op": "eq",
+         "field": "keputusan_cr",
+         "value": "disetujui"
+        },
+        "isDefault": false,
+        "sourceRefs": [
+         "R3"
+        ]
+       }
+      ],
+      "questionId": null,
+      "sourceRefs": [
+       "R3"
+      ],
+      "gatewayType": "xor"
+     }
+    ],
+    "name": "pengelolaan_change_request_dan_rilis_aplikasi",
+    "start": {
+     "id": "e_start_cr",
+     "def": {
+      "code": null,
+      "timer": null,
+      "trigger": "message",
+      "triggers": [
+       "message"
+      ],
+      "condition": null
+     },
+     "name": "Permohonan Change Request",
+     "inputs": null,
+     "actorId": "a_product_owner",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    "actors": [
+     {
+      "id": "a_product_owner",
+      "name": "Product Owner",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R1",
+       "R14"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_tech_lead",
+      "name": "Tech Lead",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R2",
+       "R3",
+       "R4",
+       "R6",
+       "R9"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_developer",
+      "name": "Developer",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R5"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_qa_engineer",
+      "name": "QA Engineer",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R8",
+       "R12"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_devops",
+      "name": "DevOps",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R7",
+       "R11",
+       "R13"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_cab",
+      "name": "Change Advisory Board (CAB)",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R10"
+      ],
+      "matchReason": null
+     }
+    ],
+    "questions": [
+     {
+      "id": "q1",
+      "why": "SOP tidak menyebutkan langkah revisi setelah code review gagal.",
+      "text": "Apa yang dilakukan Developer jika code review 'perlu revisi'?",
+      "aboutId": "t_code_review",
+      "options": [
+       {
+        "id": "opt_q1_a",
+        "flow": [
+         {
+          "id": "t_revisi_cr",
+          "sub": null,
+          "kind": "task",
+          "name": "Memperbaiki Perubahan",
+          "task": {
+           "sla": "Sesuai estimasi",
+           "inputs": [
+            {
+             "name": "tautan_pull_request_baru",
+             "type": "text",
+             "label": "Tautan Pull Request Baru",
+             "options": null,
+             "currency": null,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_developer",
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_revisi_selesai",
+          "sub": null,
+          "kind": "end",
+          "name": "Revisi Selesai",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "none",
+            "triggers": [
+             "none"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Developer memperbaiki dan membuat pull request ulang.",
+        "label": "Loop kembali ke pengembangan",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R6"
+      ]
+     }
+    ]
+   }
+  },
+  "kind": "sop-ap",
+  "draft": {
+   "flow": [
+    {
+     "id": "t_mengajukan_cr",
+     "sla": "1 hari kerja",
+     "kind": "task",
+     "name": "Mengajukan Change Request",
+     "inputs": [
+      {
+       "name": "judul_cr",
+       "type": "text",
+       "label": "Judul",
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "modul_cr",
+       "type": "select",
+       "label": "Modul",
+       "options": [
+        "Pembayaran",
+        "Akun Pengguna",
+        "Laporan",
+        "Notifikasi",
+        "Integrasi API"
+       ],
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "jenis_perubahan",
+       "type": "select",
+       "label": "Jenis Perubahan",
+       "options": [
+        "fitur",
+        "bugfix",
+        "konfigurasi"
+       ],
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "prioritas_cr",
+       "type": "select",
+       "label": "Prioritas",
+       "options": [
+        "kritis",
+        "tinggi",
+        "sedang",
+        "rendah"
+       ],
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "alasan_bisnis",
+       "type": "longtext",
+       "label": "Alasan Bisnis",
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "kriteria_penerimaan",
+       "type": "longtext",
+       "label": "Kriteria Penerimaan",
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      }
+     ],
+     "actorId": "a_product_owner",
+     "taskType": "user",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "t_triase_cr",
+     "sla": "1 hari kerja",
+     "kind": "task",
+     "name": "Melakukan Triase CR",
+     "inputs": [
+      {
+       "name": "tingkat_risiko",
+       "type": "select",
+       "label": "Tingkat Risiko",
+       "options": [
+        "rendah",
+        "sedang",
+        "tinggi"
+       ],
+       "required": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "actorId": "a_tech_lead",
+     "taskType": "user",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "t_putuskan_persetujuan_cr",
+     "sla": "1 hari kerja",
+     "kind": "task",
+     "name": "Memutuskan Persetujuan CR",
+     "inputs": [
+      {
+       "name": "keputusan_cr",
+       "type": "select",
+       "label": "Keputusan CR",
+       "options": [
+        "disetujui",
+        "ditolak"
+       ],
+       "required": true,
+       "sourceRefs": [
+        "R3"
+       ]
+      }
+     ],
+     "actorId": "a_tech_lead",
+     "taskType": "user",
+     "sourceRefs": [
+      "R3"
+     ]
+    },
+    {
+     "id": "g_cr_disetujui",
+     "kind": "gateway",
+     "name": "CR Disetujui?",
+     "branches": [
+      {
+       "path": [
+        {
+         "id": "t_estimasi_penugasan",
+         "sla": "1 hari kerja",
+         "kind": "task",
+         "name": "Menyusun Estimasi dan Menugaskan Developer",
+         "inputs": [
+          {
+           "name": "estimasi_jam",
+           "type": "number",
+           "label": "Estimasi (Jam)",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R4"
+           ]
+          }
+         ],
+         "actorId": "a_tech_lead",
+         "taskType": "user",
+         "sourceRefs": [
+          "R4"
+         ]
+        },
+        {
+         "id": "t_kembangkan_cr",
+         "sla": "Sesuai estimasi (maks. 10 hari kerja)",
+         "kind": "task",
+         "name": "Mengembangkan Perubahan",
+         "inputs": [
+          {
+           "name": "tautan_pull_request",
+           "type": "text",
+           "label": "Tautan Pull Request",
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "actorId": "a_developer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R5"
+         ]
+        },
+        {
+         "id": "t_code_review",
+         "sla": "1 hari kerja",
+         "kind": "task",
+         "name": "Melakukan Code Review",
+         "inputs": [
+          {
+           "name": "keputusan_code_review",
+           "type": "select",
+           "label": "Keputusan Code Review",
+           "options": [
+            "disetujui",
+            "perlu revisi"
+           ],
+           "required": true,
+           "sourceRefs": [
+            "R6"
+           ]
+          }
+         ],
+         "actorId": "a_tech_lead",
+         "taskType": "user",
+         "sourceRefs": [
+          "R6"
+         ]
+        },
+        {
+         "id": "g_code_review",
+         "kind": "gateway",
+         "name": "Code Review Disetujui?",
+         "branches": [
+          {
+           "path": [
+            {
+             "id": "t_deploy_staging",
+             "sla": "2 jam",
+             "kind": "task",
+             "name": "Membangun dan Deploy ke Staging",
+             "inputs": [
+              {
+               "name": "id_build_staging",
+               "type": "text",
+               "label": "ID Build Staging",
+               "required": true,
+               "sourceRefs": [
+                "R7"
+               ]
+              }
+             ],
+             "actorId": "a_devops",
+             "taskType": "user",
+             "sourceRefs": [
+              "R7"
+             ]
+            },
+            {
+             "id": "t_uji_staging",
+             "sla": "2 hari kerja",
+             "kind": "task",
+             "name": "Melakukan Pengujian di Staging",
+             "inputs": [
+              {
+               "name": "hasil_uji_staging",
+               "type": "select",
+               "label": "Hasil Uji Staging",
+               "options": [
+                "lolos",
+                "gagal"
+               ],
+               "required": true,
+               "sourceRefs": [
+                "R8"
+               ]
+              }
+             ],
+             "actorId": "a_qa_engineer",
+             "taskType": "user",
+             "sourceRefs": [
+              "R8"
+             ]
+            },
+            {
+             "id": "g_uji_staging",
+             "kind": "gateway",
+             "name": "Uji Staging Lolos?",
+             "branches": [
+              {
+               "path": [
+                {
+                 "id": "t_rencana_rilis",
+                 "sla": "4 jam",
+                 "kind": "task",
+                 "name": "Menyusun Rencana Rilis dan Rollback",
+                 "inputs": [
+                  {
+                   "name": "jenis_risiko_rilis",
+                   "type": "select",
+                   "label": "Jenis Risiko Rilis",
+                   "options": [
+                    "berisiko tinggi",
+                    "berisiko rendah/sedang"
+                   ],
+                   "required": true,
+                   "sourceRefs": [
+                    "R9"
+                   ]
+                  }
+                 ],
+                 "actorId": "a_tech_lead",
+                 "taskType": "user",
+                 "sourceRefs": [
+                  "R9"
+                 ]
+                },
+                {
+                 "id": "g_risiko_rilis",
+                 "kind": "gateway",
+                 "name": "Risiko Rilis Tinggi?",
+                 "branches": [
+                  {
+                   "path": [
+                    {
+                     "id": "t_persetujuan_cab",
+                     "sla": "Maks. 2 hari kerja (rapat CAB setiap Selasa dan Kamis)",
+                     "kind": "task",
+                     "name": "Menelaah dan Menentukan Persetujuan Rilis",
+                     "inputs": [
+                      {
+                       "name": "keputusan_cab",
+                       "type": "select",
+                       "label": "Keputusan CAB",
+                       "options": [
+                        "disetujui",
+                        "ditolak"
+                       ],
+                       "required": true,
+                       "sourceRefs": [
+                        "R10"
+                       ]
+                      }
+                     ],
+                     "actorId": "a_cab",
+                     "taskType": "user",
+                     "sourceRefs": [
+                      "R10"
+                     ]
+                    },
+                    {
+                     "id": "g_cab",
+                     "kind": "gateway",
+                     "name": "CAB Menyetujui Rilis?",
+                     "branches": [
+                      {
+                       "path": [
+                        {
+                         "id": "t_deploy_produksi",
+                         "sla": "2 jam",
+                         "kind": "task",
+                         "name": "Melakukan Deployment ke Produksi",
+                         "inputs": [
+                          {
+                           "name": "id_log_deployment",
+                           "type": "text",
+                           "label": "ID Log Deployment",
+                           "required": true,
+                           "sourceRefs": [
+                            "R11"
+                           ]
+                          }
+                         ],
+                         "actorId": "a_devops",
+                         "taskType": "user",
+                         "sourceRefs": [
+                          "R11"
+                         ]
+                        },
+                        {
+                         "id": "t_verifikasi_produksi",
+                         "sla": "30 menit",
+                         "kind": "task",
+                         "name": "Melakukan Verifikasi Pasca-Rilis",
+                         "inputs": [
+                          {
+                           "name": "hasil_verifikasi",
+                           "type": "select",
+                           "label": "Hasil Verifikasi Pasca-Rilis",
+                           "options": [
+                            "berhasil",
+                            "gagal"
+                           ],
+                           "required": true,
+                           "sourceRefs": [
+                            "R12"
+                           ]
+                          }
+                         ],
+                         "actorId": "a_qa_engineer",
+                         "taskType": "user",
+                         "sourceRefs": [
+                          "R12"
+                         ]
+                        },
+                        {
+                         "id": "g_verifikasi",
+                         "kind": "gateway",
+                         "name": "Verifikasi Pasca-Rilis Berhasil?",
+                         "branches": [
+                          {
+                           "path": [
+                            {
+                             "id": "t_tutup_cr",
+                             "sla": "1 hari kerja",
+                             "kind": "task",
+                             "name": "Menutup Tiket CR",
+                             "inputs": [
+                              {
+                               "name": "release_notes",
+                               "type": "longtext",
+                               "label": "Release Notes",
+                               "required": true,
+                               "sourceRefs": [
+                                "R14"
+                               ]
+                              }
+                             ],
+                             "actorId": "a_product_owner",
+                             "taskType": "user",
+                             "sourceRefs": [
+                              "R14"
+                             ]
+                            },
+                            {
+                             "id": "e_cr_ditutup",
+                             "kind": "end",
+                             "mode": "throw",
+                             "name": "Tiket CR Ditutup",
+                             "trigger": "none",
+                             "triggers": [
+                              "none"
+                             ],
+                             "sourceRefs": [
+                              "R14"
+                             ]
+                            }
+                           ],
+                           "label": "Berhasil",
+                           "condition": {
+                            "op": "eq",
+                            "field": "hasil_verifikasi",
+                            "value": "berhasil"
+                           },
+                           "isDefault": false,
+                           "sourceRefs": [
+                            "R12"
+                           ]
+                          },
+                          {
+                           "path": [
+                            {
+                             "id": "t_rollback",
+                             "sla": "Maks. 30 menit sejak kegagalan terdeteksi",
+                             "kind": "task",
+                             "name": "Melakukan Rollback",
+                             "inputs": [
+                              {
+                               "name": "laporan_rollback",
+                               "type": "longtext",
+                               "label": "Laporan Rollback",
+                               "required": true,
+                               "sourceRefs": [
+                                "R13"
+                               ]
+                              }
+                             ],
+                             "actorId": "a_devops",
+                             "taskType": "user",
+                             "sourceRefs": [
+                              "R13"
+                             ]
+                            },
+                            {
+                             "id": "e_rollback_selesai",
+                             "kind": "end",
+                             "mode": "throw",
+                             "name": "Rollback Selesai",
+                             "trigger": "none",
+                             "triggers": [
+                              "none"
+                             ],
+                             "sourceRefs": [
+                              "R13"
+                             ]
+                            }
+                           ],
+                           "label": "Gagal",
+                           "condition": {
+                            "op": "eq",
+                            "field": "hasil_verifikasi",
+                            "value": "gagal"
+                           },
+                           "isDefault": false,
+                           "sourceRefs": [
+                            "R12"
+                           ]
+                          }
+                         ],
+                         "sourceRefs": [
+                          "R12"
+                         ],
+                         "gatewayType": "xor"
+                        }
+                       ],
+                       "label": "Disetujui",
+                       "condition": {
+                        "op": "eq",
+                        "field": "keputusan_cab",
+                        "value": "disetujui"
+                       },
+                       "isDefault": false,
+                       "sourceRefs": [
+                        "R10"
+                       ]
+                      }
+                     ],
+                     "sourceRefs": [
+                      "R10"
+                     ],
+                     "gatewayType": "xor"
+                    }
+                   ],
+                   "label": "Ya",
+                   "condition": {
+                    "op": "eq",
+                    "field": "jenis_risiko_rilis",
+                    "value": "berisiko tinggi"
+                   },
+                   "isDefault": false,
+                   "sourceRefs": [
+                    "R10"
+                   ]
+                  }
+                 ],
+                 "sourceRefs": [
+                  "R9",
+                  "R10"
+                 ],
+                 "gatewayType": "xor"
+                }
+               ],
+               "label": "Lolos",
+               "condition": {
+                "op": "eq",
+                "field": "hasil_uji_staging",
+                "value": "lolos"
+               },
+               "isDefault": false,
+               "sourceRefs": [
+                "R8"
+               ]
+              }
+             ],
+             "sourceRefs": [
+              "R8"
+             ],
+             "gatewayType": "xor"
+            }
+           ],
+           "label": "Disetujui",
+           "condition": {
+            "op": "eq",
+            "field": "keputusan_code_review",
+            "value": "disetujui"
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R6"
+           ]
+          }
+         ],
+         "sourceRefs": [
+          "R6"
+         ],
+         "gatewayType": "xor"
+        }
+       ],
+       "label": "Disetujui",
+       "condition": {
+        "op": "eq",
+        "field": "keputusan_cr",
+        "value": "disetujui"
+       },
+       "isDefault": false,
+       "sourceRefs": [
+        "R3"
+       ]
+      }
+     ],
+     "sourceRefs": [
+      "R3"
+     ],
+     "gatewayType": "xor"
+    }
+   ],
+   "name": "pengelolaan_change_request_dan_rilis_aplikasi",
+   "start": {
+    "id": "e_start_cr",
+    "name": "Permohonan Change Request",
+    "actorId": "a_product_owner",
+    "trigger": "message",
+    "triggers": [
+     "message"
+    ],
+    "sourceRefs": [
+     "R1"
+    ]
+   },
+   "actors": [
+    {
+     "id": "a_product_owner",
+     "name": "Product Owner",
+     "external": false,
+     "sourceRefs": [
+      "R1",
+      "R14"
+     ]
+    },
+    {
+     "id": "a_tech_lead",
+     "name": "Tech Lead",
+     "external": false,
+     "sourceRefs": [
+      "R2",
+      "R3",
+      "R4",
+      "R6",
+      "R9"
+     ]
+    },
+    {
+     "id": "a_developer",
+     "name": "Developer",
+     "external": false,
+     "sourceRefs": [
+      "R5"
+     ]
+    },
+    {
+     "id": "a_qa_engineer",
+     "name": "QA Engineer",
+     "external": false,
+     "sourceRefs": [
+      "R8",
+      "R12"
+     ]
+    },
+    {
+     "id": "a_devops",
+     "name": "DevOps",
+     "external": false,
+     "sourceRefs": [
+      "R7",
+      "R11",
+      "R13"
+     ]
+    },
+    {
+     "id": "a_cab",
+     "name": "Change Advisory Board (CAB)",
+     "external": false,
+     "sourceRefs": [
+      "R10"
+     ]
+    }
+   ],
+   "groups": [],
+   "messages": [],
+   "questions": [
+    {
+     "id": "q1",
+     "why": "SOP tidak menyebutkan langkah revisi setelah code review gagal.",
+     "text": "Apa yang dilakukan Developer jika code review 'perlu revisi'?",
+     "aboutId": "t_code_review",
+     "options": [
+      {
+       "id": "opt_q1_a",
+       "flow": [
+        {
+         "id": "t_revisi_cr",
+         "sla": "Sesuai estimasi",
+         "kind": "task",
+         "name": "Memperbaiki Perubahan",
+         "inputs": [
+          {
+           "name": "tautan_pull_request_baru",
+           "type": "text",
+           "label": "Tautan Pull Request Baru",
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "actorId": "a_developer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R5"
+         ]
+        },
+        {
+         "id": "e_revisi_selesai",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Revisi Selesai",
+         "trigger": "none",
+         "triggers": [
+          "none"
+         ],
+         "sourceRefs": [
+          "R5"
+         ]
+        }
+       ],
+       "hint": "Developer memperbaiki dan membuat pull request ulang.",
+       "label": "Loop kembali ke pengembangan",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R6"
+     ]
+    }
+   ],
+   "dataStores": [],
+   "annotations": [],
+   "dataObjects": [],
+   "eventSubProcesses": []
+  },
+  "model": "bonsai-27b",
+  "title": "CONTOH FIKTIF untuk demo FlowForge. Bukan dokumen resmi organisasi mana pun.",
+  "errors": [
+   "Gateway \"g_cr_disetujui\" wajib punya minimal 2 cabang.",
+   "Gateway \"g_code_review\" wajib punya minimal 2 cabang.",
+   "Gateway \"g_uji_staging\" wajib punya minimal 2 cabang.",
+   "Gateway \"g_risiko_rilis\" wajib punya minimal 2 cabang.",
+   "Gateway \"g_cab\" wajib punya minimal 2 cabang.",
+   "Pertanyaan \"q1\" wajib punya minimal dua opsi jawaban."
+  ],
+  "context": "Target waktu layanan: CR diputus (langkah 1–3) maksimal 3 hari kerja sejak diajukan; dari CR disetujui sampai rilis mengikuti prioritas (kritis 2, tinggi 10, sedang 20 hari kerja); rollback maksimal 30 menit sejak kegagalan terdeteksi.\nPT CONTOH SOLUSI DIGITAL\nDivisi Engineering\nSTANDAR OPERASIONAL PROSEDUR\n| Nomor SOP | SOP-ENG/CSD/007/2026 |\n| Tanggal Pembuatan | 12 Januari 2026 |\n| Tanggal Revisi | 3 Agustus 2026 (Revisi 2) |\n| Tanggal Efektif | 1 September 2026 |\n| Disahkan oleh | Chief Technology Officer PT Contoh Solusi Digital |\n| Nama SOP | Pengelolaan Change Request dan Rilis Aplikasi |\n| Dasar Hukum / Acuan | 1. Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi;2. Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik;3. ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements;4. Kebijakan Manajemen Perubahan PT Contoh Solusi Digital (dokumen internal fiktif). |\n| Kualifikasi Pelaksana | 1. Product Owner: memahami kebutuhan bisnis dan backlog produk;2. Tech Lead: minimal 5 tahun pengalaman pengembangan, memahami arsitektur aplikasi;3. Developer: menguasai bahasa pemrograman, version control (Git), dan unit testing;4. QA Engineer: memahami teknik pengujian fungsional, regresi, dan otomasi uji;5. DevOps: menguasai CI/CD, deployment, monitoring, dan prosedur rollback;6. Change Advisory Board (CAB): CTO, Head of Engineering, Head of QA, dan perwakilan Keamanan Informasi. |\n| Keterkaitan | 1. SOP Penanganan Insiden Produksi;2. SOP Pengelolaan Akses Sistem;3. SOP Pengujian Perangkat Lunak;4. SOP Pelindungan Data Pribadi Pengguna. |\n| Peralatan/Perlengkapan | 1. Sistem tiket Change Request;2. Repositori kode (Git) dan fitur pull request;3. Pipeline CI/CD, lingkungan staging dan produksi;4. Alat uji otomatis dan dasbor monitoring aplikasi. |\n| Peringatan | 1. Tidak ada perubahan yang boleh dirilis ke produksi tanpa tiket CR yang disetujui;2. Reviewer kode tidak boleh penulis kode yang sama (four-eyes principle);3. Perubahan berisiko tinggi wajib mendapat persetujuan CAB sebelum dirilis;4. Setiap rilis wajib memiliki rencana rollback yang sudah diuji;5. Bila SOP tidak dilaksanakan, risiko gangguan layanan, kebocoran data pribadi, dan pelanggaran komitmen layanan kepada klien meningkat. |\n| Pencatatan dan Pendataan | Tiket CR dicatat dengan field:- ID CR, judul, pemohon;- modul: Pembayaran / Akun Pengguna / Laporan / Notifikasi / Integrasi API;- jenis perubahan: fitur / bugfix / konfigurasi;- prioritas: kritis / tinggi / sedang / rendah;- tingkat risiko: rendah / sedang / tinggi;- estimasi (jam), tautan pull request, laporan uji, notulen CAB, log deployment, laporan rollback;- status: diajukan / disetujui / ditolak / dikembangkan / diuji / dirilis / di-rollback / ditutup. |",
+  "attempts": 3,
+  "fileName": "sop-change-request-rilis.docx",
+  "identity": [
+   {
+    "label": "PROSEDUR",
+    "value": "PENGELOLAAN CHANGE REQUEST DAN RILIS APLIKASI"
+   }
+  ],
+  "orgRoles": [
+   "Kepala Dinas",
+   "Kepala Subbagian Umum",
+   "Petugas Pelayanan"
+  ],
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Mengajukan Change Request (CR) melalui sistem tiket dengan mengisi judul, modul, jenis perubahan, prioritas, alasan bisnis, dan kriteria penerimaan.",
+    "actor": "Product Owner",
+    "waktu": "1 hari kerja",
+    "output": "Tiket CR berstatus Diajukan",
+    "kelengkapan": "Formulir CR, kriteria penerimaan"
+   },
+   {
+    "id": "R2",
+    "text": "Melakukan triase CR: menilai dampak teknis, keterkaitan antarmodul, dan menetapkan tingkat risiko.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Tiket CR dengan tingkat risiko",
+    "kelengkapan": "Tiket CR, peta dependensi modul"
+   },
+   {
+    "id": "R3",
+    "text": "Memutuskan persetujuan CR.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Keputusan CR: disetujui / ditolak",
+    "kelengkapan": "Tiket CR hasil triase"
+   },
+   {
+    "id": "R4",
+    "text": "Menyusun estimasi effort, menetapkan target rilis, dan menugaskan Developer.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Estimasi (jam) dan penugasan Developer",
+    "kelengkapan": "Tiket CR disetujui"
+   },
+   {
+    "id": "R5",
+    "text": "Mengembangkan perubahan pada branch terpisah, menulis unit test, dan membuat pull request.",
+    "actor": "Developer",
+    "waktu": "Sesuai estimasi (maks. 10 hari kerja)",
+    "output": "Pull request dengan unit test lulus",
+    "kelengkapan": "Tiket CR, estimasi, standar kode"
+   },
+   {
+    "id": "R6",
+    "text": "Melakukan code review atas pull request.",
+    "actor": "Tech Lead",
+    "waktu": "1 hari kerja",
+    "output": "Pull request disetujui / perlu revisi",
+    "kelengkapan": "Pull request, hasil unit test dan analisis statis"
+   },
+   {
+    "id": "R7",
+    "text": "Membangun (build) artefak dan melakukan deployment ke lingkungan staging.",
+    "actor": "DevOps",
+    "waktu": "2 jam",
+    "output": "Build ter-deploy di staging",
+    "kelengkapan": "Pull request yang telah di-merge"
+   },
+   {
+    "id": "R8",
+    "text": "Melakukan pengujian fungsional dan regresi di lingkungan staging berdasarkan kriteria penerimaan.",
+    "actor": "QA Engineer",
+    "waktu": "2 hari kerja",
+    "output": "Laporan uji: lolos / gagal",
+    "kelengkapan": "Skenario uji, kriteria penerimaan, build staging"
+   },
+   {
+    "id": "R9",
+    "text": "Menyusun rencana rilis dan rencana rollback, lalu menentukan jalur persetujuan rilis berdasarkan tingkat risiko.",
+    "actor": "Tech Lead",
+    "waktu": "4 jam",
+    "output": "Rencana rilis dan rencana rollback",
+    "kelengkapan": "Laporan uji lolos, tingkat risiko CR"
+   },
+   {
+    "id": "R10",
+    "text": "Menelaah dan memutuskan persetujuan rilis untuk perubahan berisiko tinggi dalam rapat CAB.",
+    "actor": "Change Advisory Board (CAB)",
+    "waktu": "Maks. 2 hari kerja (rapat CAB setiap Selasa dan Kamis)",
+    "output": "Notulen dan keputusan CAB: disetujui / ditolak",
+    "kelengkapan": "Rencana rilis, rencana rollback, laporan uji, analisis dampak"
+   },
+   {
+    "id": "R11",
+    "text": "Melakukan deployment ke lingkungan produksi pada jendela rilis yang ditetapkan.",
+    "actor": "DevOps",
+    "waktu": "2 jam",
+    "output": "Log deployment produksi",
+    "kelengkapan": "Persetujuan rilis (Tech Lead atau CAB), rencana rollback"
+   },
+   {
+    "id": "R12",
+    "text": "Melakukan verifikasi pasca-rilis (smoke test) di produksi dan memantau indikator kesehatan aplikasi.",
+    "actor": "QA Engineer",
+    "waktu": "30 menit",
+    "output": "Hasil verifikasi pasca-rilis: berhasil / gagal",
+    "kelengkapan": "Daftar smoke test, dasbor monitoring"
+   },
+   {
+    "id": "R13",
+    "text": "Melakukan rollback ke versi stabil sebelumnya dan menyusun laporan rollback.",
+    "actor": "DevOps",
+    "waktu": "Maks. 30 menit sejak kegagalan terdeteksi",
+    "output": "Aplikasi kembali ke versi sebelumnya; laporan rollback",
+    "kelengkapan": "Rencana rollback, artefak versi sebelumnya"
+   },
+   {
+    "id": "R14",
+    "text": "Memastikan kriteria penerimaan terpenuhi, memperbarui catatan rilis (release notes), dan menutup tiket CR.",
+    "actor": "Product Owner",
+    "waktu": "1 hari kerja",
+    "output": "Release notes; tiket CR berstatus Ditutup",
+    "kelengkapan": "Hasil verifikasi pasca-rilis, kriteria penerimaan"
+   }
+  ],
+  "kindLabel": "Tabel SOP AP",
+  "questions": [
+   {
+    "id": "q1",
+    "why": "SOP tidak menyebutkan langkah revisi setelah code review gagal.",
+    "refs": [
+     "R6"
+    ],
+    "text": "Apa yang dilakukan Developer jika code review 'perlu revisi'?",
+    "about": "t_code_review",
+    "options": [
+     {
+      "id": "opt_q1_a",
+      "hint": "Developer memperbaiki dan membuat pull request ulang.",
+      "label": "Loop kembali ke pengembangan"
+     }
+    ]
+   }
+  ],
+  "processName": "Pengelolaan change request dan rilis aplikasi"
+ }
+}

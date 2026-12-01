@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Briefcase, Check, CircleCheck, Gauge, LoaderCircle, Lock, Maximize2, Minus, OctagonX, Package, Plus, RotateCcw, Scale, Send, ShieldAlert, Undo2, UsersRound } from 'lucide-react'
+import { Briefcase, Check, Lightbulb, CircleCheck, Gauge, LoaderCircle, Lock, Maximize2, Minus, OctagonX, Plus, RotateCcw, Scale, Send, ShieldAlert, Undo2, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import JellyRadio from '../rb/JellyRadio'
 import Diagram from '../Diagram'
@@ -8,22 +8,21 @@ import { layoutGraph } from '@shared/layout'
 import { toBpmnXml, varName } from '@shared/bpmn'
 import type { Answers as ServerAnswers, CompileResult, Extraction } from '@shared/api'
 import { classifyPdp, compile, completeArtifacts, updateSopDoc } from '../../lib/api'
-import { computeSummary, upsertSop } from '../../lib/sops'
+import { computeSummary, upsertSop, type AuditGates } from '../../lib/sops'
 import { useCompliance } from '../../lib/useCompliance'
 import { useInspector } from '../../lib/useInspector'
-import { complianceToFindings, inspectorToFindings } from '../../lib/audit'
+import { complianceToFindings, inspectorToFindings, proposalsToFindings } from '../../lib/audit'
 import { answersKey } from '@shared/compliance'
 import { preflight } from '../../lib/preflight'
 import { DEMO_ORG } from '../../data/alurkerja'
 import { useAk } from '../../lib/ak'
 import { withDecisions, type Decision, type Decisions, type Finding } from '../../lib/controls'
-import { classifyField, notPersonal, pdpMap, type PdpTags } from '../../lib/controls/pdp'
+import { classifyField, notPersonal, type PdpTags } from '../../lib/controls/pdp'
 import { formFields } from '@shared/bpmn'
-import { traceMatrix, type LogEvent } from '../../lib/evidence'
+import { traceMatrix } from '../../lib/evidence'
 import { branchCoverage, testPaths } from '../../lib/testcases'
 import type { Graph, Question, Ref, Scenario } from '@shared/types'
-import type { SopDeployed } from '@shared/sop'
-import EvidenceDrawer from './EvidenceDrawer'
+import type { GateState, IntelProposal, SopDeployed } from '@shared/sop'
 import RaciTab from './RaciTab'
 import SendDialog from './SendDialog'
 import { FormTab, MappingTab, ScenarioTab, TraceTab, XmlTab } from './Tabs'
@@ -39,6 +38,7 @@ export default function Review({
   initialAnswers,
   initialDecisions,
   initialDeployed,
+  initialProposals,
 }: {
   scenario: Scenario
   extraction?: Extraction
@@ -47,6 +47,7 @@ export default function Review({
   initialAnswers?: Answers
   initialDecisions?: Decisions
   initialDeployed?: SopDeployed | null
+  initialProposals?: IntelProposal[]
 }) {
   const [extraction, setExtraction] = useState(initial)
   useEffect(() => {
@@ -67,13 +68,7 @@ export default function Review({
 
   const [decisions, setDecisions] = useState<Decisions>(() => initialDecisions ?? {})
   const [focusF, setFocusF] = useState<string | null>(null)
-  const [events, setEvents] = useState<LogEvent[]>(() => [
-    { type: 'ekstraksi', ref: scenario.fileName, label: `Draf dari ${scenario.fileName}`, at: new Date().toISOString() },
-  ])
-  const [drawer, setDrawer] = useState(false)
   const [sending, setSending] = useState(false)
-  const log = (e: Omit<LogEvent, 'at'>) => setEvents((x) => [...x, { ...e, at: new Date().toISOString() }])
-  const qLabel = (qid: string) => `P${scenario.questions.findIndex((q) => q.id === qid) + 1}`
 
   const ak = useAk()
   const org = ak.org ?? DEMO_ORG
@@ -119,12 +114,23 @@ export default function Review({
   }
   const regFindings = useMemo(() => (compliance.report ? complianceToFindings(compliance.report) : []), [compliance.report])
   const inspFindings = useMemo(() => (inspector.report ? inspectorToFindings(inspector.report) : []), [inspector.report])
-  const extraOpen = useMemo(() => [...regFindings, ...inspFindings].filter((f) => !decisions[f.id]), [regFindings, inspFindings, decisions])
+  const intelFindings = useMemo(() => proposalsToFindings(initialProposals ?? []), [initialProposals])
+  const extraOpen = useMemo(() => [...intelFindings, ...regFindings, ...inspFindings].filter((f) => !decisions[f.id]), [intelFindings, regFindings, inspFindings, decisions])
   const extraDecided = useMemo(
-    () => [...regFindings, ...inspFindings].filter((f) => decisions[f.id]).map((f) => ({ finding: f, decision: decisions[f.id] })),
-    [regFindings, inspFindings, decisions],
+    () => [...intelFindings, ...regFindings, ...inspFindings].filter((f) => decisions[f.id]).map((f) => ({ finding: f, decision: decisions[f.id] })),
+    [intelFindings, regFindings, inspFindings, decisions],
   )
   const regBlocking = useMemo(() => extraOpen.filter((f) => f.checker === 'reg' && f.level === 'block'), [extraOpen])
+  const auditGates = useMemo((): AuditGates => {
+    const gate = (report: unknown, open: number, total: number, openNote: string): [GateState, string] =>
+      !report ? ['na', 'Belum diperiksa'] : open ? ['warn', openNote] : ['ok', total ? `${total} diputuskan` : 'Tidak ada temuan']
+    const reg = extraOpen.filter((f) => f.checker === 'reg').length
+    const insp = extraOpen.filter((f) => f.checker === 'insp').length
+    return {
+      kepatuhan: gate(compliance.report, reg, regFindings.length, `${reg} perlu keputusan`),
+      efisiensi: gate(inspector.report, insp, inspFindings.length, `${insp} saran`),
+    }
+  }, [compliance.report, inspector.report, extraOpen, regFindings, inspFindings])
   const local = useMemo(() => (extraction ? scenario.graph : buildGraph(scenario, answers)), [extraction, scenario, answers])
   const [remote, setRemote] = useState<{ r: CompileResult; answers: Answers } | null>(null)
   const [compileError, setCompileError] = useState<string | null>(null)
@@ -151,7 +157,7 @@ export default function Review({
   const [retryTick, setRetryTick] = useState(0)
   useEffect(() => {
     if (!sopId || !extraction || !remote || remote.answers !== answers) return
-    const key = JSON.stringify({ a: answers, d: decisions, x: regBlocking.map((f) => f.id) })
+    const key = JSON.stringify({ a: answers, d: decisions, x: regBlocking.map((f) => f.id), g: auditGates })
     if (key === lastSaved.current) return
     const a = attempt.current
     if (a?.inflight || (a?.key === key && Date.now() < a.nextAt)) return
@@ -160,7 +166,7 @@ export default function Review({
       attempt.current = { key, inflight: true, tries, nextAt: 0 }
       setSaveState('saving')
       const ad = JSON.stringify({ a: answers, d: decisions })
-      const summary = computeSummary(scenario, remote.r.graph, answers, decisions, org, pdpTags, regBlocking)
+      const summary = computeSummary(scenario, remote.r.graph, answers, decisions, org, pdpTags, regBlocking, auditGates)
       updateSopDoc(sopId, ad === ownAD.current ? { summary } : { answers, decisions, summary })
         .then((item) => {
           lastSaved.current = key
@@ -181,7 +187,7 @@ export default function Review({
         })
     }, 600)
     return () => clearTimeout(t)
-  }, [sopId, extraction, remote, answers, decisions, scenario, org, pdpTags, regBlocking, saveState, retryTick])
+  }, [sopId, extraction, remote, answers, decisions, scenario, org, pdpTags, regBlocking, auditGates, saveState, retryTick])
   const [deployed, setDeployed] = useState(initialDeployed ?? null)
   const recordDeploy = (d: { processKey: string; driveId: number }) => {
     const next: SopDeployed = { ...d, env: 'TEST', at: new Date().toISOString() }
@@ -233,7 +239,6 @@ export default function Review({
   const openPaths = graph.nodes.filter((n) => n.kind === 'placeholder').length
   const paths = useMemo(() => testPaths(graph), [graph])
   const coverage = branchCoverage(graph, paths)
-  const pdpRows = useMemo(() => pdpMap(graph, pdpTags), [graph, pdpTags])
   const trace = useMemo(() => traceMatrix(scenario, graph, answers, ctl.decided), [scenario, graph, answers, ctl.decided])
   const pending = contractErrors + openPaths + logicErrors + ctl.open.length + regBlocking.length
   const toQueue = () => document.getElementById('antrean')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -360,9 +365,6 @@ export default function Review({
               <button onClick={onRestart} className="btn btn-line">
                 <RotateCcw size={15} aria-hidden="true" /> Dokumen lain
               </button>
-              <button onClick={() => setDrawer(true)} className="btn btn-line">
-                <Package size={15} aria-hidden="true" /> Paket bukti
-              </button>
               <button onClick={send} disabled={pending > 0 || completing} className="btn btn-accent">
                 {pending > 0 ? <Lock size={15} aria-hidden="true" /> : <Send size={15} aria-hidden="true" />} Kirim ke AlurKerja
               </button>
@@ -439,7 +441,14 @@ export default function Review({
             </div>
 
             <AnimatePresence mode="wait">
-              <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <motion.div
+                key={tab}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className={tab === 'diagram' ? undefined : 'relative max-h-[calc(100vh-200px)] overflow-y-auto scroll-thin'}
+              >
                 {tab === 'diagram' && (
                   <DiagramPanel
                     graph={graph}
@@ -474,14 +483,11 @@ export default function Review({
           focus={focusF}
           onFocus={setFocusF}
           onAnswer={(qid, oid) => {
-            const q = scenario.questions.find((x) => x.id === qid)!
-            log({ type: 'jawab', ref: qLabel(qid), label: `${q.text} → ${q.options.find((o) => o.id === oid)?.label}` })
             setAnswers((a) => ({ ...a, [qid]: oid }))
             setSelectedNode(null)
             setSelectedRef(null)
           }}
           onUndo={(qid) => {
-            log({ type: 'batal-jawab', ref: qLabel(qid), label: scenario.questions.find((x) => x.id === qid)!.text })
             setAnswers((a) => {
               const next = { ...a }
               delete next[qid]
@@ -493,14 +499,10 @@ export default function Review({
             setSelectedRef(refs?.[0] ?? null)
           }}
           onDecide={(id, d) => {
-            const f = openAll.find((x) => x.id === id)
-            log({ type: 'putus', ref: f?.rule ?? id, label: `${f?.title} → ${f?.options.find((o) => o.id === d.option)?.label}`, reason: d.reason })
             setDecisions((x) => ({ ...x, [id]: d }))
             setFocusF(null)
           }}
           onUndoDecision={(id) => {
-            const f = decidedAll.find((x) => x.finding.id === id)?.finding
-            log({ type: 'batal-putus', ref: f?.rule ?? id, label: f?.title ?? id })
             setDecisions((x) => {
               const next = { ...x }
               delete next[id]
@@ -527,20 +529,6 @@ export default function Review({
         )}
       </AnimatePresence>
       <SendDialog open={sending} onClose={() => setSending(false)} scenario={scenario} graph={graph} fileName={fileName} ak={ak} onDeployed={recordDeploy} />
-      <EvidenceDrawer
-        open={drawer}
-        onClose={() => setDrawer(false)}
-        scenario={scenario}
-        graph={graph}
-        xml={xml}
-        fileName={fileName}
-        events={events}
-        trace={trace}
-        paths={paths}
-        pdp={pdpRows}
-        pending={pending}
-        onDownloadBpmn={download}
-      />
     </div>
   )
 }
@@ -584,7 +572,7 @@ function SourcePanel({
         <h2 className="text-[15px] font-semibold">Sumber SOP</h2>
         <span className="mono-label text-muted">klik untuk menelusuri</span>
       </div>
-      <ol className="max-h-[70vh] space-y-1.5 overflow-y-auto p-2.5 scroll-thin">
+      <ol className="relative max-h-[70vh] space-y-1.5 overflow-y-auto p-2.5 scroll-thin">
         {scenario.segments.map((seg) => {
           const on = activeRefs.has(seg.id)
           return (
@@ -895,7 +883,7 @@ function DecisionQueue({
         </div>
         <p className="text-[12px] text-muted">AI menandai, Anda memutuskan. Semua keputusan tercatat di jejak.</p>
       </div>
-      <div className="max-h-[calc(100vh-200px)] space-y-5 overflow-y-auto p-3 scroll-thin">
+      <div className="relative max-h-[calc(100vh-200px)] space-y-5 overflow-y-auto p-3 scroll-thin">
         {findings.length > 0 && (
           <QueueSection label="Perlu keputusan" count={findings.length} tone="text-warn-ink">
             {findings.map((f) => (
@@ -938,7 +926,9 @@ function FindingCard({ f, focused, onFocus, onDecide }: { f: Finding; focused: b
   const [pick, setPick] = useState(f.options[0].id)
   const [reason, setReason] = useState('')
   const tag =
-    f.checker === 'jabatan'
+    f.checker === 'intel'
+      ? { label: `INTELIJEN · ${f.rule}`, Icon: Lightbulb }
+      : f.checker === 'jabatan'
       ? { label: 'KONTRAK ALURKERJA · JABATAN', Icon: Briefcase }
       : f.checker === 'pdp'
       ? { label: 'DATA PRIBADI · MINIMISASI', Icon: Lock }

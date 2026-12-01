@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, FileText, FileUp, Layers, LoaderCircle, Search, Send, Table2, Trash2, Upload } from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleDashed, FileText, FileUp, Layers, LoaderCircle, Search, Send, Table2, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import AppShell, { PageHeader } from '../components/AppShell'
 import { useAk } from '../lib/ak'
@@ -6,7 +6,7 @@ import { deleteSopDoc, pdfSections, type PdfSection } from '../lib/api'
 import { runBatch, useBatch, type BatchItem } from '../lib/batch'
 import { detectDomain } from '@shared/domain'
 import { ago, demoSops, DOT, removeSop, saveExtraction, STATUS_TONE, useSops } from '../lib/sops'
-import { GATE_NAMES, STATUS_LABEL, type SopListItem, type SopStatus } from '@shared/sop'
+import { gatesOf, STATUS_LABEL, type SopListItem, type SopStatus } from '@shared/sop'
 
 const BATCH_STATUS: Record<BatchItem['status'], [string, string]> = {
   antre: ['Antre', 'bg-paper-2 text-muted'],
@@ -212,12 +212,18 @@ function Detail({ s, demo, onDeleted }: { s: SopListItem; demo: boolean; onDelet
       </div>
       <div className="space-y-2.5">
         <p className="font-mono text-[10.5px] tracking-[0.1em] text-muted">GERBANG</p>
-        {GATE_NAMES.map((g, i) => (
-          <div key={g} className="flex items-start gap-2.5">
-            {s.summary.gates[i] === 'ok' ? <CircleCheck size={17} className="mt-px shrink-0 text-ok" aria-hidden="true" /> : <CircleAlert size={17} className={`mt-px shrink-0 ${s.summary.gates[i] === 'bad' ? 'text-bad' : 'text-warn'}`} aria-hidden="true" />}
+        {gatesOf(s.summary).map((g) => (
+          <div key={g.name} className="flex items-start gap-2.5">
+            {g.state === 'ok' ? (
+              <CircleCheck size={17} className="mt-px shrink-0 text-ok" aria-hidden="true" />
+            ) : g.state === 'na' ? (
+              <CircleDashed size={17} className="mt-px shrink-0 text-faint" aria-hidden="true" />
+            ) : (
+              <CircleAlert size={17} className={`mt-px shrink-0 ${g.state === 'bad' ? 'text-bad' : 'text-warn'}`} aria-hidden="true" />
+            )}
             <span className="min-w-0">
-              <span className="block text-[13px] font-bold text-ink">{g}</span>
-              <span className="block text-[11.5px] text-muted">{s.summary.gateNotes[i]}</span>
+              <span className="block text-[13px] font-bold text-ink">{g.name}</span>
+              <span className="block text-[11.5px] text-muted">{g.note}</span>
             </span>
           </div>
         ))}
@@ -364,9 +370,9 @@ export default function SopLibrary() {
                             </button>
                           </td>
                           <td className="px-3 py-3">
-                            <span className="flex gap-1.5" title={GATE_NAMES.map((g, i) => `${g}: ${s.summary.gateNotes[i]}`).join('\n')}>
-                              {s.summary.gates.map((g, i) => (
-                                <span key={i} className={`h-2.5 w-2.5 rounded-full ${DOT[g]}`} />
+                            <span className="flex gap-1.5" title={gatesOf(s.summary).map((g) => `${g.name}: ${g.note}`).join('\n')}>
+                              {gatesOf(s.summary).map((g) => (
+                                <span key={g.name} className={`h-2.5 w-2.5 rounded-full ${DOT[g.state]}`} />
                               ))}
                             </span>
                           </td>

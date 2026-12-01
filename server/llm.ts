@@ -12,7 +12,7 @@ const BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').tr
 export const MODEL = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini'
 export const currentModel = () => MODEL
 export const llmConfigured = () => Boolean(process.env.OPENAI_BASE_URL || process.env.OPENAI_API_KEY)
-const TIMEOUT_MS = Number(process.env.OPENAI_TIMEOUT_MS) || 600_000
+const TIMEOUT_MS = Number(process.env.OPENAI_TIMEOUT_MS) || 1_200_000
 const MAX_ATTEMPTS = 3
 
 export interface Content {
@@ -23,11 +23,11 @@ export interface Content {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 let probe: { at: number; ok: Promise<boolean> } | null = null
-// Server LLM lewat VPN bisa mati atau menggantung; cek singkat supaya fitur gagal dalam detik, bukan menunggu batas 10 menit.
+// Server LLM lewat VPN bisa mati; cek singkat sebelum panggilan pertama supaya fitur gagal dalam detik, bukan menunggu batas waktu jawaban.
 function reachable(): Promise<boolean> {
   if (probe && Date.now() - probe.at < 15_000) return probe.ok
   const headers: Record<string, string> = process.env.OPENAI_API_KEY ? { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` } : {}
-  probe = { at: Date.now(), ok: fetch(`${BASE_URL}/models`, { headers, signal: AbortSignal.timeout(4000) }).then(() => true, () => false) }
+  probe = { at: Date.now(), ok: fetch(`${BASE_URL}/models`, { headers, signal: AbortSignal.timeout(10_000) }).then(() => true, () => false) }
   return probe.ok
 }
 const UNREACHABLE = 'Layanan AI tidak bisa dihubungi. Periksa koneksi ke server AI, lalu coba lagi.'
@@ -36,7 +36,8 @@ const UNREACHABLE = 'Layanan AI tidak bisa dihubungi. Periksa koneksi ke server 
 function postJson(url: string, body: unknown, headers: Record<string, string>, signal: AbortSignal): Promise<{ status: number; text: string }> {
   return new Promise((resolve, reject) => {
     const u = new URL(url)
-    const req = (u.protocol === 'https:' ? httpsRequest : httpRequest)(u, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, signal }, (res) => {
+    // agent: false = tanpa TCP keepalive. Keepalive libuv (probe 1 dtk × 10) memutus koneksi saat VPN tersendat ±10 dtk selagi LLM berpikir (read ETIMEDOUT).
+    const req = (u.protocol === 'https:' ? httpsRequest : httpRequest)(u, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, signal, agent: false }, (res) => {
       let text = ''
       res.setEncoding('utf8')
       res.on('data', (c) => (text += c))
@@ -108,7 +109,7 @@ export async function generateJson(contents: Content[], system: string, schema: 
       if (signal?.aborted) throw new Error('Dibatalkan oleh klien.')
       console.error(`LLM ${BASE_URL} (${MODEL}):`, e)
       probe = null
-      if (!timeout.aborted && i < 3 && (await reachable())) {
+      if (!timeout.aborted && i < 3) {
         await sleep(3000 * 2 ** i)
         continue
       }

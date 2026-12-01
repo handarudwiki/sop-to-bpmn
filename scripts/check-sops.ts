@@ -32,6 +32,9 @@ try {
   assert.equal(await deleteSop(a.company.id, 'bukan-uuid'), false)
   const up = await updateSop(a.company.id, made.id, { answers: { q1: 'o1' }, summary: summary(['ok', 'ok', 'ok', 'ok']) })
   assert.equal(up?.status, 'siap')
+  const usulan = { id: 'u1', kind: 'Aturan tersirat', title: 'Billboard > 24 m² selalu ditolak', evidence: '58 kasus, 96% konsisten', change: 'Tambahkan kriteria luas di R3', source: 'Log contoh', at: new Date().toISOString() }
+  await updateSop(a.company.id, made.id, { proposals: [usulan] })
+  assert.deepEqual((await getSop(a.company.id, made.id))!.proposals, [usulan], 'usulan Intelijen tersimpan di dokumen SOP')
   const dep = await updateSop(a.company.id, made.id, { deployed: { processKey: 'Process_sk', driveId: 9, env: 'TEST', at: new Date().toISOString() } })
   assert.equal(dep?.status, 'terdeploy')
   const full = await getSop(a.company.id, made.id)

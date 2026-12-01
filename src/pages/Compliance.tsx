@@ -1,13 +1,12 @@
-import { BookOpen, ChevronDown, Download, FileText, Landmark, ListChecks, LoaderCircle, Scale, ShieldAlert, Trash2, Upload } from 'lucide-react'
+import { BookOpen, ChevronDown, FileText, Landmark, ListChecks, LoaderCircle, Scale, Send, ShieldAlert, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Regulation, RegulationSummary } from '@shared/compliance'
 import { STATUS_LABEL, type SopListItem } from '@shared/sop'
 import AppShell, { PageHeader } from '../components/AppShell'
-import { cites, IMPACT_RULES, PORTFOLIO_SAMPLE } from '../data/portfolio'
+import { cites, IMPACT_RULES } from '../data/portfolio'
 import { akLoginHref, isLocalOrigin, useAk } from '../lib/ak'
 import { deleteRegulation, getRegulation, listRegulations, uploadRegulation } from '../lib/api'
-import { downloadText, toCsv } from '../lib/evidence'
-import { demoSops, STATUS_TONE, useSops } from '../lib/sops'
+import { demoSops, proposeToSop, STATUS_TONE, useSops } from '../lib/sops'
 
 type Tab = 'pustaka' | 'temuan' | 'dampak'
 
@@ -36,7 +35,6 @@ const sopRow = (s: SopListItem): ImpactRow => ({
   href: `#/workspace/${s.id}`,
 })
 
-const SAMPLE_ROWS: ImpactRow[] = PORTFOLIO_SAMPLE.map((r) => ({ id: r.id, name: r.name, unit: r.unit, basis: r.basis, status: r.status, rules: r.rules, sample: true }))
 
 function Kpi({ icon, label, value, note, tone }: { icon: ReactNode; label: string; value: ReactNode; note: string; tone?: 'accent' }) {
   const on = tone === 'accent'
@@ -187,7 +185,7 @@ function Library({ regs, sops, onChange }: { regs: RegulationSummary[]; sops: So
           </tbody>
         </table>
       </div>
-      <p className="px-5 pb-4 text-[11.5px] text-muted">Regulasi eksternal adalah ringkasan bawaan; verifikasi ke naskah resmi. Ketentuan dipakai Compliance Agent saat SOP dicek di tab Kepatuhan pada review.</p>
+      <p className="px-5 pb-4 text-[11.5px] text-muted">Regulasi eksternal adalah ringkasan bawaan; verifikasi ke naskah resmi. Klik nama regulasi untuk melihat ketentuannya.</p>
     </div>
   )
 }
@@ -228,53 +226,61 @@ function Findings({ sops, demo }: { sops: SopListItem[]; demo: boolean }) {
   )
 }
 
-function ImpactTable({ rows, ruleId }: { rows: ImpactRow[]; ruleId: string }) {
-  const rule = IMPACT_RULES.find((r) => r.id === ruleId)!
-  const hit = rows.filter((r) => r.rules.includes(ruleId))
-  if (!hit.length)
+type Impact = { row: ImpactRow; rule: (typeof FACTS)[number] }
+
+function ImpactList({ impacts, canApply }: { impacts: Impact[]; canApply: boolean }) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  if (!impacts.length)
     return (
-      <div className="panel px-6 py-12 text-center">
-        <p className="text-[15px] font-extrabold">Tidak ada SOP yang merujuk {rule.code}</p>
-        <p className="mt-1 text-[13px] text-muted">Pencocokan memakai kolom Dasar Hukum tiap SOP.</p>
+      <div className="panel px-6 py-10 text-center">
+        <p className="text-[15px] font-extrabold">Tidak ada SOP yang dasar hukumnya berubah</p>
+        <p className="mx-auto mt-1 max-w-[560px] text-[13px] text-muted">
+          FlowForge mencocokkan kolom Dasar Hukum setiap SOP dengan peraturan yang sudah diubah atau dicabut (dicek di JDIH BPK, 30 Nov 2026). Bila ada SOP yang merujuk salah satu peraturan berikut, SOP itu muncul di sini untuk ditinjau.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {FACTS.map((f) => (
+            <span key={f.id} title={f.detail} className="rounded-full bg-paper-2 px-3 py-1.5 text-[12px] font-semibold text-ink-2">
+              {f.label}
+            </span>
+          ))}
+        </div>
       </div>
     )
+  const apply = async ({ row, rule }: Impact) => {
+    setBusy(`${row.id}|${rule.id}`)
+    setError(null)
+    try {
+      await proposeToSop(row.id, {
+        kind: 'Perubahan dasar hukum',
+        title: `Dasar hukum ${rule.code} sudah berubah`,
+        evidence: `${rule.label} (JDIH BPK, dicek 30 Nov 2026). ${rule.detail}.`,
+        change: `Perbarui kolom Dasar Hukum dan tinjau: ${rule.touches.join(', ')}.`,
+        source: 'Kepatuhan & Regulasi · perubahan dasar hukum',
+      })
+      window.location.assign(`#/workspace/${row.id}`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setBusy(null)
+    }
+  }
   return (
-    <div className="panel min-w-0 overflow-hidden">
-      <div className="scroll-thin overflow-x-auto p-2">
-        <table className="w-full min-w-[640px] text-[13px]">
-          <thead>
-            <tr className="text-left font-mono text-[10.5px] tracking-[0.08em] text-muted">
-              {['SOP', 'DASAR HUKUM', 'YANG PERLU DITINJAU', 'STATUS'].map((h) => (
-                <th key={h} className="px-3 py-3 font-medium">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {hit.map((r) => (
-              <tr key={r.id} className="border-t border-rule align-top">
-                <td className="px-3 py-3">
-                  <span className="flex items-center gap-2">
-                    {r.href ? (
-                      <a href={r.href} className="font-bold text-ink hover:text-accent-strong hover:underline">
-                        {r.name}
-                      </a>
-                    ) : (
-                      <span className="font-bold text-ink">{r.name}</span>
-                    )}
-                    {r.sample && <span className="rounded-[5px] bg-paper-2 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-faint">CONTOH</span>}
-                  </span>
-                  <span className="block text-[11.5px] text-muted">{r.unit}</span>
-                </td>
-                <td className="px-3 py-3 text-[12px] text-ink-2">{r.basis.join('; ') || '—'}</td>
-                <td className="px-3 py-3 text-[12px] text-ink-2">{rule.touches.join(', ')}</td>
-                <td className="px-3 py-3 text-[12px] font-semibold text-ink-2">{r.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="space-y-3">
+      {error && <p role="alert" className="rounded-[12px] bg-bad-soft px-4 py-3 text-[13px] text-bad-ink">Usulan tidak bisa dikirim: {error}</p>}
+      {impacts.map((x) => (
+        <div key={`${x.row.id}|${x.rule.id}`} className="panel flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <a href={x.row.href} className="text-[14px] font-bold text-ink hover:text-accent-strong hover:underline">{x.row.name}</a>
+            <p className="mt-0.5 text-[12.5px] text-ink-2"><b>{x.rule.label}.</b> {x.rule.detail}.</p>
+            <p className="text-[12px] text-muted">Perlu ditinjau: {x.rule.touches.join(', ')}</p>
+          </div>
+          {canApply && (
+            <button onClick={() => void apply(x)} disabled={!!busy} className="btn btn-accent shrink-0 justify-center px-4 py-2.5 text-[12.5px] font-bold">
+              <Send size={14} aria-hidden="true" /> {busy === `${x.row.id}|${x.rule.id}` ? 'Mengirim…' : 'Terapkan ke SOP'}
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   )
 }
@@ -289,9 +295,6 @@ export default function Compliance() {
   const [uploading, setUploading] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('pustaka')
-  const [ruleId, setRuleId] = useState(FACTS.find((r) => r.id === 'pmk62')?.id ?? IMPACT_RULES[0].id)
-  const [sampleChoice, setWithSample] = useState<boolean | null>(null)
-  const withSample = sampleChoice ?? demo
 
   useEffect(() => {
     if (!ak.connected) return
@@ -317,9 +320,7 @@ export default function Compliance() {
     }
   }
 
-  const rows = useMemo(() => [...sops.map(sopRow), ...(withSample ? SAMPLE_ROWS : [])], [sops, withSample])
-  const rule = IMPACT_RULES.find((r) => r.id === ruleId)!
-  const hit = rows.filter((r) => r.rules.includes(ruleId))
+  const impacts = useMemo(() => sops.map(sopRow).flatMap((row) => FACTS.filter((f) => row.rules.includes(f.id)).map((rule) => ({ row, rule }))), [sops])
   const findings = sops.flatMap((s) => s.summary.findings)
   const top = Object.entries(
     sops.reduce<Record<string, number>>((m, s) => {
@@ -331,29 +332,20 @@ export default function Compliance() {
     .slice(0, 4)
   const ext = regs?.filter((r) => r.source === 'eksternal').length ?? 0
   const clauses = regs?.reduce((a, r) => a + r.clauseCount, 0) ?? 0
-  const citing = rows.filter((r) => r.rules.some((id) => FACTS.some((f) => f.id === id))).length
+  const citing = new Set(impacts.map((x) => x.row.id)).size
 
-  const revisionList = () =>
-    downloadText(
-      `daftar-revisi-${ruleId}.csv`,
-      toCsv([
-        ['SOP', 'Unit/sumber', 'Dasar hukum', 'Perubahan aturan', 'Yang perlu ditinjau', 'Status', 'Catatan'],
-        ...hit.map((r) => [r.name, r.unit, r.basis.join('; '), rule.label, rule.touches.join('; '), r.status, r.sample ? 'baris contoh' : rule.fact ? 'status peraturan dari JDIH BPK, dicek 30 Nov 2026' : 'simulasi']),
-      ]),
-      'text/csv',
-    )
 
   const tabs: [Tab, string, number | string][] = [
     ['pustaka', 'Pustaka regulasi', regs?.length ?? '—'],
     ['temuan', 'Temuan kendali', findings.length],
-    ['dampak', 'Dampak perubahan', hit.length],
+    ['dampak', 'Perubahan dasar hukum', impacts.length],
   ]
 
   return (
     <AppShell active="kepatuhan">
       <PageHeader
         title="Kepatuhan & Regulasi"
-        subtitle="Pustaka regulasi eksternal dan kebijakan internal, temuan kendali di setiap SOP, dan SOP yang terdampak bila dasar hukumnya berubah."
+        subtitle="Pustaka regulasi eksternal dan kebijakan internal, temuan kendali di setiap SOP, dan SOP yang perlu ditinjau karena dasar hukumnya berubah."
         actions={
           ak.connected ? (
             <label className={`btn btn-accent cursor-pointer ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
@@ -384,7 +376,7 @@ export default function Compliance() {
         <Kpi tone="accent" icon={<BookOpen size={16} aria-hidden="true" />} label="Regulasi aktif" value={regs ? regs.length : '—'} note={regs ? `${ext} eksternal · ${regs.length - ext} internal` : 'Masuk untuk memuat pustaka'} />
         <Kpi icon={<ListChecks size={16} className="text-accent" aria-hidden="true" />} label="Ketentuan siap dicek" value={regs ? clauses : '—'} note="kewajiban, larangan, dan batas" />
         <Kpi icon={<ShieldAlert size={16} className="text-bad" aria-hidden="true" />} label="Temuan terbuka" value={findings.length} note={`di ${sops.filter((s) => s.summary.findings.length).length} dari ${sops.length} SOP`} />
-        <Kpi icon={<Scale size={16} className="text-warn" aria-hidden="true" />} label="Dasar hukum perlu dicek" value={citing} note={`SOP merujuk ${FACTS.length} peraturan yang diubah/dicabut`} />
+        <Kpi icon={<Scale size={16} className="text-warn" aria-hidden="true" />} label="Dasar hukum perlu dicek" value={citing} note={`SOP yang merujuk peraturan yang sudah diubah/dicabut (${FACTS.length} dipantau)`} />
       </div>
 
       <div className="mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-[12px] border border-rule bg-surface p-1" role="tablist" aria-label="Bagian">
@@ -426,58 +418,10 @@ export default function Compliance() {
               <Library regs={regs} sops={sops} onChange={setRegs} />
             ))}
           {tab === 'temuan' && <Findings sops={sops} demo={demo} />}
-          {tab === 'dampak' && <ImpactTable rows={rows} ruleId={ruleId} />}
+          {tab === 'dampak' && <ImpactList impacts={impacts} canApply={!demo} />}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-5 xl:self-start" aria-label="Dampak perubahan aturan">
-          <section className="panel flex flex-col gap-4 p-5">
-            <p className={`font-mono text-[10.5px] tracking-[0.1em] ${rule.fact ? 'text-warn-ink' : 'text-muted'}`}>DAMPAK PERUBAHAN · {rule.fact ? 'FAKTA JDIH BPK' : 'SIMULASI'}</p>
-            <label className="block">
-              <span className="sr-only">Perubahan aturan</span>
-              <select value={ruleId} onChange={(e) => setRuleId(e.target.value)} className="w-full rounded-[10px] border border-rule bg-surface px-3 py-2.5 text-[13.5px] font-bold text-ink outline-none focus:border-accent">
-                {IMPACT_RULES.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-              <span className="mt-1.5 block text-[12px] text-muted">{rule.detail}</span>
-            </label>
-            <div className="flex items-end gap-2.5 rounded-[14px] bg-warn-soft px-4 py-3.5">
-              <span className="text-[34px] leading-none font-extrabold text-warn-ink tabular-nums">{hit.length}</span>
-              <span className="text-[13px] text-warn-ink">SOP perlu ditinjau ulang</span>
-            </div>
-            {hit.length > 0 && (
-              <ul className="space-y-2.5">
-                {hit.slice(0, 3).map((r) => (
-                  <li key={r.id} className="flex gap-2.5">
-                    <FileText size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-bold text-ink">
-                        {r.name}
-                        {r.sample && <span className="ml-1.5 font-mono text-[9.5px] font-semibold text-faint">CONTOH</span>}
-                      </span>
-                      <span className="block text-[11.5px] text-muted">Tinjau: {rule.touches.join(', ')}</span>
-                    </span>
-                  </li>
-                ))}
-                {hit.length > 3 && (
-                  <li>
-                    <button onClick={() => setTab('dampak')} className="text-[12.5px] font-bold text-accent-strong hover:underline">
-                      + {hit.length - 3} SOP lainnya
-                    </button>
-                  </li>
-                )}
-              </ul>
-            )}
-            <label className="flex items-center gap-2 text-[12px] text-ink-2">
-              <input type="checkbox" checked={withSample} onChange={(e) => setWithSample(e.target.checked)} /> Sertakan {SAMPLE_ROWS.length} SOP contoh
-            </label>
-            <button onClick={revisionList} disabled={!hit.length} className="btn btn-accent justify-center">
-              <Download size={15} aria-hidden="true" /> Daftar revisi (CSV)
-            </button>
-            <p className="text-[11px] text-muted">Status peraturan berlabel fakta dicek di JDIH BPK pada 30 Nov 2026. Tinjauan tim hukum tetap diperlukan sebelum revisi.</p>
-          </section>
+        <aside className="flex min-w-0 flex-col gap-5 xl:self-start" aria-label="Ringkasan temuan">
 
           <section className="panel flex flex-col gap-3 p-5">
             <h2 className="text-[16px] font-extrabold">Temuan paling sering</h2>

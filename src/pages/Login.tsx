@@ -45,7 +45,7 @@ export default function Login() {
             <span className="rounded-full bg-[oklch(57%_0.13_160/0.25)] px-2.5 py-1 text-[11px] font-bold text-[oklch(85%_0.12_160)]">Ter-deploy TEST</span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {['Kontrak', 'Logika', 'Kendali', 'Skenario uji'].map((g) => (
+            {['Kontrak', 'Logika', 'Kendali', 'Kepatuhan', 'Efisiensi', 'Skenario uji'].map((g) => (
               <span key={g} className="flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1.5 text-[11.5px] text-[oklch(90%_0.03_268)]">
                 <Check size={12} className="text-[oklch(85%_0.12_160)]" aria-hidden="true" /> {g}
               </span>

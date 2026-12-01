@@ -1,0 +1,2277 @@
+{
+ "name": "kredit-umkm",
+ "sha256": [
+  "60ecba24b65dc59791626e417ddae78c7ec748369d7611f1bffd64267890c7f4"
+ ],
+ "ingest": {
+  "fileName": "sop-persetujuan-kredit-umkm.docx",
+  "kind": "sop-ap",
+  "kindLabel": "Tabel SOP AP",
+  "title": "CONTOH FIKTIF untuk demo FlowForge. Bukan dokumen resmi organisasi mana pun.",
+  "identity": [
+   {
+    "label": "PROSEDUR",
+    "value": "PERSETUJUAN KREDIT MODAL KERJA UMKM"
+   }
+  ],
+  "context": "Target waktu layanan: keputusan kredit maksimal 5 hari kerja sejak berkas dinyatakan lengkap (langkah 3–9); pencairan maksimal 2 hari kerja setelah akad.\nPT BANK CONTOH DAERAH\nDivisi Bisnis UMKM — Kantor Cabang\nSTANDAR OPERASIONAL PROSEDUR\n| Nomor SOP | SOP-KRD/BCD/UMKM/012/2026 |\n| Tanggal Pembuatan | 5 Januari 2026 |\n| Tanggal Revisi | 15 Juni 2026 (Revisi 1) |\n| Tanggal Efektif | 1 Juli 2026 |\n| Disahkan oleh | Direktur Bisnis UMKM PT Bank Contoh Daerah |\n| Nama SOP | Persetujuan Kredit Modal Kerja UMKM |\n| Dasar Hukum / Acuan | 1. Undang-Undang Nomor 7 Tahun 1992 tentang Perbankan sebagaimana telah diubah dengan Undang-Undang Nomor 10 Tahun 1998 tentang Perubahan atas Undang-Undang Nomor 7 Tahun 1992 tentang Perbankan;2. Undang-Undang Nomor 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan;3. Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi;4. Peraturan Otoritas Jasa Keuangan Nomor 42/POJK.03/2017 tentang Kewajiban Penyusunan dan Pelaksanaan Kebijakan Perkreditan atau Pembiayaan Bank bagi Bank Umum;5. Peraturan Otoritas Jasa Keuangan Nomor 18/POJK.03/2017 tentang Pelaporan dan Permintaan Informasi Debitur melalui Sistem Layanan Informasi Keuangan beserta perubahannya;6. Peraturan Otoritas Jasa Keuangan Nomor 19 Tahun 2025 tentang Kemudahan Akses Pembiayaan kepada Usaha Mikro, Kecil, dan Menengah;7. Kebijakan Perkreditan PT Bank Contoh Daerah (dokumen internal fiktif). |\n| Kualifikasi Pelaksana | 1. Account Officer: minimal S1, memahami produk kredit UMKM dan analisis usaha mikro/kecil;2. Analis Kredit: minimal S1 Ekonomi/Akuntansi, menguasai analisis 5C dan laporan keuangan UMKM, berwenang mengakses SLIK;3. Kepala Cabang: memiliki Batas Wewenang Memutus Kredit (BWMK) sampai dengan Rp500.000.000;4. Komite Kredit: minimal 3 (tiga) anggota pejabat kredit yang ditetapkan Direksi;5. Admin Kredit: memahami dokumentasi kredit, akad, pengikatan agunan, dan pencairan. |\n| Keterkaitan | 1. SOP Penilaian dan Pengikatan Agunan;2. SOP Permintaan Informasi Debitur melalui SLIK;3. SOP Pemantauan Kredit dan Penagihan;4. SOP Penanganan Pengaduan Nasabah. |\n| Peralatan/Perlengkapan | 1. Loan Origination System (LOS) dan Core Banking System;2. Akses SLIK OJK;3. Formulir Permohonan Kredit, Checklist Kelengkapan Berkas, Memorandum Usulan Kredit, Nota Analisis Kredit;4. Komputer, printer, pemindai, dan kamera untuk kunjungan usaha. |\n| Peringatan | 1. Pejabat pengusul (Account Officer) dan Analis Kredit tidak boleh memutus kredit yang mereka usulkan atau analisis (pemisahan tugas / four-eyes principle);2. Kredit tidak boleh diputus di luar Batas Wewenang Memutus Kredit: plafon ≤ Rp500.000.000 diputus Kepala Cabang; plafon > Rp500.000.000 diputus Komite Kredit;3. Keputusan kredit wajib diberikan paling lama 5 (lima) hari kerja sejak berkas dinyatakan lengkap;4. Bila SOP tidak dilaksanakan, risiko kredit bermasalah, pelanggaran batas wewenang, dan keluhan pemohon akibat keterlambatan layanan meningkat. |\n| Pencatatan dan Pendataan | Data permohonan dicatat di LOS dengan field:- nama pemohon, NIK, nama usaha;- sektor usaha: perdagangan / kuliner / jasa / pertanian;- plafon (Rp) dan tenor (bulan, 6–36);- jenis agunan: SHM / BPKB / deposito, nilai pasar dan nilai likuidasi agunan;- skor kredit internal (0–100) dan kolektibilitas SLIK (1–5);- rekomendasi analis: layak / tidak layak;- keputusan: disetujui / ditolak, pejabat pemutus, tanggal keputusan;- tanggal berkas lengkap, tanggal akad, tanggal pencairan. |",
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Menerima permohonan kredit modal kerja dari pemohon UMKM dan mencatat data permohonan di LOS: sektor usaha, plafon yang diajukan, tenor, dan tujuan penggunaan dana.",
+    "actor": "Account Officer",
+    "waktu": "30 menit",
+    "output": "Formulir permohonan terisi dan tercatat di LOS",
+    "kelengkapan": "Formulir Permohonan Kredit, KTP, NPWP, NIB, catatan/laporan keuangan usaha 6 bulan terakhir, dokumen agunan, surat persetujuan pemeriksaan SLIK"
+   },
+   {
+    "id": "R2",
+    "text": "Memeriksa kelengkapan berkas permohonan. Jika tidak lengkap, berkas dikembalikan kepada pemohon beserta alasan dan daftar kekurangan secara tertulis. Jika lengkap, berkas diteruskan ke Analis Kredit.",
+    "actor": "Account Officer",
+    "waktu": "1 jam",
+    "output": "Checklist kelengkapan; Surat Pengembalian Berkas (jika tidak lengkap)",
+    "kelengkapan": "Checklist Kelengkapan Berkas"
+   },
+   {
+    "id": "R3",
+    "text": "Melakukan pemeriksaan riwayat kredit pemohon melalui SLIK OJK dan menghitung skor kredit internal.",
+    "actor": "Analis Kredit",
+    "waktu": "2 jam",
+    "output": "Hasil SLIK dan skor kredit",
+    "kelengkapan": "Surat persetujuan pemohon untuk permintaan informasi debitur, data identitas pemohon"
+   },
+   {
+    "id": "R4",
+    "text": "Melakukan kunjungan ke lokasi usaha (on the spot), wawancara pemohon, dan menyusun Memorandum Usulan Kredit.",
+    "actor": "Account Officer",
+    "waktu": "1 hari kerja",
+    "output": "Laporan kunjungan usaha dan Memorandum Usulan Kredit",
+    "kelengkapan": "Hasil SLIK, foto lokasi usaha, data omzet"
+   },
+   {
+    "id": "R5",
+    "text": "Menilai agunan: memeriksa keabsahan dokumen, menaksir nilai pasar dan nilai likuidasi, serta menentukan jenis pengikatan.",
+    "actor": "Analis Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Laporan Penilaian Agunan",
+    "kelengkapan": "Dokumen agunan (SHM/BPKB/bilyet deposito), foto agunan"
+   },
+   {
+    "id": "R6",
+    "text": "Melakukan analisis kelayakan kredit (5C: character, capacity, capital, collateral, condition) dan menyusun Nota Analisis Kredit beserta rekomendasi.",
+    "actor": "Analis Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Nota Analisis Kredit dengan rekomendasi layak / tidak layak",
+    "kelengkapan": "Memorandum Usulan Kredit, hasil SLIK, Laporan Penilaian Agunan"
+   },
+   {
+    "id": "R7",
+    "text": "Menentukan pejabat pemutus sesuai Batas Wewenang Memutus Kredit berdasarkan plafon dan meneruskan berkas kepada pemutus.",
+    "actor": "Analis Kredit",
+    "waktu": "30 menit",
+    "output": "Berkas kredit diteruskan ke pemutus",
+    "kelengkapan": "Nota Analisis Kredit, matriks BWMK"
+   },
+   {
+    "id": "R8",
+    "text": "Memutus permohonan kredit dengan plafon ≤ Rp500.000.000.",
+    "actor": "Kepala Cabang",
+    "waktu": "1 hari kerja",
+    "output": "Keputusan kredit: disetujui / ditolak",
+    "kelengkapan": "Nota Analisis Kredit, Memorandum Usulan Kredit, Laporan Penilaian Agunan"
+   },
+   {
+    "id": "R9",
+    "text": "Memutus permohonan kredit dengan plafon > Rp500.000.000 dalam rapat Komite Kredit.",
+    "actor": "Komite Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Notulen dan Keputusan Komite Kredit: disetujui / ditolak",
+    "kelengkapan": "Nota Analisis Kredit, Memorandum Usulan Kredit, Laporan Penilaian Agunan, daftar hadir rapat"
+   },
+   {
+    "id": "R10",
+    "text": "Menerbitkan Surat Persetujuan Pemberian Kredit (SPPK) kepada pemohon dan menyiapkan perjanjian kredit serta dokumen pengikatan agunan.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "SPPK dan draf perjanjian kredit",
+    "kelengkapan": "Keputusan kredit disetujui, dokumen agunan asli"
+   },
+   {
+    "id": "R11",
+    "text": "Melaksanakan akad kredit bersama debitur dan melakukan pengikatan agunan.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Perjanjian kredit dan akta pengikatan agunan yang ditandatangani",
+    "kelengkapan": "SPPK yang ditandatangani, perjanjian kredit, akta pengikatan agunan"
+   },
+   {
+    "id": "R12",
+    "text": "Melakukan pencairan kredit ke rekening debitur dan mencatat fasilitas kredit di Core Banking System.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Bukti pencairan kredit",
+    "kelengkapan": "Perjanjian kredit, bukti pengikatan agunan, rekening debitur"
+   },
+   {
+    "id": "R13",
+    "text": "Menyampaikan surat penolakan kredit kepada pemohon beserta alasan penolakan.",
+    "actor": "Account Officer",
+    "waktu": "1 hari kerja",
+    "output": "Surat Penolakan Kredit",
+    "kelengkapan": "Hasil SLIK / Nota Analisis Kredit / Keputusan kredit ditolak"
+   },
+   {
+    "id": "R14",
+    "text": "Mengarsipkan seluruh berkas kredit dan memperbarui status permohonan di LOS.",
+    "actor": "Admin Kredit",
+    "waktu": "30 menit",
+    "output": "Berkas kredit terarsip; status permohonan selesai",
+    "kelengkapan": "Seluruh dokumen permohonan dan keputusan"
+   }
+  ],
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "14 baris dinomori R1–R14"
+   }
+  ]
+ },
+ "extraction": {
+  "id": "persetujuan_kredit_modal_kerja_umkm_337977",
+  "log": [
+   {
+    "stage": "Membaca dokumen",
+    "detail": "14 baris dinomori R1–R14"
+   },
+   {
+    "stage": "Ekstraksi proses",
+    "detail": "5 aktor internal, 1 pihak eksternal, 16 aktivitas, 3 gateway"
+   },
+   {
+    "stage": "Validasi struktur",
+    "detail": "1 error tersisa setelah 3 percobaan"
+   },
+   {
+    "stage": "Pemetaan jabatan",
+    "detail": "Nama aktor sudah sama dengan jabatan"
+   },
+   {
+    "stage": "Kompilasi BPMN",
+    "detail": "BPMN 2.0 + DI · 24 elemen"
+   },
+   {
+    "stage": "BPMN Linter",
+    "detail": "1 error · 0 warning (aturan bpmn.id/rules)"
+   }
+  ],
+  "flow": {
+   "text": "{\n  \"name\": \"Persetujuan Kredit Modal Kerja UMKM\",\n  \"actors\": [\n    {\n      \"id\": \"a_pemohon\",\n      \"name\": \"Pemohon\",\n      \"external\": true,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": null,\n      \"sourceRefs\": [\"R1\", \"R2\", \"R13\"]\n    },\n    {\n      \"id\": \"a_account_officer\",\n      \"name\": \"Account Officer\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Tidak ada jabatan 'Account Officer' dalam daftar struktur organisasi yang diberikan.\",\n      \"sourceRefs\": [\"R1\", \"R2\", \"R4\", \"R13\"]\n    },\n    {\n      \"id\": \"a_analis_kredit\",\n      \"name\": \"Analis Kredit\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Tidak ada jabatan 'Analis Kredit' dalam daftar struktur organisasi yang diberikan.\",\n      \"sourceRefs\": [\"R3\", \"R5\", \"R6\", \"R7\"]\n    },\n    {\n      \"id\": \"a_kepala_cabang\",\n      \"name\": \"Kepala Cabang\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Tidak ada jabatan 'Kepala Cabang' dalam daftar struktur organisasi yang diberikan.\",\n      \"sourceRefs\": [\"R8\"]\n    },\n    {\n      \"id\": \"a_komite_kredit\",\n      \"name\": \"Komite Kredit\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Tidak ada jabatan 'Komite Kredit' dalam daftar struktur organisasi yang diberikan.\",\n      \"sourceRefs\": [\"R9\"]\n    },\n    {\n      \"id\": \"a_admin_kredit\",\n      \"name\": \"Admin Kredit\",\n      \"external\": false,\n      \"parentId\": null,\n      \"orgRole\": null,\n      \"matchScore\": null,\n      \"matchReason\": \"Tidak ada jabatan 'Admin Kredit' dalam daftar struktur organisasi yang diberikan.\",\n      \"sourceRefs\": [\"R10\", \"R11\", \"R12\", \"R14\"]\n    }\n  ],\n  \"start\": {\n    \"id\": \"e_start\",\n    \"name\": \"Permohonan Kredit Diterima\",\n    \"actorId\": \"a_pemohon\",\n    \"def\": {\n      \"trigger\": \"message\",\n      \"triggers\": [\"message\"],\n      \"timer\": null,\n      \"condition\": null,\n      \"code\": null\n    },\n    \"inputs\": null,\n    \"sourceRefs\": [\"R1\"]\n  },\n  \"flow\": [\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_menerima_permohonan\",\n      \"name\": \"Menerima Permohonan Kredit dan Mencatat Data di LOS\",\n      \"actorId\": \"a_account_officer\",\n      \"sourceRefs\": [\"R1\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"nama_pemohon\",\n            \"label\": \"Nama Pemohon\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"nik\",\n            \"label\": \"NIK\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"nama_usaha\",\n            \"label\": \"Nama Usaha\",\n            \"type\": \"text\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"sektor_usaha\",\n            \"label\": \"Sektor Usaha\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"perdagangan\", \"kuliner\", \"jasa\", \"pertanian\"],\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"plafon_diajukan\",\n            \"label\": \"Plafon yang Dijelaskan (Rp)\",\n            \"type\": \"number\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": true,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"tenor\",\n            \"label\": \"Tenor (bulan)\",\n            \"type\": \"number\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          },\n          {\n            \"name\": \"tujuan_penggunaan_dana\",\n            \"label\": \"Tujuan Penggunaan Dana\",\n            \"type\": \"longtext\",\n            \"required\": true,\n            \"options\": null,\n            \"currency\": false,\n            \"sourceRefs\": [\"R1\"]\n          }\n        ],\n        \"sla\": \"30 menit\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"task\",\n      \"id\": \"t_periksa_kelengkapan\",\n      \"name\": \"Memeriksa Kelengkapan Berkas Permohonan\",\n      \"actorId\": \"a_account_officer\",\n      \"sourceRefs\": [\"R2\"],\n      \"task\": {\n        \"taskType\": \"user\",\n        \"inputs\": [\n          {\n            \"name\": \"berkas_lengkap\",\n            \"label\": \"Berkas Lengkap?\",\n            \"type\": \"select\",\n            \"required\": true,\n            \"options\": [\"ya\", \"tidak\"],\n            \"currency\": false,\n            \"sourceRefs\": [\"R2\"]\n          }\n        ],\n        \"sla\": \"1 jam\",\n        \"marker\": null,\n        \"collection\": null\n      },\n      \"event\": null,\n      \"gatewayType\": null,\n      \"sub\": null,\n      \"questionId\": null\n    },\n    {\n      \"kind\": \"gateway\",\n      \"id\": \"g_berkas_lengkap\",\n      \"name\": \"Berkas Lengkap?\",\n      \"actorId\": null,\n      \"sourceRefs\": [\"R2\"],\n      \"task\": null,\n      \"event\": null,\n      \"gatewayType\": \"xor\",\n      \"sub\": null,\n      \"questionId\": null,\n      \"branches\": [\n        {\n          \"label\": \"Ya\",\n          \"condition\": {\n            \"field\": \"berkas_lengkap\",\n            \"op\": \"eq\",\n            \"value\": \"ya\"\n          },\n          \"isDefault\": false,\n          \"next\": null,\n          \"sourceRefs\": [\"R2\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_periksa_slik\",\n              \"name\": \"Memeriksa Riwayat Kredit via SLIK dan Menghitung Skor Kredit\",\n              \"actorId\": \"a_analis_kredit\",\n              \"sourceRefs\": [\"R3\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"hasil_slik\",\n                    \"label\": \"Hasil SLIK\",\n                    \"type\": \"text\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R3\"]\n                  },\n                  {\n                    \"name\": \"skor_kredit\",\n                    \"label\": \"Skor Kredit Internal\",\n                    \"type\": \"number\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R3\"]\n                  }\n                ],\n                \"sla\": \"2 jam\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kunjungan_usaha\",\n              \"name\": \"Melakukan Kunjungan ke Lokasi Usaha dan Menyusun Memorandum Usulan Kredit\",\n              \"actorId\": \"a_account_officer\",\n              \"sourceRefs\": [\"R4\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"laporan_kunjungan\",\n                    \"label\": \"Laporan Kunjungan Usaha\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R4\"]\n                  }\n                ],\n                \"sla\": \"1 hari kerja\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_penilaian_agunan\",\n              \"name\": \"Menilai Agunan dan Menentukan Jenis Pengikatan\",\n              \"actorId\": \"a_analis_kredit\",\n              \"sourceRefs\": [\"R5\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"nilai_pasar_agunan\",\n                    \"label\": \"Nilai Pasar Agunan (Rp)\",\n                    \"type\": \"number\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": true,\n                    \"sourceRefs\": [\"R5\"]\n                  },\n                  {\n                    \"name\": \"nilai_likuidasi_agunan\",\n                    \"label\": \"Nilai Likuidasi Agunan (Rp)\",\n                    \"type\": \"number\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": true,\n                    \"sourceRefs\": [\"R5\"]\n                  },\n                  {\n                    \"name\": \"jenis_pengikatan\",\n                    \"label\": \"Jenis Pengikatan\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"SHM\", \"BPKB\", \"Deposito\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R5\"]\n                  }\n                ],\n                \"sla\": \"1 hari kerja\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_analisis_kelayakan\",\n              \"name\": \"Melakukan Analisis Kelayakan Kredit dan Menyusun Nota Analisis Kredit\",\n              \"actorId\": \"a_analis_kredit\",\n              \"sourceRefs\": [\"R6\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"rekomendasi_analis\",\n                    \"label\": \"Rekomendasi Analis\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"layak\", \"tidak layak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R6\"]\n                  }\n                ],\n                \"sla\": \"1 hari kerja\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_tentukan_pemutus\",\n              \"name\": \"Menentukan Pejabat Pemutus dan Meneruskan Berkas\",\n              \"actorId\": \"a_analis_kredit\",\n              \"sourceRefs\": [\"R7\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"plafon_diajukan\",\n                    \"label\": \"Plafon yang Dijelaskan (Rp)\",\n                    \"type\": \"number\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": true,\n                    \"sourceRefs\": [\"R7\"]\n                  }\n                ],\n                \"sla\": \"30 menit\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"gateway\",\n              \"id\": \"g_plafon_pemutus\",\n              \"name\": \"Plafon ≤ Rp500.000.000?\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R7\", \"R8\", \"R9\"],\n              \"task\": null,\n              \"event\": null,\n              \"gatewayType\": \"xor\",\n              \"sub\": null,\n              \"questionId\": null,\n              \"branches\": [\n                {\n                  \"label\": \"Ya\",\n                  \"condition\": {\n                    \"field\": \"plafon_diajukan\",\n                    \"op\": \"le\",\n                    \"value\": \"500000000\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R8\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_putus_kepala_cabang\",\n                    \"name\": \"Memutus Permohonan Kredit (Plafon ≤ Rp500.000.000)\",\n                    \"actorId\": \"a_kepala_cabang\",\n                    \"sourceRefs\": [\"R8\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"keputusan_kredit\",\n                    \"label\": \"Keputusan Kredit\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"ditolak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R8\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                },\n                {\n                  \"label\": \"Tidak\",\n                  \"condition\": {\n                    \"field\": \"plafon_diajukan\",\n                    \"op\": \"gt\",\n                    \"value\": \"500000000\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R9\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_putus_komite_kredit\",\n                    \"name\": \"Memutus Permohonan Kredit dalam Rapat Komite Kredit (Plafon > Rp500.000.000)\",\n                    \"actorId\": \"a_komite_kredit\",\n                    \"sourceRefs\": [\"R9\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"keputusan_komite\",\n                    \"label\": \"Keputusan Komite Kredit\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"ditolak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R9\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                }\n              ]\n            },\n            {\n              \"kind\": \"gateway\",\n              \"id\": \"g_keputusan\",\n              \"name\": \"Keputusan Kredit?\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R8\", \"R9\", \"R10\", \"R13\"],\n              \"task\": null,\n              \"event\": null,\n              \"gatewayType\": \"xor\",\n              \"sub\": null,\n              \"questionId\": null,\n              \"branches\": [\n                {\n                  \"label\": \"Disetujui\",\n                  \"condition\": {\n                    \"field\": \"keputusan_kredit\",\n                    \"op\": \"eq\",\n                    \"value\": \"disetujui\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R10\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_terbitkan_sppk\",\n                    \"name\": \"Menerbitkan Surat Persetujuan Pemberian Kredit (SPPK) dan Menyiapkan Perjanjian Kredit\",\n                    \"actorId\": \"a_admin_kredit\",\n                    \"sourceRefs\": [\"R10\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"sppk_diterbitkan\",\n                    \"label\": \"SPPK Diterbitkan\",\n                    \"type\": \"date\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R10\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_akad_kredit\",\n                    \"name\": \"Melaksanakan Akad Kredit dan Pengikatan Agunan\",\n                    \"actorId\": \"a_admin_kredit\",\n                    \"sourceRefs\": [\"R11\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"akta_pengikatan_ditandatangani\",\n                    \"label\": \"Akta Pengikatan Ditandatangani\",\n                    \"type\": \"date\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R11\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_pencairan_kredit\",\n                    \"name\": \"Melakukan Pencairan Kredit dan Mencatat di Core Banking System\",\n                    \"actorId\": \"a_admin_kredit\",\n                    \"sourceRefs\": [\"R12\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"tanggal_pencairan\",\n                    \"label\": \"Tanggal Pencairan\",\n                    \"type\": \"date\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R12\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_arsip_kredit\",\n                    \"name\": \"Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS\",\n                    \"actorId\": \"a_admin_kredit\",\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"status_selesai\",\n                    \"label\": \"Status Selesai\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"ditolak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R14\"]\n                    }\n                    ],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_selesai_disetujui\",\n                    \"name\": \"Kredit Disetujui dan Dicairkan\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"none\",\n                    \"triggers\": [\"none\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                },\n                {\n                  \"label\": \"Ditolak\",\n                  \"condition\": {\n                    \"field\": \"keputusan_kredit\",\n                    \"op\": \"eq\",\n                    \"value\": \"ditolak\"\n                  },\n                  \"isDefault\": false,\n                  \"next\": null,\n                  \"sourceRefs\": [\"R13\"],\n                  \"path\": [\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_sampaikan_penolakan\",\n                    \"name\": \"Menyampaikan Surat Penolakan Kredit kepada Pemohon\",\n                    \"actorId\": \"a_account_officer\",\n                    \"sourceRefs\": [\"R13\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"alasan_penolakan\",\n                    \"label\": \"Alasan Penolakan\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R13\"]\n                    }\n                    ],\n                    \"sla\": \"1 hari kerja\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"task\",\n                    \"id\": \"t_arsip_ditolak\",\n                    \"name\": \"Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS\",\n                    \"actorId\": \"a_admin_kredit\",\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": {\n                    \"taskType\": \"user\",\n                    \"inputs\": [\n                    {\n                    \"name\": \"status_selesai\",\n                    \"label\": \"Status Selesai\",\n                    \"type\": \"select\",\n                    \"required\": true,\n                    \"options\": [\"disetujui\", \"ditolak\"],\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R14\"]\n                    }\n                    ],\n                    \"sla\": \"30 menit\",\n                    \"marker\": null,\n                    \"collection\": null\n                    },\n                    \"event\": null,\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    },\n                    {\n                    \"kind\": \"end\",\n                    \"id\": \"e_selesai_ditolak\",\n                    \"name\": \"Kredit Ditolak\",\n                    \"actorId\": null,\n                    \"sourceRefs\": [\"R14\"],\n                    \"task\": null,\n                    \"event\": {\n                    \"mode\": \"throw\",\n                    \"def\": {\n                    \"trigger\": \"none\",\n                    \"triggers\": [\"none\"],\n                    \"timer\": null,\n                    \"condition\": null,\n                    \"code\": null\n                    },\n                    \"linkName\": null\n                    },\n                    \"gatewayType\": null,\n                    \"sub\": null,\n                    \"questionId\": null\n                    }\n                  ]\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"label\": \"Tidak\",\n          \"condition\": null,\n          \"isDefault\": true,\n          \"next\": null,\n          \"sourceRefs\": [\"R2\"],\n          \"path\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kembalikan_berkas\",\n              \"name\": \"Mengembalikan Berkas kepada Pemohon\",\n              \"actorId\": \"a_account_officer\",\n              \"sourceRefs\": [\"R2\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"daftar_kekurangan\",\n                    \"label\": \"Daftar Kekurangan\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R2\"]\n                  }\n                ],\n                \"sla\": \"1 jam\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_berkas_dikembalikan\",\n              \"name\": \"Berkas Dikembalikan\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R2\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"aboutId\": \"t_periksa_kelengkapan\",\n      \"text\": \"Apa yang dilakukan bila berkas tidak lengkap?\",\n      \"why\": \"SOP R2 menyebutkan berkas dikembalikan, tetapi tidak disebutkan apakah proses berhenti atau kembali ke langkah awal.\",\n      \"sourceRefs\": [\"R2\"],\n      \"options\": [\n        {\n          \"id\": \"opt_q1_1\",\n          \"label\": \"Berkas dikembalikan dan proses berhenti\",\n          \"hint\": \"Pemohon memperbaiki berkas di luar sistem.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kembalikan_berkas_q1\",\n              \"name\": \"Mengembalikan Berkas kepada Pemohon\",\n              \"actorId\": \"a_account_officer\",\n              \"sourceRefs\": [\"R2\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"daftar_kekurangan_q1\",\n                    \"label\": \"Daftar Kekurangan\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R2\"]\n                  }\n                ],\n                \"sla\": \"1 jam\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_berkas_dikembalikan_q1\",\n              \"name\": \"Berkas Dikembalikan\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R2\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        },\n        {\n          \"id\": \"opt_q1_2\",\n          \"label\": \"Berkas dikembalikan dan pemohon mengulang proses\",\n          \"hint\": \"Pemohon memperbaiki berkas dan masuk kembali ke awal.\",\n          \"actors\": [],\n          \"flow\": [\n            {\n              \"kind\": \"task\",\n              \"id\": \"t_kembalikan_berkas_q2\",\n              \"name\": \"Mengembalikan Berkas kepada Pemohon\",\n              \"actorId\": \"a_account_officer\",\n              \"sourceRefs\": [\"R2\"],\n              \"task\": {\n                \"taskType\": \"user\",\n                \"inputs\": [\n                  {\n                    \"name\": \"daftar_kekurangan_q2\",\n                    \"label\": \"Daftar Kekurangan\",\n                    \"type\": \"longtext\",\n                    \"required\": true,\n                    \"options\": null,\n                    \"currency\": false,\n                    \"sourceRefs\": [\"R2\"]\n                  }\n                ],\n                \"sla\": \"1 jam\",\n                \"marker\": null,\n                \"collection\": null\n              },\n              \"event\": null,\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            },\n            {\n              \"kind\": \"end\",\n              \"id\": \"e_berkas_dikembalikan_q2\",\n              \"name\": \"Berkas Dikembalikan\",\n              \"actorId\": null,\n              \"sourceRefs\": [\"R2\"],\n              \"task\": null,\n              \"event\": {\n                \"mode\": \"throw\",\n                \"def\": {\n                  \"trigger\": \"message\",\n                  \"triggers\": [\"message\"],\n                  \"timer\": null,\n                  \"condition\": null,\n                  \"code\": null\n                },\n                \"linkName\": null\n              },\n              \"gatewayType\": null,\n              \"sub\": null,\n              \"questionId\": null\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
+   "wire": {
+    "flow": [
+     {
+      "id": "t_menerima_permohonan",
+      "sub": null,
+      "kind": "task",
+      "name": "Menerima Permohonan Kredit dan Mencatat Data di LOS",
+      "task": {
+       "sla": "30 menit",
+       "inputs": [
+        {
+         "name": "nama_pemohon",
+         "type": "text",
+         "label": "Nama Pemohon",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "nik",
+         "type": "text",
+         "label": "NIK",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "nama_usaha",
+         "type": "text",
+         "label": "Nama Usaha",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "sektor_usaha",
+         "type": "select",
+         "label": "Sektor Usaha",
+         "options": [
+          "perdagangan",
+          "kuliner",
+          "jasa",
+          "pertanian"
+         ],
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "plafon_diajukan",
+         "type": "number",
+         "label": "Plafon yang Dijelaskan (Rp)",
+         "options": null,
+         "currency": true,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "tenor",
+         "type": "number",
+         "label": "Tenor (bulan)",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        },
+        {
+         "name": "tujuan_penggunaan_dana",
+         "type": "longtext",
+         "label": "Tujuan Penggunaan Dana",
+         "options": null,
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R1"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_account_officer",
+      "questionId": null,
+      "sourceRefs": [
+       "R1"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "t_periksa_kelengkapan",
+      "sub": null,
+      "kind": "task",
+      "name": "Memeriksa Kelengkapan Berkas Permohonan",
+      "task": {
+       "sla": "1 jam",
+       "inputs": [
+        {
+         "name": "berkas_lengkap",
+         "type": "select",
+         "label": "Berkas Lengkap?",
+         "options": [
+          "ya",
+          "tidak"
+         ],
+         "currency": false,
+         "required": true,
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "marker": null,
+       "taskType": "user",
+       "collection": null
+      },
+      "event": null,
+      "actorId": "a_account_officer",
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": null
+     },
+     {
+      "id": "g_berkas_lengkap",
+      "sub": null,
+      "kind": "gateway",
+      "name": "Berkas Lengkap?",
+      "task": null,
+      "event": null,
+      "actorId": null,
+      "branches": [
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_periksa_slik",
+          "sub": null,
+          "kind": "task",
+          "name": "Memeriksa Riwayat Kredit via SLIK dan Menghitung Skor Kredit",
+          "task": {
+           "sla": "2 jam",
+           "inputs": [
+            {
+             "name": "hasil_slik",
+             "type": "text",
+             "label": "Hasil SLIK",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R3"
+             ]
+            },
+            {
+             "name": "skor_kredit",
+             "type": "number",
+             "label": "Skor Kredit Internal",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R3"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_analis_kredit",
+          "questionId": null,
+          "sourceRefs": [
+           "R3"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_kunjungan_usaha",
+          "sub": null,
+          "kind": "task",
+          "name": "Melakukan Kunjungan ke Lokasi Usaha dan Menyusun Memorandum Usulan Kredit",
+          "task": {
+           "sla": "1 hari kerja",
+           "inputs": [
+            {
+             "name": "laporan_kunjungan",
+             "type": "longtext",
+             "label": "Laporan Kunjungan Usaha",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R4"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_account_officer",
+          "questionId": null,
+          "sourceRefs": [
+           "R4"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_penilaian_agunan",
+          "sub": null,
+          "kind": "task",
+          "name": "Menilai Agunan dan Menentukan Jenis Pengikatan",
+          "task": {
+           "sla": "1 hari kerja",
+           "inputs": [
+            {
+             "name": "nilai_pasar_agunan",
+             "type": "number",
+             "label": "Nilai Pasar Agunan (Rp)",
+             "options": null,
+             "currency": true,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            },
+            {
+             "name": "nilai_likuidasi_agunan",
+             "type": "number",
+             "label": "Nilai Likuidasi Agunan (Rp)",
+             "options": null,
+             "currency": true,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            },
+            {
+             "name": "jenis_pengikatan",
+             "type": "select",
+             "label": "Jenis Pengikatan",
+             "options": [
+              "SHM",
+              "BPKB",
+              "Deposito"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R5"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_analis_kredit",
+          "questionId": null,
+          "sourceRefs": [
+           "R5"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_analisis_kelayakan",
+          "sub": null,
+          "kind": "task",
+          "name": "Melakukan Analisis Kelayakan Kredit dan Menyusun Nota Analisis Kredit",
+          "task": {
+           "sla": "1 hari kerja",
+           "inputs": [
+            {
+             "name": "rekomendasi_analis",
+             "type": "select",
+             "label": "Rekomendasi Analis",
+             "options": [
+              "layak",
+              "tidak layak"
+             ],
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R6"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_analis_kredit",
+          "questionId": null,
+          "sourceRefs": [
+           "R6"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "t_tentukan_pemutus",
+          "sub": null,
+          "kind": "task",
+          "name": "Menentukan Pejabat Pemutus dan Meneruskan Berkas",
+          "task": {
+           "sla": "30 menit",
+           "inputs": [
+            {
+             "name": "plafon_diajukan",
+             "type": "number",
+             "label": "Plafon yang Dijelaskan (Rp)",
+             "options": null,
+             "currency": true,
+             "required": true,
+             "sourceRefs": [
+              "R7"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_analis_kredit",
+          "questionId": null,
+          "sourceRefs": [
+           "R7"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "g_plafon_pemutus",
+          "sub": null,
+          "kind": "gateway",
+          "name": "Plafon ≤ Rp500.000.000?",
+          "task": null,
+          "event": null,
+          "actorId": null,
+          "branches": [
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_putus_kepala_cabang",
+              "sub": null,
+              "kind": "task",
+              "name": "Memutus Permohonan Kredit (Plafon ≤ Rp500.000.000)",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "keputusan_kredit",
+                 "type": "select",
+                 "label": "Keputusan Kredit",
+                 "options": [
+                  "disetujui",
+                  "ditolak"
+                 ],
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R8"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_kepala_cabang",
+              "questionId": null,
+              "sourceRefs": [
+               "R8"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Ya",
+            "condition": {
+             "op": "le",
+             "field": "plafon_diajukan",
+             "value": "500000000"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R8"
+            ]
+           },
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_putus_komite_kredit",
+              "sub": null,
+              "kind": "task",
+              "name": "Memutus Permohonan Kredit dalam Rapat Komite Kredit (Plafon > Rp500.000.000)",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "keputusan_komite",
+                 "type": "select",
+                 "label": "Keputusan Komite Kredit",
+                 "options": [
+                  "disetujui",
+                  "ditolak"
+                 ],
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R9"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_komite_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R9"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Tidak",
+            "condition": {
+             "op": "gt",
+             "field": "plafon_diajukan",
+             "value": "500000000"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R9"
+            ]
+           }
+          ],
+          "questionId": null,
+          "sourceRefs": [
+           "R7",
+           "R8",
+           "R9"
+          ],
+          "gatewayType": "xor"
+         },
+         {
+          "id": "g_keputusan",
+          "sub": null,
+          "kind": "gateway",
+          "name": "Keputusan Kredit?",
+          "task": null,
+          "event": null,
+          "actorId": null,
+          "branches": [
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_terbitkan_sppk",
+              "sub": null,
+              "kind": "task",
+              "name": "Menerbitkan Surat Persetujuan Pemberian Kredit (SPPK) dan Menyiapkan Perjanjian Kredit",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "sppk_diterbitkan",
+                 "type": "date",
+                 "label": "SPPK Diterbitkan",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R10"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_admin_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R10"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_akad_kredit",
+              "sub": null,
+              "kind": "task",
+              "name": "Melaksanakan Akad Kredit dan Pengikatan Agunan",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "akta_pengikatan_ditandatangani",
+                 "type": "date",
+                 "label": "Akta Pengikatan Ditandatangani",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R11"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_admin_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R11"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_pencairan_kredit",
+              "sub": null,
+              "kind": "task",
+              "name": "Melakukan Pencairan Kredit dan Mencatat di Core Banking System",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "tanggal_pencairan",
+                 "type": "date",
+                 "label": "Tanggal Pencairan",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R12"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_admin_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R12"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_arsip_kredit",
+              "sub": null,
+              "kind": "task",
+              "name": "Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [
+                {
+                 "name": "status_selesai",
+                 "type": "select",
+                 "label": "Status Selesai",
+                 "options": [
+                  "disetujui",
+                  "ditolak"
+                 ],
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R14"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_admin_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "e_selesai_disetujui",
+              "sub": null,
+              "kind": "end",
+              "name": "Kredit Disetujui dan Dicairkan",
+              "task": null,
+              "event": {
+               "def": {
+                "code": null,
+                "timer": null,
+                "trigger": "none",
+                "triggers": [
+                 "none"
+                ],
+                "condition": null
+               },
+               "mode": "throw",
+               "linkName": null
+              },
+              "actorId": null,
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Disetujui",
+            "condition": {
+             "op": "eq",
+             "field": "keputusan_kredit",
+             "value": "disetujui"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R10"
+            ]
+           },
+           {
+            "next": null,
+            "path": [
+             {
+              "id": "t_sampaikan_penolakan",
+              "sub": null,
+              "kind": "task",
+              "name": "Menyampaikan Surat Penolakan Kredit kepada Pemohon",
+              "task": {
+               "sla": "1 hari kerja",
+               "inputs": [
+                {
+                 "name": "alasan_penolakan",
+                 "type": "longtext",
+                 "label": "Alasan Penolakan",
+                 "options": null,
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R13"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_account_officer",
+              "questionId": null,
+              "sourceRefs": [
+               "R13"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "t_arsip_ditolak",
+              "sub": null,
+              "kind": "task",
+              "name": "Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS",
+              "task": {
+               "sla": "30 menit",
+               "inputs": [
+                {
+                 "name": "status_selesai",
+                 "type": "select",
+                 "label": "Status Selesai",
+                 "options": [
+                  "disetujui",
+                  "ditolak"
+                 ],
+                 "currency": false,
+                 "required": true,
+                 "sourceRefs": [
+                  "R14"
+                 ]
+                }
+               ],
+               "marker": null,
+               "taskType": "user",
+               "collection": null
+              },
+              "event": null,
+              "actorId": "a_admin_kredit",
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             },
+             {
+              "id": "e_selesai_ditolak",
+              "sub": null,
+              "kind": "end",
+              "name": "Kredit Ditolak",
+              "task": null,
+              "event": {
+               "def": {
+                "code": null,
+                "timer": null,
+                "trigger": "none",
+                "triggers": [
+                 "none"
+                ],
+                "condition": null
+               },
+               "mode": "throw",
+               "linkName": null
+              },
+              "actorId": null,
+              "questionId": null,
+              "sourceRefs": [
+               "R14"
+              ],
+              "gatewayType": null
+             }
+            ],
+            "label": "Ditolak",
+            "condition": {
+             "op": "eq",
+             "field": "keputusan_kredit",
+             "value": "ditolak"
+            },
+            "isDefault": false,
+            "sourceRefs": [
+             "R13"
+            ]
+           }
+          ],
+          "questionId": null,
+          "sourceRefs": [
+           "R8",
+           "R9",
+           "R10",
+           "R13"
+          ],
+          "gatewayType": "xor"
+         }
+        ],
+        "label": "Ya",
+        "condition": {
+         "op": "eq",
+         "field": "berkas_lengkap",
+         "value": "ya"
+        },
+        "isDefault": false,
+        "sourceRefs": [
+         "R2"
+        ]
+       },
+       {
+        "next": null,
+        "path": [
+         {
+          "id": "t_kembalikan_berkas",
+          "sub": null,
+          "kind": "task",
+          "name": "Mengembalikan Berkas kepada Pemohon",
+          "task": {
+           "sla": "1 jam",
+           "inputs": [
+            {
+             "name": "daftar_kekurangan",
+             "type": "longtext",
+             "label": "Daftar Kekurangan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R2"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_account_officer",
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_berkas_dikembalikan",
+          "sub": null,
+          "kind": "end",
+          "name": "Berkas Dikembalikan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "label": "Tidak",
+        "condition": null,
+        "isDefault": true,
+        "sourceRefs": [
+         "R2"
+        ]
+       }
+      ],
+      "questionId": null,
+      "sourceRefs": [
+       "R2"
+      ],
+      "gatewayType": "xor"
+     }
+    ],
+    "name": "Persetujuan Kredit Modal Kerja UMKM",
+    "start": {
+     "id": "e_start",
+     "def": {
+      "code": null,
+      "timer": null,
+      "trigger": "message",
+      "triggers": [
+       "message"
+      ],
+      "condition": null
+     },
+     "name": "Permohonan Kredit Diterima",
+     "inputs": null,
+     "actorId": "a_pemohon",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    "actors": [
+     {
+      "id": "a_pemohon",
+      "name": "Pemohon",
+      "orgRole": null,
+      "external": true,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R1",
+       "R2",
+       "R13"
+      ],
+      "matchReason": null
+     },
+     {
+      "id": "a_account_officer",
+      "name": "Account Officer",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R1",
+       "R2",
+       "R4",
+       "R13"
+      ],
+      "matchReason": "Tidak ada jabatan 'Account Officer' dalam daftar struktur organisasi yang diberikan."
+     },
+     {
+      "id": "a_analis_kredit",
+      "name": "Analis Kredit",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R3",
+       "R5",
+       "R6",
+       "R7"
+      ],
+      "matchReason": "Tidak ada jabatan 'Analis Kredit' dalam daftar struktur organisasi yang diberikan."
+     },
+     {
+      "id": "a_kepala_cabang",
+      "name": "Kepala Cabang",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R8"
+      ],
+      "matchReason": "Tidak ada jabatan 'Kepala Cabang' dalam daftar struktur organisasi yang diberikan."
+     },
+     {
+      "id": "a_komite_kredit",
+      "name": "Komite Kredit",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R9"
+      ],
+      "matchReason": "Tidak ada jabatan 'Komite Kredit' dalam daftar struktur organisasi yang diberikan."
+     },
+     {
+      "id": "a_admin_kredit",
+      "name": "Admin Kredit",
+      "orgRole": null,
+      "external": false,
+      "parentId": null,
+      "matchScore": null,
+      "sourceRefs": [
+       "R10",
+       "R11",
+       "R12",
+       "R14"
+      ],
+      "matchReason": "Tidak ada jabatan 'Admin Kredit' dalam daftar struktur organisasi yang diberikan."
+     }
+    ],
+    "questions": [
+     {
+      "id": "q1",
+      "why": "SOP R2 menyebutkan berkas dikembalikan, tetapi tidak disebutkan apakah proses berhenti atau kembali ke langkah awal.",
+      "text": "Apa yang dilakukan bila berkas tidak lengkap?",
+      "aboutId": "t_periksa_kelengkapan",
+      "options": [
+       {
+        "id": "opt_q1_1",
+        "flow": [
+         {
+          "id": "t_kembalikan_berkas_q1",
+          "sub": null,
+          "kind": "task",
+          "name": "Mengembalikan Berkas kepada Pemohon",
+          "task": {
+           "sla": "1 jam",
+           "inputs": [
+            {
+             "name": "daftar_kekurangan_q1",
+             "type": "longtext",
+             "label": "Daftar Kekurangan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R2"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_account_officer",
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_berkas_dikembalikan_q1",
+          "sub": null,
+          "kind": "end",
+          "name": "Berkas Dikembalikan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pemohon memperbaiki berkas di luar sistem.",
+        "label": "Berkas dikembalikan dan proses berhenti",
+        "actors": []
+       },
+       {
+        "id": "opt_q1_2",
+        "flow": [
+         {
+          "id": "t_kembalikan_berkas_q2",
+          "sub": null,
+          "kind": "task",
+          "name": "Mengembalikan Berkas kepada Pemohon",
+          "task": {
+           "sla": "1 jam",
+           "inputs": [
+            {
+             "name": "daftar_kekurangan_q2",
+             "type": "longtext",
+             "label": "Daftar Kekurangan",
+             "options": null,
+             "currency": false,
+             "required": true,
+             "sourceRefs": [
+              "R2"
+             ]
+            }
+           ],
+           "marker": null,
+           "taskType": "user",
+           "collection": null
+          },
+          "event": null,
+          "actorId": "a_account_officer",
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         },
+         {
+          "id": "e_berkas_dikembalikan_q2",
+          "sub": null,
+          "kind": "end",
+          "name": "Berkas Dikembalikan",
+          "task": null,
+          "event": {
+           "def": {
+            "code": null,
+            "timer": null,
+            "trigger": "message",
+            "triggers": [
+             "message"
+            ],
+            "condition": null
+           },
+           "mode": "throw",
+           "linkName": null
+          },
+          "actorId": null,
+          "questionId": null,
+          "sourceRefs": [
+           "R2"
+          ],
+          "gatewayType": null
+         }
+        ],
+        "hint": "Pemohon memperbaiki berkas dan masuk kembali ke awal.",
+        "label": "Berkas dikembalikan dan pemohon mengulang proses",
+        "actors": []
+       }
+      ],
+      "sourceRefs": [
+       "R2"
+      ]
+     }
+    ]
+   }
+  },
+  "kind": "sop-ap",
+  "draft": {
+   "flow": [
+    {
+     "id": "t_menerima_permohonan",
+     "sla": "30 menit",
+     "kind": "task",
+     "name": "Menerima Permohonan Kredit dan Mencatat Data di LOS",
+     "inputs": [
+      {
+       "name": "nama_pemohon",
+       "type": "text",
+       "label": "Nama Pemohon",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "nik",
+       "type": "text",
+       "label": "NIK",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "nama_usaha",
+       "type": "text",
+       "label": "Nama Usaha",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "sektor_usaha",
+       "type": "select",
+       "label": "Sektor Usaha",
+       "options": [
+        "perdagangan",
+        "kuliner",
+        "jasa",
+        "pertanian"
+       ],
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "plafon_diajukan",
+       "type": "number",
+       "label": "Plafon yang Dijelaskan (Rp)",
+       "currency": true,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "tenor",
+       "type": "number",
+       "label": "Tenor (bulan)",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      },
+      {
+       "name": "tujuan_penggunaan_dana",
+       "type": "longtext",
+       "label": "Tujuan Penggunaan Dana",
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R1"
+       ]
+      }
+     ],
+     "actorId": "a_account_officer",
+     "taskType": "user",
+     "sourceRefs": [
+      "R1"
+     ]
+    },
+    {
+     "id": "t_periksa_kelengkapan",
+     "sla": "1 jam",
+     "kind": "task",
+     "name": "Memeriksa Kelengkapan Berkas Permohonan",
+     "inputs": [
+      {
+       "name": "berkas_lengkap",
+       "type": "select",
+       "label": "Berkas Lengkap?",
+       "options": [
+        "ya",
+        "tidak"
+       ],
+       "currency": false,
+       "required": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "actorId": "a_account_officer",
+     "taskType": "user",
+     "sourceRefs": [
+      "R2"
+     ]
+    },
+    {
+     "id": "g_berkas_lengkap",
+     "kind": "gateway",
+     "name": "Berkas Lengkap?",
+     "branches": [
+      {
+       "path": [
+        {
+         "id": "t_periksa_slik",
+         "sla": "2 jam",
+         "kind": "task",
+         "name": "Memeriksa Riwayat Kredit via SLIK dan Menghitung Skor Kredit",
+         "inputs": [
+          {
+           "name": "hasil_slik",
+           "type": "text",
+           "label": "Hasil SLIK",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R3"
+           ]
+          },
+          {
+           "name": "skor_kredit",
+           "type": "number",
+           "label": "Skor Kredit Internal",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R3"
+           ]
+          }
+         ],
+         "actorId": "a_analis_kredit",
+         "taskType": "user",
+         "sourceRefs": [
+          "R3"
+         ]
+        },
+        {
+         "id": "t_kunjungan_usaha",
+         "sla": "1 hari kerja",
+         "kind": "task",
+         "name": "Melakukan Kunjungan ke Lokasi Usaha dan Menyusun Memorandum Usulan Kredit",
+         "inputs": [
+          {
+           "name": "laporan_kunjungan",
+           "type": "longtext",
+           "label": "Laporan Kunjungan Usaha",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R4"
+           ]
+          }
+         ],
+         "actorId": "a_account_officer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R4"
+         ]
+        },
+        {
+         "id": "t_penilaian_agunan",
+         "sla": "1 hari kerja",
+         "kind": "task",
+         "name": "Menilai Agunan dan Menentukan Jenis Pengikatan",
+         "inputs": [
+          {
+           "name": "nilai_pasar_agunan",
+           "type": "number",
+           "label": "Nilai Pasar Agunan (Rp)",
+           "currency": true,
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          },
+          {
+           "name": "nilai_likuidasi_agunan",
+           "type": "number",
+           "label": "Nilai Likuidasi Agunan (Rp)",
+           "currency": true,
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          },
+          {
+           "name": "jenis_pengikatan",
+           "type": "select",
+           "label": "Jenis Pengikatan",
+           "options": [
+            "SHM",
+            "BPKB",
+            "Deposito"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R5"
+           ]
+          }
+         ],
+         "actorId": "a_analis_kredit",
+         "taskType": "user",
+         "sourceRefs": [
+          "R5"
+         ]
+        },
+        {
+         "id": "t_analisis_kelayakan",
+         "sla": "1 hari kerja",
+         "kind": "task",
+         "name": "Melakukan Analisis Kelayakan Kredit dan Menyusun Nota Analisis Kredit",
+         "inputs": [
+          {
+           "name": "rekomendasi_analis",
+           "type": "select",
+           "label": "Rekomendasi Analis",
+           "options": [
+            "layak",
+            "tidak layak"
+           ],
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R6"
+           ]
+          }
+         ],
+         "actorId": "a_analis_kredit",
+         "taskType": "user",
+         "sourceRefs": [
+          "R6"
+         ]
+        },
+        {
+         "id": "t_tentukan_pemutus",
+         "sla": "30 menit",
+         "kind": "task",
+         "name": "Menentukan Pejabat Pemutus dan Meneruskan Berkas",
+         "inputs": [
+          {
+           "name": "plafon_diajukan",
+           "type": "number",
+           "label": "Plafon yang Dijelaskan (Rp)",
+           "currency": true,
+           "required": true,
+           "sourceRefs": [
+            "R7"
+           ]
+          }
+         ],
+         "actorId": "a_analis_kredit",
+         "taskType": "user",
+         "sourceRefs": [
+          "R7"
+         ]
+        },
+        {
+         "id": "g_plafon_pemutus",
+         "kind": "gateway",
+         "name": "Plafon ≤ Rp500.000.000?",
+         "branches": [
+          {
+           "path": [
+            {
+             "id": "t_putus_kepala_cabang",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Memutus Permohonan Kredit (Plafon ≤ Rp500.000.000)",
+             "inputs": [
+              {
+               "name": "keputusan_kredit",
+               "type": "select",
+               "label": "Keputusan Kredit",
+               "options": [
+                "disetujui",
+                "ditolak"
+               ],
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R8"
+               ]
+              }
+             ],
+             "actorId": "a_kepala_cabang",
+             "taskType": "user",
+             "sourceRefs": [
+              "R8"
+             ]
+            }
+           ],
+           "label": "Ya",
+           "condition": {
+            "op": "le",
+            "field": "plafon_diajukan",
+            "value": 500000000
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R8"
+           ]
+          },
+          {
+           "path": [
+            {
+             "id": "t_putus_komite_kredit",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Memutus Permohonan Kredit dalam Rapat Komite Kredit (Plafon > Rp500.000.000)",
+             "inputs": [
+              {
+               "name": "keputusan_komite",
+               "type": "select",
+               "label": "Keputusan Komite Kredit",
+               "options": [
+                "disetujui",
+                "ditolak"
+               ],
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R9"
+               ]
+              }
+             ],
+             "actorId": "a_komite_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R9"
+             ]
+            }
+           ],
+           "label": "Tidak",
+           "condition": {
+            "op": "gt",
+            "field": "plafon_diajukan",
+            "value": 500000000
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R9"
+           ]
+          }
+         ],
+         "sourceRefs": [
+          "R7",
+          "R8",
+          "R9"
+         ],
+         "gatewayType": "xor"
+        },
+        {
+         "id": "g_keputusan",
+         "kind": "gateway",
+         "name": "Keputusan Kredit?",
+         "branches": [
+          {
+           "path": [
+            {
+             "id": "t_terbitkan_sppk",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Menerbitkan Surat Persetujuan Pemberian Kredit (SPPK) dan Menyiapkan Perjanjian Kredit",
+             "inputs": [
+              {
+               "name": "sppk_diterbitkan",
+               "type": "date",
+               "label": "SPPK Diterbitkan",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R10"
+               ]
+              }
+             ],
+             "actorId": "a_admin_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R10"
+             ]
+            },
+            {
+             "id": "t_akad_kredit",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Melaksanakan Akad Kredit dan Pengikatan Agunan",
+             "inputs": [
+              {
+               "name": "akta_pengikatan_ditandatangani",
+               "type": "date",
+               "label": "Akta Pengikatan Ditandatangani",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R11"
+               ]
+              }
+             ],
+             "actorId": "a_admin_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R11"
+             ]
+            },
+            {
+             "id": "t_pencairan_kredit",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Melakukan Pencairan Kredit dan Mencatat di Core Banking System",
+             "inputs": [
+              {
+               "name": "tanggal_pencairan",
+               "type": "date",
+               "label": "Tanggal Pencairan",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R12"
+               ]
+              }
+             ],
+             "actorId": "a_admin_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R12"
+             ]
+            },
+            {
+             "id": "t_arsip_kredit",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS",
+             "inputs": [
+              {
+               "name": "status_selesai",
+               "type": "select",
+               "label": "Status Selesai",
+               "options": [
+                "disetujui",
+                "ditolak"
+               ],
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R14"
+               ]
+              }
+             ],
+             "actorId": "a_admin_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R14"
+             ]
+            },
+            {
+             "id": "e_selesai_disetujui",
+             "kind": "end",
+             "mode": "throw",
+             "name": "Kredit Disetujui dan Dicairkan",
+             "trigger": "none",
+             "triggers": [
+              "none"
+             ],
+             "sourceRefs": [
+              "R14"
+             ]
+            }
+           ],
+           "label": "Disetujui",
+           "condition": {
+            "op": "eq",
+            "field": "keputusan_kredit",
+            "value": "disetujui"
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R10"
+           ]
+          },
+          {
+           "path": [
+            {
+             "id": "t_sampaikan_penolakan",
+             "sla": "1 hari kerja",
+             "kind": "task",
+             "name": "Menyampaikan Surat Penolakan Kredit kepada Pemohon",
+             "inputs": [
+              {
+               "name": "alasan_penolakan",
+               "type": "longtext",
+               "label": "Alasan Penolakan",
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R13"
+               ]
+              }
+             ],
+             "actorId": "a_account_officer",
+             "taskType": "user",
+             "sourceRefs": [
+              "R13"
+             ]
+            },
+            {
+             "id": "t_arsip_ditolak",
+             "sla": "30 menit",
+             "kind": "task",
+             "name": "Mengarsipkan Berkas Kredit dan Memperbarui Status di LOS",
+             "inputs": [
+              {
+               "name": "status_selesai",
+               "type": "select",
+               "label": "Status Selesai",
+               "options": [
+                "disetujui",
+                "ditolak"
+               ],
+               "currency": false,
+               "required": true,
+               "sourceRefs": [
+                "R14"
+               ]
+              }
+             ],
+             "actorId": "a_admin_kredit",
+             "taskType": "user",
+             "sourceRefs": [
+              "R14"
+             ]
+            },
+            {
+             "id": "e_selesai_ditolak",
+             "kind": "end",
+             "mode": "throw",
+             "name": "Kredit Ditolak",
+             "trigger": "none",
+             "triggers": [
+              "none"
+             ],
+             "sourceRefs": [
+              "R14"
+             ]
+            }
+           ],
+           "label": "Ditolak",
+           "condition": {
+            "op": "eq",
+            "field": "keputusan_kredit",
+            "value": "ditolak"
+           },
+           "isDefault": false,
+           "sourceRefs": [
+            "R13"
+           ]
+          }
+         ],
+         "sourceRefs": [
+          "R8",
+          "R9",
+          "R10",
+          "R13"
+         ],
+         "gatewayType": "xor"
+        }
+       ],
+       "label": "Ya",
+       "condition": {
+        "op": "eq",
+        "field": "berkas_lengkap",
+        "value": "ya"
+       },
+       "isDefault": false,
+       "sourceRefs": [
+        "R2"
+       ]
+      },
+      {
+       "path": [
+        {
+         "id": "t_kembalikan_berkas",
+         "sla": "1 jam",
+         "kind": "task",
+         "name": "Mengembalikan Berkas kepada Pemohon",
+         "inputs": [
+          {
+           "name": "daftar_kekurangan",
+           "type": "longtext",
+           "label": "Daftar Kekurangan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R2"
+           ]
+          }
+         ],
+         "actorId": "a_account_officer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R2"
+         ]
+        },
+        {
+         "id": "e_berkas_dikembalikan",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Berkas Dikembalikan",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "label": "Tidak",
+       "isDefault": true,
+       "sourceRefs": [
+        "R2"
+       ]
+      }
+     ],
+     "sourceRefs": [
+      "R2"
+     ],
+     "gatewayType": "xor"
+    }
+   ],
+   "name": "Persetujuan Kredit Modal Kerja UMKM",
+   "start": {
+    "id": "e_start",
+    "name": "Permohonan Kredit Diterima",
+    "actorId": "a_pemohon",
+    "trigger": "message",
+    "triggers": [
+     "message"
+    ],
+    "sourceRefs": [
+     "R1"
+    ]
+   },
+   "actors": [
+    {
+     "id": "a_pemohon",
+     "name": "Pemohon",
+     "external": true,
+     "sourceRefs": [
+      "R1",
+      "R2",
+      "R13"
+     ]
+    },
+    {
+     "id": "a_account_officer",
+     "name": "Account Officer",
+     "external": false,
+     "sourceRefs": [
+      "R1",
+      "R2",
+      "R4",
+      "R13"
+     ],
+     "matchReason": "Tidak ada jabatan 'Account Officer' dalam daftar struktur organisasi yang diberikan."
+    },
+    {
+     "id": "a_analis_kredit",
+     "name": "Analis Kredit",
+     "external": false,
+     "sourceRefs": [
+      "R3",
+      "R5",
+      "R6",
+      "R7"
+     ],
+     "matchReason": "Tidak ada jabatan 'Analis Kredit' dalam daftar struktur organisasi yang diberikan."
+    },
+    {
+     "id": "a_kepala_cabang",
+     "name": "Kepala Cabang",
+     "external": false,
+     "sourceRefs": [
+      "R8"
+     ],
+     "matchReason": "Tidak ada jabatan 'Kepala Cabang' dalam daftar struktur organisasi yang diberikan."
+    },
+    {
+     "id": "a_komite_kredit",
+     "name": "Komite Kredit",
+     "external": false,
+     "sourceRefs": [
+      "R9"
+     ],
+     "matchReason": "Tidak ada jabatan 'Komite Kredit' dalam daftar struktur organisasi yang diberikan."
+    },
+    {
+     "id": "a_admin_kredit",
+     "name": "Admin Kredit",
+     "external": false,
+     "sourceRefs": [
+      "R10",
+      "R11",
+      "R12",
+      "R14"
+     ],
+     "matchReason": "Tidak ada jabatan 'Admin Kredit' dalam daftar struktur organisasi yang diberikan."
+    }
+   ],
+   "groups": [],
+   "messages": [],
+   "questions": [
+    {
+     "id": "q1",
+     "why": "SOP R2 menyebutkan berkas dikembalikan, tetapi tidak disebutkan apakah proses berhenti atau kembali ke langkah awal.",
+     "text": "Apa yang dilakukan bila berkas tidak lengkap?",
+     "aboutId": "t_periksa_kelengkapan",
+     "options": [
+      {
+       "id": "opt_q1_1",
+       "flow": [
+        {
+         "id": "t_kembalikan_berkas_q1",
+         "sla": "1 jam",
+         "kind": "task",
+         "name": "Mengembalikan Berkas kepada Pemohon",
+         "inputs": [
+          {
+           "name": "daftar_kekurangan_q1",
+           "type": "longtext",
+           "label": "Daftar Kekurangan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R2"
+           ]
+          }
+         ],
+         "actorId": "a_account_officer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R2"
+         ]
+        },
+        {
+         "id": "e_berkas_dikembalikan_q1",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Berkas Dikembalikan",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "hint": "Pemohon memperbaiki berkas di luar sistem.",
+       "label": "Berkas dikembalikan dan proses berhenti",
+       "actors": []
+      },
+      {
+       "id": "opt_q1_2",
+       "flow": [
+        {
+         "id": "t_kembalikan_berkas_q2",
+         "sla": "1 jam",
+         "kind": "task",
+         "name": "Mengembalikan Berkas kepada Pemohon",
+         "inputs": [
+          {
+           "name": "daftar_kekurangan_q2",
+           "type": "longtext",
+           "label": "Daftar Kekurangan",
+           "currency": false,
+           "required": true,
+           "sourceRefs": [
+            "R2"
+           ]
+          }
+         ],
+         "actorId": "a_account_officer",
+         "taskType": "user",
+         "sourceRefs": [
+          "R2"
+         ]
+        },
+        {
+         "id": "e_berkas_dikembalikan_q2",
+         "kind": "end",
+         "mode": "throw",
+         "name": "Berkas Dikembalikan",
+         "trigger": "message",
+         "triggers": [
+          "message"
+         ],
+         "sourceRefs": [
+          "R2"
+         ]
+        }
+       ],
+       "hint": "Pemohon memperbaiki berkas dan masuk kembali ke awal.",
+       "label": "Berkas dikembalikan dan pemohon mengulang proses",
+       "actors": []
+      }
+     ],
+     "sourceRefs": [
+      "R2"
+     ]
+    }
+   ],
+   "dataStores": [],
+   "annotations": [],
+   "dataObjects": [],
+   "eventSubProcesses": []
+  },
+  "model": "bonsai-27b",
+  "title": "CONTOH FIKTIF untuk demo FlowForge. Bukan dokumen resmi organisasi mana pun.",
+  "errors": [
+   "Start event \"e_start\" dikerjakan aktor eksternal \"a_pemohon\". Pihak eksternal adalah pool black-box; pakai message flow, bukan task di lane."
+  ],
+  "context": "Target waktu layanan: keputusan kredit maksimal 5 hari kerja sejak berkas dinyatakan lengkap (langkah 3–9); pencairan maksimal 2 hari kerja setelah akad.\nPT BANK CONTOH DAERAH\nDivisi Bisnis UMKM — Kantor Cabang\nSTANDAR OPERASIONAL PROSEDUR\n| Nomor SOP | SOP-KRD/BCD/UMKM/012/2026 |\n| Tanggal Pembuatan | 5 Januari 2026 |\n| Tanggal Revisi | 15 Juni 2026 (Revisi 1) |\n| Tanggal Efektif | 1 Juli 2026 |\n| Disahkan oleh | Direktur Bisnis UMKM PT Bank Contoh Daerah |\n| Nama SOP | Persetujuan Kredit Modal Kerja UMKM |\n| Dasar Hukum / Acuan | 1. Undang-Undang Nomor 7 Tahun 1992 tentang Perbankan sebagaimana telah diubah dengan Undang-Undang Nomor 10 Tahun 1998 tentang Perubahan atas Undang-Undang Nomor 7 Tahun 1992 tentang Perbankan;2. Undang-Undang Nomor 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan;3. Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi;4. Peraturan Otoritas Jasa Keuangan Nomor 42/POJK.03/2017 tentang Kewajiban Penyusunan dan Pelaksanaan Kebijakan Perkreditan atau Pembiayaan Bank bagi Bank Umum;5. Peraturan Otoritas Jasa Keuangan Nomor 18/POJK.03/2017 tentang Pelaporan dan Permintaan Informasi Debitur melalui Sistem Layanan Informasi Keuangan beserta perubahannya;6. Peraturan Otoritas Jasa Keuangan Nomor 19 Tahun 2025 tentang Kemudahan Akses Pembiayaan kepada Usaha Mikro, Kecil, dan Menengah;7. Kebijakan Perkreditan PT Bank Contoh Daerah (dokumen internal fiktif). |\n| Kualifikasi Pelaksana | 1. Account Officer: minimal S1, memahami produk kredit UMKM dan analisis usaha mikro/kecil;2. Analis Kredit: minimal S1 Ekonomi/Akuntansi, menguasai analisis 5C dan laporan keuangan UMKM, berwenang mengakses SLIK;3. Kepala Cabang: memiliki Batas Wewenang Memutus Kredit (BWMK) sampai dengan Rp500.000.000;4. Komite Kredit: minimal 3 (tiga) anggota pejabat kredit yang ditetapkan Direksi;5. Admin Kredit: memahami dokumentasi kredit, akad, pengikatan agunan, dan pencairan. |\n| Keterkaitan | 1. SOP Penilaian dan Pengikatan Agunan;2. SOP Permintaan Informasi Debitur melalui SLIK;3. SOP Pemantauan Kredit dan Penagihan;4. SOP Penanganan Pengaduan Nasabah. |\n| Peralatan/Perlengkapan | 1. Loan Origination System (LOS) dan Core Banking System;2. Akses SLIK OJK;3. Formulir Permohonan Kredit, Checklist Kelengkapan Berkas, Memorandum Usulan Kredit, Nota Analisis Kredit;4. Komputer, printer, pemindai, dan kamera untuk kunjungan usaha. |\n| Peringatan | 1. Pejabat pengusul (Account Officer) dan Analis Kredit tidak boleh memutus kredit yang mereka usulkan atau analisis (pemisahan tugas / four-eyes principle);2. Kredit tidak boleh diputus di luar Batas Wewenang Memutus Kredit: plafon ≤ Rp500.000.000 diputus Kepala Cabang; plafon > Rp500.000.000 diputus Komite Kredit;3. Keputusan kredit wajib diberikan paling lama 5 (lima) hari kerja sejak berkas dinyatakan lengkap;4. Bila SOP tidak dilaksanakan, risiko kredit bermasalah, pelanggaran batas wewenang, dan keluhan pemohon akibat keterlambatan layanan meningkat. |\n| Pencatatan dan Pendataan | Data permohonan dicatat di LOS dengan field:- nama pemohon, NIK, nama usaha;- sektor usaha: perdagangan / kuliner / jasa / pertanian;- plafon (Rp) dan tenor (bulan, 6–36);- jenis agunan: SHM / BPKB / deposito, nilai pasar dan nilai likuidasi agunan;- skor kredit internal (0–100) dan kolektibilitas SLIK (1–5);- rekomendasi analis: layak / tidak layak;- keputusan: disetujui / ditolak, pejabat pemutus, tanggal keputusan;- tanggal berkas lengkap, tanggal akad, tanggal pencairan. |",
+  "attempts": 3,
+  "fileName": "sop-persetujuan-kredit-umkm.docx",
+  "identity": [
+   {
+    "label": "PROSEDUR",
+    "value": "PERSETUJUAN KREDIT MODAL KERJA UMKM"
+   }
+  ],
+  "orgRoles": [
+   "Kepala Dinas",
+   "Kepala Subbagian Umum",
+   "Petugas Pelayanan"
+  ],
+  "segments": [
+   {
+    "id": "R1",
+    "text": "Menerima permohonan kredit modal kerja dari pemohon UMKM dan mencatat data permohonan di LOS: sektor usaha, plafon yang diajukan, tenor, dan tujuan penggunaan dana.",
+    "actor": "Account Officer",
+    "waktu": "30 menit",
+    "output": "Formulir permohonan terisi dan tercatat di LOS",
+    "kelengkapan": "Formulir Permohonan Kredit, KTP, NPWP, NIB, catatan/laporan keuangan usaha 6 bulan terakhir, dokumen agunan, surat persetujuan pemeriksaan SLIK"
+   },
+   {
+    "id": "R2",
+    "text": "Memeriksa kelengkapan berkas permohonan. Jika tidak lengkap, berkas dikembalikan kepada pemohon beserta alasan dan daftar kekurangan secara tertulis. Jika lengkap, berkas diteruskan ke Analis Kredit.",
+    "actor": "Account Officer",
+    "waktu": "1 jam",
+    "output": "Checklist kelengkapan; Surat Pengembalian Berkas (jika tidak lengkap)",
+    "kelengkapan": "Checklist Kelengkapan Berkas"
+   },
+   {
+    "id": "R3",
+    "text": "Melakukan pemeriksaan riwayat kredit pemohon melalui SLIK OJK dan menghitung skor kredit internal.",
+    "actor": "Analis Kredit",
+    "waktu": "2 jam",
+    "output": "Hasil SLIK dan skor kredit",
+    "kelengkapan": "Surat persetujuan pemohon untuk permintaan informasi debitur, data identitas pemohon"
+   },
+   {
+    "id": "R4",
+    "text": "Melakukan kunjungan ke lokasi usaha (on the spot), wawancara pemohon, dan menyusun Memorandum Usulan Kredit.",
+    "actor": "Account Officer",
+    "waktu": "1 hari kerja",
+    "output": "Laporan kunjungan usaha dan Memorandum Usulan Kredit",
+    "kelengkapan": "Hasil SLIK, foto lokasi usaha, data omzet"
+   },
+   {
+    "id": "R5",
+    "text": "Menilai agunan: memeriksa keabsahan dokumen, menaksir nilai pasar dan nilai likuidasi, serta menentukan jenis pengikatan.",
+    "actor": "Analis Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Laporan Penilaian Agunan",
+    "kelengkapan": "Dokumen agunan (SHM/BPKB/bilyet deposito), foto agunan"
+   },
+   {
+    "id": "R6",
+    "text": "Melakukan analisis kelayakan kredit (5C: character, capacity, capital, collateral, condition) dan menyusun Nota Analisis Kredit beserta rekomendasi.",
+    "actor": "Analis Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Nota Analisis Kredit dengan rekomendasi layak / tidak layak",
+    "kelengkapan": "Memorandum Usulan Kredit, hasil SLIK, Laporan Penilaian Agunan"
+   },
+   {
+    "id": "R7",
+    "text": "Menentukan pejabat pemutus sesuai Batas Wewenang Memutus Kredit berdasarkan plafon dan meneruskan berkas kepada pemutus.",
+    "actor": "Analis Kredit",
+    "waktu": "30 menit",
+    "output": "Berkas kredit diteruskan ke pemutus",
+    "kelengkapan": "Nota Analisis Kredit, matriks BWMK"
+   },
+   {
+    "id": "R8",
+    "text": "Memutus permohonan kredit dengan plafon ≤ Rp500.000.000.",
+    "actor": "Kepala Cabang",
+    "waktu": "1 hari kerja",
+    "output": "Keputusan kredit: disetujui / ditolak",
+    "kelengkapan": "Nota Analisis Kredit, Memorandum Usulan Kredit, Laporan Penilaian Agunan"
+   },
+   {
+    "id": "R9",
+    "text": "Memutus permohonan kredit dengan plafon > Rp500.000.000 dalam rapat Komite Kredit.",
+    "actor": "Komite Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Notulen dan Keputusan Komite Kredit: disetujui / ditolak",
+    "kelengkapan": "Nota Analisis Kredit, Memorandum Usulan Kredit, Laporan Penilaian Agunan, daftar hadir rapat"
+   },
+   {
+    "id": "R10",
+    "text": "Menerbitkan Surat Persetujuan Pemberian Kredit (SPPK) kepada pemohon dan menyiapkan perjanjian kredit serta dokumen pengikatan agunan.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "SPPK dan draf perjanjian kredit",
+    "kelengkapan": "Keputusan kredit disetujui, dokumen agunan asli"
+   },
+   {
+    "id": "R11",
+    "text": "Melaksanakan akad kredit bersama debitur dan melakukan pengikatan agunan.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Perjanjian kredit dan akta pengikatan agunan yang ditandatangani",
+    "kelengkapan": "SPPK yang ditandatangani, perjanjian kredit, akta pengikatan agunan"
+   },
+   {
+    "id": "R12",
+    "text": "Melakukan pencairan kredit ke rekening debitur dan mencatat fasilitas kredit di Core Banking System.",
+    "actor": "Admin Kredit",
+    "waktu": "1 hari kerja",
+    "output": "Bukti pencairan kredit",
+    "kelengkapan": "Perjanjian kredit, bukti pengikatan agunan, rekening debitur"
+   },
+   {
+    "id": "R13",
+    "text": "Menyampaikan surat penolakan kredit kepada pemohon beserta alasan penolakan.",
+    "actor": "Account Officer",
+    "waktu": "1 hari kerja",
+    "output": "Surat Penolakan Kredit",
+    "kelengkapan": "Hasil SLIK / Nota Analisis Kredit / Keputusan kredit ditolak"
+   },
+   {
+    "id": "R14",
+    "text": "Mengarsipkan seluruh berkas kredit dan memperbarui status permohonan di LOS.",
+    "actor": "Admin Kredit",
+    "waktu": "30 menit",
+    "output": "Berkas kredit terarsip; status permohonan selesai",
+    "kelengkapan": "Seluruh dokumen permohonan dan keputusan"
+   }
+  ],
+  "kindLabel": "Tabel SOP AP",
+  "questions": [
+   {
+    "id": "q1",
+    "why": "SOP R2 menyebutkan berkas dikembalikan, tetapi tidak disebutkan apakah proses berhenti atau kembali ke langkah awal.",
+    "refs": [
+     "R2"
+    ],
+    "text": "Apa yang dilakukan bila berkas tidak lengkap?",
+    "about": "t_periksa_kelengkapan",
+    "options": [
+     {
+      "id": "opt_q1_1",
+      "hint": "Pemohon memperbaiki berkas di luar sistem.",
+      "label": "Berkas dikembalikan dan proses berhenti"
+     },
+     {
+      "id": "opt_q1_2",
+      "hint": "Pemohon memperbaiki berkas dan masuk kembali ke awal.",
+      "label": "Berkas dikembalikan dan pemohon mengulang proses"
+     }
+    ]
+   }
+  ],
+  "processName": "Persetujuan Kredit Modal Kerja UMKM"
+ }
+}

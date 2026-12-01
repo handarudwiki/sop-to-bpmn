@@ -130,6 +130,8 @@ model SopDocument {
   extraction Json
   answers    Json     @default("{}")
   decisions  Json     @default("{}")
+  /// Usulan revisi dari Intelijen Keputusan (shared/sop.ts IntelProposal), diputuskan di Antrean keputusan.
+  proposals  Json     @default("[]")
   /// SopSummary (src/lib/sops.ts), dihitung di browser dengan pemeriksa yang sama dengan Review.
   summary    Json
   deployed   Json?

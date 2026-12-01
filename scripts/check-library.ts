@@ -4,7 +4,7 @@ import { DEMO_ORG } from '../src/data/alurkerja'
 import { buildGraph } from '../src/lib/graph'
 import { runControls } from '../src/lib/controls'
 import { computeSummary } from '../src/lib/sops'
-import { statusOf } from '../shared/sop'
+import { gatesOf, GATE_NAMES, statusOf } from '../shared/sop'
 import { cites, IMPACT_RULES } from '../src/data/portfolio'
 
 const s = scenarios.find((x) => x.id === 'sop-ap')!
@@ -30,6 +30,15 @@ const k = computeSummary(kredit, buildGraph(kredit, kAnswers), kAnswers, {}, DEM
 assert.ok(k.findings.length > 0, 'skenario kredit punya temuan pemisahan tugas')
 assert.equal(k.gates[2], 'warn')
 assert.ok(k.findings.every((f) => f.title && f.rule && f.checker))
+assert.equal(fresh.gates.length, 6, 'ringkasan memuat 6 gerbang seperti di Review')
+assert.deepEqual([fresh.gates[3], fresh.gates[4]], ['na', 'na'], 'Kepatuhan dan Efisiensi belum diperiksa')
+const audited = computeSummary(s, g, answers, decisions, DEMO_ORG, undefined, [], { kepatuhan: ['warn', '2 perlu keputusan'], efisiensi: ['ok', 'Tidak ada pemborosan'] })
+assert.deepEqual([audited.gates[3], audited.gates[4]], ['warn', 'ok'])
+assert.equal(audited.gateNotes[3], '2 perlu keputusan')
+assert.equal(GATE_NAMES.length, 6)
+const old = { ...done, gates: ['ok', 'bad', 'warn', 'ok'], gateNotes: ['a', 'b', 'c', 'd'] } as unknown as typeof done
+assert.deepEqual(gatesOf(old).map((x) => x.state), ['ok', 'bad', 'warn', 'na', 'na', 'ok'], 'ringkasan lama (4 gerbang) tetap terbaca')
+assert.equal(statusOf({ ...done, pending: 0, gates: ['ok', 'ok', 'ok', 'na', 'na', 'ok'] }, null), 'siap', 'siap kirim mengikuti tombol Kirim: tidak ada yang menahan')
 assert.ok(cites('Permenpan RB No. 35 Tahun 2012', 'PermenPAN-RB 35/2012'))
 assert.ok(cites('Peraturan Menteri Keuangan Nomor 62 Tahun 2023 tentang Perencanaan Anggaran', 'PMK 62/2023'))
 assert.ok(cites('POJK Nomor 18/POJK.03/2016', 'POJK 18/POJK.03/2016'))

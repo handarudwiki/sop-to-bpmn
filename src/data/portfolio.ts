@@ -1,34 +1,4 @@
-// PROTOTIPE: selain dua baris demo, data contoh. Status peraturan `fakta` dicek di JDIH BPK 30 Nov 2026.
-
-export type GateState = 'ok' | 'warn' | 'bad' | 'na'
-
-export interface PortfolioRow {
-  id: string
-  unit: string
-  name: string
-  gates: [GateState, GateState, GateState, GateState]
-  questions: number
-  findings: string[]
-  basis: string[]
-  rules: string[]
-  status: 'Siap' | 'Draf'
-  live?: string
-}
-
-export const PORTFOLIO_SAMPLE: PortfolioRow[] = [
-  { id: 'c1', unit: 'DPMPTSP', name: 'Izin Praktik Dokter', gates: ['ok', 'ok', 'warn', 'ok'], questions: 0, findings: ['DATA KESEHATAN'], basis: ['Permenkes 2052/2011'], rules: ['permenkes2052', 'permenpan35'], status: 'Draf' },
-  { id: 'c2', unit: 'DPMPTSP', name: 'Izin Praktik Bidan', gates: ['ok', 'ok', 'warn', 'ok'], questions: 1, findings: ['DATA KESEHATAN'], basis: ['Permenkes 2052/2011'], rules: ['permenkes2052', 'permenpan35'], status: 'Draf' },
-  { id: 'c3', unit: 'DPMPTSP', name: 'Izin Praktik Perawat', gates: ['ok', 'ok', 'ok', 'ok'], questions: 0, findings: [], basis: ['Permenkes 2052/2011'], rules: ['permenkes2052', 'permenpan35'], status: 'Siap' },
-  { id: 'c4', unit: 'DPMPTSP', name: 'Izin Reklame', gates: ['ok', 'bad', 'ok', 'na'], questions: 2, findings: [], basis: ['Perda contoh'], rules: ['permenpan35'], status: 'Draf' },
-  { id: 'c5', unit: 'Disdukcapil', name: 'Penerbitan Kartu Keluarga', gates: ['ok', 'ok', 'warn', 'ok'], questions: 0, findings: ['NIK · KK', 'DATA ANAK'], basis: ['UU 24/2013'], rules: ['permenpan35'], status: 'Draf' },
-  { id: 'c6', unit: 'Disdukcapil', name: 'Pelayanan KTP-el', gates: ['ok', 'bad', 'warn', 'na'], questions: 3, findings: ['SATU OPERATOR'], basis: ['UU 24/2013'], rules: ['permenpan35'], status: 'Draf' },
-  { id: 'c7', unit: 'Keuangan', name: 'Pencairan Anggaran (LS)', gates: ['ok', 'ok', 'warn', 'ok'], questions: 0, findings: ['PPK × PPSPM'], basis: ['PMK 62/2023'], rules: ['pmk62', 'permenpan35'], status: 'Draf' },
-  { id: 'c8', unit: 'Keuangan', name: 'Uang Persediaan (GUP/UP)', gates: ['ok', 'ok', 'ok', 'ok'], questions: 0, findings: [], basis: ['PMK 62/2023'], rules: ['pmk62', 'permenpan35'], status: 'Siap' },
-  { id: 'c9', unit: 'Keuangan', name: 'LS Perjalanan Dinas', gates: ['ok', 'bad', 'warn', 'na'], questions: 1, findings: ['MAKER-CHECKER'], basis: ['PMK 62/2023'], rules: ['pmk62', 'permenpan35'], status: 'Draf' },
-  { id: 'c10', unit: 'Pengadaan', name: 'Penyerahan Hasil Pemilihan ke PPK', gates: ['ok', 'ok', 'ok', 'ok'], questions: 0, findings: [], basis: ['Perpres 16/2018'], rules: ['perpres16', 'permenpan35'], status: 'Siap' },
-  { id: 'c11', unit: 'Ortala', name: 'Evaluasi Pemerintah Digital', gates: ['ok', 'ok', 'ok', 'ok'], questions: 0, findings: [], basis: ['PermenPANRB 59/2020'], rules: ['permenpan59', 'permenpan35'], status: 'Siap' },
-  { id: 'c12', unit: 'Kepegawaian', name: 'Kenaikan Pangkat', gates: ['ok', 'ok', 'warn', 'ok'], questions: 0, findings: ['DATA KEPEGAWAIAN'], basis: ['Perwali contoh'], rules: ['permenpan35'], status: 'Draf' },
-]
+// Status peraturan `fact: true` dicek di JDIH BPK 30 Nov 2026; `fact: false` hanya contoh dan tidak dipakai untuk dampak.
 
 export interface ImpactRule {
   id: string

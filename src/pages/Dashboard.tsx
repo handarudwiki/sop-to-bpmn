@@ -6,9 +6,9 @@ import { useAk } from '../lib/ak'
 import { analysisOf, useInsightLog } from '../lib/insights'
 import { domainById } from '@shared/domain'
 import { ago, demoSops, DOT, STATUS_TONE, useSops } from '../lib/sops'
-import { GATE_NAMES, STATUS_LABEL, type SopListItem } from '@shared/sop'
+import { GATE_NAMES, gatesOf, STATUS_LABEL, type SopListItem } from '@shared/sop'
 
-const GATE_COLOR = ['var(--color-accent-strong)', 'var(--color-accent)', 'var(--color-glow-indigo)', 'var(--color-warn)']
+const GATE_COLOR = ['var(--color-accent-strong)', 'var(--color-accent)', 'var(--color-glow-indigo)', 'var(--color-glow-lilac)', 'var(--color-glow-sky)', 'var(--color-warn)']
 
 function Kpi({ label, value, note, icon: Icon, badge, hi }: { label: string; value: ReactNode; note: string; icon: typeof FileText; badge?: string; hi?: boolean }) {
   return (
@@ -31,9 +31,9 @@ function Kpi({ label, value, note, icon: Icon, badge, hi }: { label: string; val
 }
 
 function GateRings({ items }: { items: SopListItem[] }) {
-  const pct = GATE_NAMES.map((_, i) => (items.length ? Math.round((100 * items.filter((s) => s.summary.gates[i] === 'ok').length) / items.length) : 0))
+  const pct = GATE_NAMES.map((_, i) => (items.length ? Math.round((100 * items.filter((s) => gatesOf(s.summary)[i].state === 'ok').length) / items.length) : 0))
   const worst = pct.indexOf(Math.min(...pct))
-  const blocked = items.filter((s) => s.summary.gates[worst] !== 'ok').length
+  const blocked = items.filter((s) => gatesOf(s.summary)[worst].state !== 'ok').length
   return (
     <section className="panel flex flex-col gap-4 p-[22px]" aria-label="Status gerbang">
       <div>
@@ -43,12 +43,12 @@ function GateRings({ items }: { items: SopListItem[] }) {
       <div className="flex items-center gap-5">
         <svg width="168" height="168" viewBox="0 0 168 168" className="shrink-0" role="img" aria-label={GATE_NAMES.map((g, i) => `${g} ${pct[i]}%`).join(', ')}>
           {pct.map((p, i) => {
-            const r = 73 - i * 15
+            const r = 76 - i * 12
             const c = 2 * Math.PI * r
             return (
               <g key={i} transform="rotate(-90 84 84)">
-                <circle cx="84" cy="84" r={r} fill="none" stroke="var(--color-paper-2)" strokeWidth="11" />
-                <circle cx="84" cy="84" r={r} fill="none" stroke={GATE_COLOR[i]} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(c * p) / 100} ${c}`} />
+                <circle cx="84" cy="84" r={r} fill="none" stroke="var(--color-paper-2)" strokeWidth="9" />
+                <circle cx="84" cy="84" r={r} fill="none" stroke={GATE_COLOR[i]} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(c * p) / 100} ${c}`} />
               </g>
             )
           })}
@@ -176,9 +176,9 @@ function ReviewQueue({ items, demo }: { items: SopListItem[]; demo: boolean }) {
                   </td>
                   <td className="max-w-[220px] truncate px-3 py-3 text-ink-2">{demo ? 'SOP contoh' : s.fileName}</td>
                   <td className="px-3 py-3">
-                    <span className="flex gap-1.5" title={GATE_NAMES.map((g, i) => `${g}: ${s.summary.gateNotes[i]}`).join('\n')}>
-                      {s.summary.gates.map((g, i) => (
-                        <span key={i} className={`h-2.5 w-2.5 rounded-full ${DOT[g]}`} />
+                    <span className="flex gap-1.5" title={gatesOf(s.summary).map((g) => `${g.name}: ${g.note}`).join('\n')}>
+                      {gatesOf(s.summary).map((g) => (
+                        <span key={g.name} className={`h-2.5 w-2.5 rounded-full ${DOT[g.state]}`} />
                       ))}
                     </span>
                   </td>

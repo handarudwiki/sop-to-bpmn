@@ -3,27 +3,22 @@ import {
   BookOpen,
   Bot,
   CalendarClock,
-  Database,
-  ClipboardCopy,
-  Download,
-  FileDown,
-  FileUp,
   GitBranch,
   Info,
   Microscope,
   Lock,
   ExternalLink,
-  Compass,
   RotateCcw,
   RefreshCw,
+  Send,
   Scale,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
 } from "lucide-react"
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import AppShell, { PageHeader } from "../components/AppShell"
-import { DOMAINS, domainById, type CardId } from "@shared/domain"
+import { domainById, type CardId } from "@shared/domain"
 import { servicePromise } from "../lib/promise"
 import {
   backtest,
@@ -35,22 +30,16 @@ import {
   type AttrValue,
   type Condition,
   type EventLog,
-  type Rule,
 } from "@shared/insight"
 import { akLoginHref, useAk } from "../lib/ak"
-import { compile, getSopDoc } from "../lib/api"
-import { useSops } from "../lib/sops"
-import { simulateLog } from "../lib/simulate"
+import type { SopListItem } from "@shared/sop"
+import { humanTitle, proposeToSop, useSops } from "../lib/sops"
 import {
   analysisOf,
-  confirmProfile,
   downloadFile,
   loadAkLogs,
-  loadProfile,
-  useProfile,
   setLog,
   toCsv,
-  toDmn,
   useAkLogs,
   useInsightLog,
   type Analysis,
@@ -139,26 +128,54 @@ function Note({
   )
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState<"idle" | "done" | "fail">("idle")
+type ApplyTarget = { sopId: string | null; sops: SopListItem[]; source: string; connected: boolean; real: boolean }
+const ApplyCtx = createContext<ApplyTarget>({ sopId: null, sops: [], source: "", connected: false, real: false })
+
+// Usulan masuk Antrean keputusan SOP tujuan; reviewer memutuskannya di Review.
+function ApplyButton({ kind, title, evidence, change }: { kind: string; title: string; evidence: string; change: string }) {
+  const ctx = useContext(ApplyCtx)
+  const [pick, setPick] = useState("")
+  const [state, setState] = useState<"idle" | "saving" | "error">("idle")
+  const target = ctx.sopId ?? pick
+  if (!ctx.real)
+    return <p className='flex-1 text-[12px] text-muted'>Data contoh: temuan ini ilustrasi, bukan dasar revisi SOP.</p>
+  if (!ctx.connected)
+    return (
+      <a href={akLoginHref()} className='btn btn-line flex-1 justify-center px-3 py-2.5 text-[12.5px] font-bold'>
+        Masuk dengan AlurKerja untuk menerapkan
+      </a>
+    )
+  const apply = async () => {
+    setState("saving")
+    try {
+      await proposeToSop(target, { kind, title, evidence, change, source: ctx.source })
+      window.location.assign(`#/workspace/${target}`)
+    } catch {
+      setState("error")
+    }
+  }
   return (
-    <button
-      onClick={() => {
-        navigator.clipboard
-          .writeText(text)
-          .then(() => setState("done"))
-          .catch(() => setState("fail"))
-          .finally(() => setTimeout(() => setState("idle"), 1800))
-      }}
-      className='btn btn-line flex-1 justify-center px-3 py-2.5 text-[12.5px] font-bold'
-    >
-      <ClipboardCopy size={14} aria-hidden='true' />{" "}
-      {state === "done"
-        ? "Tersalin"
-        : state === "fail"
-          ? "Gagal menyalin"
-          : label}
-    </button>
+    <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
+      {!ctx.sopId && (
+        <select
+          aria-label='SOP tujuan'
+          value={pick}
+          onChange={(e) => setPick(e.target.value)}
+          className='min-w-0 flex-1 rounded-[12px] border border-rule-2 bg-surface px-3 py-2.5 text-[12.5px] font-bold text-ink'
+        >
+          <option value=''>Pilih SOP tujuan…</option>
+          {ctx.sops.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.title}
+            </option>
+          ))}
+        </select>
+      )}
+      <button onClick={() => void apply()} disabled={!target || state === "saving"} className='btn btn-accent flex-1 justify-center px-3 py-2.5 text-[12.5px] font-bold'>
+        <Send size={14} aria-hidden='true' /> {state === "saving" ? "Mengirim ke antrean…" : "Terapkan ke SOP"}
+      </button>
+      {state === "error" && <span className='text-[12px] text-warn-ink'>Gagal menyimpan usulan, coba lagi.</span>}
+    </div>
   )
 }
 
@@ -184,9 +201,8 @@ function CaseList({ ids }: { ids: string[] }) {
 
 const SOURCE_BADGE: Record<string, [string, string]> = {
   alurkerja: ["DATA NYATA", "bg-ok-soft text-ok"],
-  simulasi: ["SIMULASI DARI BPMN", "bg-warn-soft text-warn-ink"],
-  contoh: ["SIMULASI", "bg-warn-soft text-warn-ink"],
-  csv: ["UNGGAHAN", "bg-accent-soft text-accent-strong"],
+  contoh: ["DATA CONTOH", "bg-warn-soft text-warn-ink"],
+  csv: ["UNGGAHAN CSV", "bg-accent-soft text-accent-strong"],
 };
 
 function SourceBar({
@@ -210,25 +226,12 @@ function SourceBar({
   const from = Math.min(...log.cases.map((c) => c.start));
   const to = Math.max(...log.cases.map((c) => c.end));
   const sample = useMemo(() => sampleLog(), []);
-  const lib = useSops(ak.connected);
-  const [sim, setSim] = useState<string | null>(null);
-  const simulateFrom = async (id: string) => {
-    const item = lib.items.find((x) => x.id === id);
-    if (!item) return;
-    setSim(`Membangkitkan log simulasi dari BPMN “${item.title}”…`);
-    try {
-      const doc = await getSopDoc(id);
-      const { graph } = await compile(doc.extraction, doc.answers ?? {});
-      const text = [item.summary.basis.join("; "), ...(doc.extraction.identity ?? []).map((i) => i.value)].join(" ");
-      setLog(simulateLog(graph, item.title, text, [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)));
-      setSim(null);
-    } catch (e) {
-      setSim(`Simulasi gagal: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  };
+  useEffect(() => {
+    if (log.source === "simulasi") setLog(real.logs[0] ?? sample);
+  }, [log, real.logs, sample]);
   const choices = [
     ...real.logs,
-    ...(log.source === "csv" || log.source === "simulasi" ? [log] : []),
+    ...(log.source === "csv" ? [log] : []),
     log.source === "contoh" ? log : sample,
   ];
   const upload = async (f?: File) => {
@@ -245,98 +248,46 @@ function SourceBar({
   };
   const [badge, tone] = SOURCE_BADGE[log.source ?? "csv"] ?? SOURCE_BADGE.csv;
   const finished = log.cases.length;
+  const real0 = real.logs.length;
+  const pickSource = (v: string) => {
+    if (v === "upload") return document.getElementById("log-upload")?.click();
+    setLog(choices[Number(v)]);
+  };
   return (
-    <div className="panel mb-5 space-y-3 p-4">
+    <div className="panel mb-5 space-y-2 p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft">
-          {log.source === "alurkerja" ? (
-            <Database size={18} className="text-accent" aria-hidden="true" />
-          ) : (
-            <FileUp size={18} className="text-accent" aria-hidden="true" />
-          )}
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <label className="sr-only" htmlFor="log-source">
-              Sumber event log
+            <label className="shrink-0 text-[13px] font-bold text-muted" htmlFor="log-source">
+              Proses
             </label>
             <select
               id="log-source"
-              value={choices.indexOf(log)}
-              onChange={(e) => setLog(choices[Number(e.target.value)])}
+              value={String(choices.indexOf(log))}
+              onChange={(e) => pickSource(e.target.value)}
               className="min-w-0 truncate rounded-[9px] border border-rule-2 bg-surface px-2.5 py-1.5 text-[14px] font-bold text-ink"
             >
-              {choices.map((l, i) => (
-                <option key={`${l.source}-${l.name}`} value={i}>
-                  {l.source === "contoh"
-                    ? `Log contoh · ${l.name}`
-                    : l.source === "csv"
-                      ? `Unggahan · ${l.name}`
-                      : l.name}
-                </option>
-              ))}
+              {real0 > 0 && (
+                <optgroup label="Data nyata dari AlurKerja">
+                  {real.logs.map((l, i) => (
+                    <option key={`r-${l.name}`} value={i}>
+                      {l.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Lainnya">
+                {choices.slice(real0).map((l) => (
+                  <option key={`o-${l.source}-${l.name}`} value={choices.indexOf(l)}>
+                    {l.source === "csv" ? `Unggahan · ${l.name}` : `Data contoh · ${l.name}`}
+                  </option>
+                ))}
+                <option value="upload">Unggah log dari sistem lain (CSV)…</option>
+              </optgroup>
             </select>
-            <span
-              className={`shrink-0 rounded-full px-2 py-1 font-mono text-[10.5px] font-semibold ${tone}`}
-            >
-              {badge}
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-[11.5px] text-muted">
-            {finished} kasus ·{" "}
-            {log.cases.reduce((a, c) => a + c.events.length, 0)} event ·{" "}
-            {dateId(from)} – {dateId(to)}
-            {log.source === "contoh" && " · pola sengaja ditanam"}
-            {log.source === "alurkerja" &&
-              real.at &&
-              ` · diperbarui ${rel(now - real.at)} lalu${real.nextAt ? ` · berikutnya dalam ${rel(Math.max(0, real.nextAt - now))}` : ""}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ak.connected && lib.items.length > 0 && (
-            <select
-              aria-label="Simulasikan dari SOP di pustaka"
-              value=""
-              onChange={(e) => e.target.value && void simulateFrom(e.target.value)}
-              className="max-w-[230px] rounded-[12px] border border-rule-2 bg-surface px-3 py-2.5 text-[12.5px] font-bold text-ink"
-            >
-              <option value="">Simulasikan dari SOP…</option>
-              {lib.items.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.title}
-                </option>
-              ))}
-            </select>
-          )}
-          {ak.connected && (
-            <button
-              onClick={() => loadAkLogs(true)}
-              disabled={real.status === "loading"}
-              className="btn btn-line px-3.5 py-2.5 text-[12.5px]"
-            >
-              <RefreshCw
-                size={14}
-                className={real.status === "loading" ? "animate-spin" : ""}
-                aria-hidden="true"
-              />{" "}
-              Perbarui sekarang
-            </button>
-          )}
-          <button
-            onClick={() =>
-              downloadFile(
-                "contoh-event-log-izin-reklame.csv",
-                toCsv(sample),
-                "text/csv",
-              )
-            }
-            className="btn btn-line px-3.5 py-2.5 text-[12.5px]"
-          >
-            <Download size={14} aria-hidden="true" /> Contoh CSV
-          </button>
-          <label className="btn btn-line cursor-pointer px-3.5 py-2.5 text-[12.5px]">
-            <FileUp size={14} aria-hidden="true" /> Unggah event log
+            <span className={`shrink-0 rounded-full px-2 py-1 font-mono text-[10.5px] font-semibold ${tone}`}>{badge}</span>
             <input
+              id="log-upload"
               type="file"
               accept=".csv,text/csv"
               className="sr-only"
@@ -345,26 +296,35 @@ function SourceBar({
                 e.target.value = "";
               }}
             />
-          </label>
+          </div>
+          <p className="mt-1 text-[12px] text-muted">
+            {finished} kasus · {dateId(from)} – {dateId(to)}
+            {log.source === "alurkerja" && real.at && ` · diperbarui ${rel(now - real.at)} lalu`}
+            {log.source === "contoh" && " · pola sengaja ditanam untuk demo"}
+            {" · "}
+            <button onClick={() => downloadFile("contoh-event-log-izin-reklame.csv", toCsv(sample), "text/csv")} className="font-semibold text-accent-strong hover:underline">
+              format CSV
+            </button>
+          </p>
         </div>
+        {ak.connected && (
+          <button
+            onClick={() => loadAkLogs(true)}
+            disabled={real.status === "loading"}
+            title="Ambil ulang riwayat proses dari AlurKerja"
+            className="btn btn-line self-start px-3 py-2.5 text-[12.5px] lg:self-center"
+          >
+            <RefreshCw size={14} className={real.status === "loading" ? "animate-spin" : ""} aria-hidden="true" /> Perbarui data
+          </button>
+        )}
       </div>
-      {sim && (
-        <p role="status" className={`text-[12.5px] ${sim.startsWith("Simulasi gagal") ? "text-warn-ink" : "text-muted"}`}>
-          {sim}
-        </p>
-      )}
-      {log.source === "simulasi" && (
-        <p className="text-[12.5px] text-warn-ink">
-          Log simulasi dibangkitkan dari struktur BPMN SOP ini (pelaksana, langkah, cabang keputusan, SLA, dan pilihan form). Waktu dan keputusannya buatan dengan pola sengaja ditanam; gunakan untuk melihat analisis yang relevan sebelum proses berjalan di AlurKerja.
-        </p>
-      )}
       {!ak.connected ? (
         <p className="text-[12.5px] text-muted">
-          Ini log simulasi.{" "}
+          Ini data contoh.{" "}
           <a href={akLoginHref()} className="font-bold text-accent-strong">
             Masuk dengan AlurKerja
           </a>{" "}
-          untuk menganalisis riwayat proses yang benar-benar berjalan.
+          untuk memakai riwayat proses nyata.
         </p>
       ) : real.status === "loading" ? (
         <p role="status" className="text-[12.5px] text-muted">
@@ -374,29 +334,6 @@ function SourceBar({
         <p role="alert" className="text-[12.5px] text-warn-ink">
           Riwayat proses AlurKerja tidak bisa dibaca: {real.error}
         </p>
-      ) : real.status === "ok" && !real.logs.length ? (
-        <p className="text-[12.5px] text-muted">
-          AlurKerja belum punya instance dengan tugas yang sudah selesai, jadi
-          log simulasi tetap dipakai.
-        </p>
-      ) : log.source === "alurkerja" ? (
-        <>
-          {finished < 15 && (
-            <p className="text-[12.5px] text-muted">
-              Baru {finished} kasus dengan tugas selesai. Aturan tersirat dan
-              konsistensi pemutus butuh sekitar 15 kasus per keputusan; kartu
-              di bawah terisi sendiri seiring instance bertambah.
-            </p>
-          )}
-          {log.cases.every((c) => !Object.keys(c.attrs).length) && (
-            <p className="text-[12.5px] text-muted">
-              Form awal proses ini hanya berisi teks bebas dan berkas, jadi
-              kasus serupa belum bisa dibedakan. Tambahkan isian pilihan
-              (mis. jenis surat dari Master Data) agar aturan keputusan bisa
-              ditambang.
-            </p>
-          )}
-        </>
       ) : null}
     </div>
   );
@@ -649,7 +586,7 @@ function AnomalyCard({ a, log }: { a: Analysis; log: EventLog }) {
                 : `Tidak ada satu pola waktu atau jenis kasus yang menjelaskan sebagian besar keterlambatan ${x.resource}.`}
             </p>
             <div className='flex flex-wrap gap-2'>
-              <CopyButton text={proposal} label='Salin usulan perubahan BPMN' />
+              <ApplyButton kind='Beban pemutus' title={`Keterlambatan menumpuk pada ${x.resource}`} evidence={`${x.resource} terlambat ${x.late} dari ${x.due} tugas (${pct(x.rate)}), ${pct(x.late / Math.max(1, x.totalLate))} dari semua keterlambatan.`} change={proposal} />
               <button
                 onClick={() => setOpen((v) => !v)}
                 className='btn btn-line px-3 py-2.5 text-[12.5px] font-bold'
@@ -715,15 +652,6 @@ function BacktestCard({ a, log }: { a: Analysis; log: EventLog }) {
       op: m.numeric ? "lt" : "eq",
       value: m.numeric ? 10 : (m.values[0] ?? ""),
     }
-  }
-  const rule: Rule = {
-    conditions: when,
-    outcome: "tidak perlu",
-    support: r.matched,
-    confidence: r.matched ? same / r.matched : 0,
-    deciders: {},
-    inSop: false,
-    caseIds: [],
   }
   const rows: [string, number, number, (x: number) => string][] = [
     ["Median selesai", r.medianBefore, r.medianAfter, days],
@@ -878,19 +806,12 @@ function BacktestCard({ a, log }: { a: Analysis; log: EventLog }) {
               ? ` ${r.differ.length} kasus berbeda (${r.differ.slice(0, 6).join(", ")}${r.differ.length > 6 ? "…" : ""}). Tinjau kasus ini sebelum aturan dipakai.`
               : ""}
           </Note>
-          <button
-            onClick={() =>
-              downloadFile(
-                `aturan-${skip.replace(/\W+/g, "-").toLowerCase()}.dmn`,
-                toDmn([rule], skip, `Perlu ${skip}`),
-                "application/xml",
-              )
-            }
-            className='btn btn-accent justify-center py-3 text-[13px] font-bold'
-          >
-            <FileDown size={15} aria-hidden='true' /> Unduh aturan sebagai tabel
-            DMN
-          </button>
+          <ApplyButton
+            kind='Uji aturan'
+            title={`Lewati "${skip}" bila ${when.map(describe).join(" dan ")}`}
+            evidence={`Diuji pada kasus nyata: ${same} dari ${r.matched} kasus yang cocok diputus sama seperti aslinya.`}
+            change={`Ubah SOP: langkah "${skip}" tidak perlu dijalankan bila ${when.map(describe).join(" dan ")}. Tambahkan kondisi ini pada gateway sebelum langkah tersebut.`}
+          />
         </>
       )}
     </Card>
@@ -975,13 +896,11 @@ function DriftCard({ a, log }: { a: Analysis; log: EventLog }) {
           : ""}
       </Note>
       <div className='flex flex-wrap gap-2'>
-        <CopyButton
-          text={question}
-          label='Salin pertanyaan untuk pemilik proses'
-        />
-        <CopyButton
-          text={`Usulan revisi SOP: tetapkan apakah langkah "${d.activity}" wajib untuk semua kasus, atau tuliskan pengecualiannya. Praktik sejak ${dateId(d.changeAt)}: ${pct(d.after)} kasus ${skipping ? "melewati" : "melalui"} langkah ini.`}
-          label='Salin usulan revisi SOP'
+        <ApplyButton
+          kind='Pergeseran dari SOP'
+          title={`Langkah "${d.activity}" ${skipping ? "mulai sering dilewati" : "lebih sering dijalankan"}`}
+          evidence={question}
+          change={`Tetapkan apakah langkah "${d.activity}" wajib untuk semua kasus, atau tuliskan pengecualiannya. Praktik sejak ${dateId(d.changeAt)}: ${pct(d.after)} kasus ${skipping ? "melewati" : "melalui"} langkah ini.`}
         />
       </div>
     </Card>
@@ -1064,22 +983,11 @@ function RulesCard({ a, log }: { a: Analysis; log: EventLog }) {
             </Note>
           )}
           <div className='flex flex-wrap gap-2'>
-            <button
-              onClick={() =>
-                downloadFile(
-                  `aturan-${(a.decision ?? "keputusan").replace(/\W+/g, "-").toLowerCase()}.dmn`,
-                  toDmn(a.rules, a.decision, a.decision ?? "Keputusan"),
-                  "application/xml",
-                )
-              }
-              className='btn btn-accent flex-1 justify-center px-3 py-2.5 text-[12.5px] font-bold'
-            >
-              <FileDown size={14} aria-hidden='true' /> Unduh tabel DMN (
-              {a.rules.length} aturan)
-            </button>
-            <CopyButton
-              text={`Usulan revisi SOP (${a.decision}): tambahkan kriteria "${r.conditions.map(describe).join(" dan ")} → ${r.outcome}". Dasar: ${r.support} kasus, ${pct(r.confidence)} konsisten.`}
-              label='Salin usulan revisi SOP'
+            <ApplyButton
+              kind='Aturan tersirat'
+              title={`Kriteria "${r.conditions.map(describe).join(" dan ")} → ${r.outcome}" belum tertulis di SOP`}
+              evidence={`${r.support} kasus pada keputusan "${a.decision}", ${pct(r.confidence)} konsisten.`}
+              change={`Tambahkan kriteria "${r.conditions.map(describe).join(" dan ")} → ${r.outcome}" pada langkah "${a.decision}" sebagai kondisi gateway atau tabel keputusan.`}
             />
           </div>
         </>
@@ -1231,19 +1139,12 @@ function MemoryCard({ a, log }: { a: Analysis; log: EventLog }) {
               </span>
             </div>
           ))}
-          <button
-            onClick={() =>
-              downloadFile(
-                `kartu-serah-terima-${p.toLowerCase().replace(/\W+/g, "-")}.md`,
-                card(p, rules),
-                "text/markdown",
-              )
-            }
-            className='btn btn-accent w-full justify-center py-2.5 text-[12.5px] font-bold'
-          >
-            <FileDown size={14} aria-hidden='true' /> Unduh kartu serah terima{" "}
-            {p}
-          </button>
+          <ApplyButton
+            kind='Memori institusional'
+            title={`${rules.length} aturan hanya dipakai ${p}`}
+            evidence={`Rekan lain tidak memakai aturan ini; pengetahuannya hilang bila ${p} pindah atau pensiun.`}
+            change={card(p, rules).slice(0, 3800)}
+          />
         </div>
       ))}
       {people.length > 0 && (
@@ -1493,94 +1394,94 @@ function FormalityCard({ a }: { a: Analysis }) {
         ))}
       </div>
       {cand.length > 0 && (
-        <CopyButton
-          label={`Salin usulan untuk ${cand[0].activity}`}
-          text={`Usulan penyederhanaan "${cand[0].activity}": ${pct(cand[0].share)} keputusan "${cand[0].outcome}" dan median kerja ${fmtSec(cand[0].workSec)} pada ${cand[0].n} kasus. Pertimbangkan menggabungkan langkah ini ke langkah sesudahnya atau menjadikannya otomatis dengan syarat yang jelas.`}
+        <ApplyButton
+          kind='Langkah formalitas'
+          title={`Langkah "${cand[0].activity}" hampir selalu "${cand[0].outcome}"`}
+          evidence={`${pct(cand[0].share)} keputusan "${cand[0].outcome}", median kerja ${fmtSec(cand[0].workSec)}, ${cand[0].n} kasus.`}
+          change={`Gabungkan langkah "${cand[0].activity}" ke langkah sesudahnya atau jadikan otomatis dengan syarat yang jelas.`}
         />
       )}
     </Card>
   )
 }
 
-const ROLE_TONE: Record<string, string> = {
-  keputusan: "bg-accent-soft text-accent-strong",
-  alasan: "bg-warn-soft text-warn-ink",
-  atribut: "bg-ok-soft text-ok",
-  catatan: "bg-paper-2 text-ink-2",
+
+type Highlight = { card: CardId; anchor: string; kind: string; title: string; evidence: string; change: string }
+
+// Ringkasan: temuan terkuat per kartu yang datanya cukup, diurutkan menurut lensa domain.
+function highlights(a: Analysis, log: EventLog, order: CardId[]): Highlight[] {
+  const out: Highlight[] = []
+  for (const id of order) {
+    if (id === "rules") {
+      const r = a.rules.find((x) => !x.inSop) ?? a.rules[0]
+      if (r) {
+        const c = r.conditions.map(describe).join(" dan ")
+        out.push({ card: id, anchor: "aturan", kind: "Aturan tersirat", title: `Petugas selalu memutus "${c} → ${r.outcome}", tetapi SOP tidak menuliskannya`, evidence: `${r.support} kasus pada "${a.decision}", ${pct(r.confidence)} konsisten.`, change: `Tambahkan kriteria "${c} → ${r.outcome}" pada langkah "${a.decision}" sebagai kondisi gateway atau tabel keputusan.` })
+      }
+    }
+    if (id === "anomaly" && a.anomaly && a.anomaly.late > 0) {
+      const x = a.anomaly
+      out.push({ card: id, anchor: "anomali", kind: "Beban pemutus", title: `${x.resource} menanggung ${x.late} dari ${x.totalLate} keterlambatan`, evidence: `${pct(x.rate)} tugas ${x.resource} terlambat${x.cause ? `; ${pct(x.cause.exclusive)} tugas yang ${x.cause.label} jatuh ke ${x.resource}` : ""}.`, change: `Tambahkan anggota cadangan pada grup penerima tugas ${x.resource} atau atur rotasi penugasan${x.cause ? ` untuk tugas yang ${x.cause.label}` : ""}.` })
+    }
+    if (id === "drift" && a.drift) {
+      const d = a.drift
+      const skipping = d.after < d.before
+      out.push({ card: id, anchor: "geser", kind: "Pergeseran dari SOP", title: `Sejak ${dateId(d.changeAt)}, "${d.activity}" ${skipping ? "mulai sering dilewati" : "lebih sering dijalankan"}`, evidence: `${pct(d.before)} → ${pct(d.after)} kasus melalui langkah ini.`, change: `Tetapkan apakah langkah "${d.activity}" wajib untuk semua kasus, atau tuliskan pengecualiannya.` })
+    }
+    if (id === "formality") {
+      const f = a.formal.find((x) => x.candidate)
+      if (f) out.push({ card: id, anchor: "formalitas", kind: "Langkah formalitas", title: `"${f.activity}" hampir selalu "${f.outcome}"`, evidence: `${pct(f.share)} dari ${f.n} keputusan, dikerjakan sangat singkat setelah diambil.`, change: `Gabungkan langkah "${f.activity}" ke langkah sesudahnya atau jadikan otomatis dengan syarat yang jelas.` })
+    }
+    if (id === "promise" && log.promise) {
+      const w = servicePromise(log).find((r) => r.late)
+      if (w) out.push({ card: id, anchor: "janji", kind: "Janji layanan", title: `Layanan "${w.value}" ${w.late} kali melewati standar ${w.standardDays} hari kerja`, evidence: `${w.late} dari ${w.n} kasus selesai lebih lama dari janji layanan (median ${w.medianDays} hari).`, change: `Tambahkan pengingat tenggat dan eskalasi untuk layanan "${w.value}" agar selesai dalam ${w.standardDays} hari kerja.` })
+    }
+    if (id === "queue") {
+      const q = [...a.queue].filter((x) => x.claimed && x.queueMin).sort((x, y) => (y.queueMin ?? 0) - (x.queueMin ?? 0))[0]
+      if (q && (q.queueMin ?? 0) > (q.workMin ?? 0)) out.push({ card: id, anchor: "antre", kind: "Waktu antre", title: `Berkas paling lama menunggu di "${q.activity}"`, evidence: `Median menunggu ${mins(q.queueMin)} sebelum diambil, dikerjakan ${mins(q.workMin)}.`, change: `Tetapkan batas waktu pengambilan tugas "${q.activity}" atau penugasan otomatis ke petugas yang tersedia.` })
+    }
+    if (id === "memory" && a.memory.length) {
+      const m = a.memory[0]
+      const n = a.memory.filter((x) => x.resource === m.resource).length
+      out.push({ card: id, anchor: "memori", kind: "Memori institusional", title: `${n} aturan hanya dipakai ${m.resource}`, evidence: `Rekan lain memutus berbeda pada kasus serupa; pengetahuan ini hilang bila ${m.resource} pindah.`, change: `Tuliskan aturan yang dipakai ${m.resource} ke SOP: ${a.memory.filter((x) => x.resource === m.resource).map((x) => `${x.conditions.map(describe).join(" dan ")} → ${x.outcome}`).join("; ")}.` })
+    }
+  }
+  return out.slice(0, 3)
 }
 
-function DomainBar({ a, log, pick, onPick }: { a: Analysis; log: EventLog; pick: string; onPick: (id: string) => void }) {
-  const d = domainById(pick)
-  const p = useProfile(log)
-  const used = p.data?.variables.filter((v) => ROLE_TONE[v.role]) ?? []
-  const ignored = p.data?.variables.filter((v) => !ROLE_TONE[v.role]) ?? []
+function Summary({ a, items }: { a: Analysis; items: Highlight[] }) {
   return (
-    <div className='panel mb-5 flex flex-col gap-3 p-4 lg:flex-row lg:items-start'>
-      <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft'>
-        <Compass size={18} className='text-accent' aria-hidden='true' />
-      </span>
-      <div className='min-w-0 flex-1'>
-        <div className='flex flex-wrap items-center gap-2'>
-          <label htmlFor='lensa' className='text-[13px] font-bold text-ink'>Lensa domain</label>
-          <select id='lensa' value={pick} onChange={(e) => onPick(e.target.value)} className='rounded-[9px] border border-rule-2 bg-surface px-2.5 py-1.5 text-[13px] font-bold text-ink'>
-            {DOMAINS.map((x) => (
-              <option key={x.id} value={x.id}>{x.name}{x.id === a.domain ? " (terdeteksi)" : ""}</option>
-            ))}
-          </select>
-          {d.regs.map((r) => (
-            <a key={r} href='#/kepatuhan' className='rounded-full bg-paper-2 px-2 py-1 font-mono text-[10.5px] font-semibold text-ink-2 hover:bg-accent-soft'>{r}</a>
-          ))}
-        </div>
-        <p className='mt-1 text-[12px] text-muted'>
-          Fokus: {d.concern}.{" "}
-          {pick === a.domain && a.domainHits.length ? `Terdeteksi dari: ${a.domainHits.slice(0, 4).join(", ")}.` : pick !== a.domain ? "Dipilih manual." : "Tidak ada sinyal kuat; memakai lensa bawaan."}
+    <section className='panel mb-5 p-5' aria-label='Ringkasan'>
+      <div className='flex flex-wrap items-baseline justify-between gap-2'>
+        <h2 className='text-[18px] font-extrabold'>Ringkasan</h2>
+        <p className='text-[12.5px] text-muted'>
+          {a.cases} kasus · {dateId(a.from)} – {dateId(a.to)}
         </p>
-        {p.status === "loading" && (
-          <p role='status' className='mt-2 flex items-center gap-2 text-[12px] text-muted'>
-            <Sparkles size={13} className='text-accent' aria-hidden='true' /> LLM lokal sedang memetakan profil proses dari label variabel, contoh nilai, dan company profile…
-          </p>
-        )}
-        {p.status === "error" && <p role='alert' className='mt-2 text-[12px] text-warn-ink'>Profil LLM belum bisa dibuat: {p.error}</p>}
-        {p.data && (
-          <div className='mt-3 space-y-2 rounded-[12px] bg-paper-2 p-3'>
-            <p className='flex flex-wrap items-center gap-2 text-[12.5px] text-ink-2'>
-              <Sparkles size={13} className='text-accent' aria-hidden='true' />
-              <b className='text-ink'>Profil oleh LLM: {domainById(p.data.domain).name}.</b> {p.data.reason}
-            </p>
-            <p className='text-[12px] text-ink-2'>
-              <b>Janji layanan:</b> {p.data.promise}
-            </p>
-            <div className='flex flex-wrap items-center gap-1.5'>
-              {used.map((v) => (
-                <span key={v.name} title={v.meaning} className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${ROLE_TONE[v.role]}`}>
-                  {v.name} · {v.role}
-                </span>
-              ))}
-              {ignored.length > 0 && <span className='text-[11px] text-muted'>diabaikan: {ignored.map((v) => v.name).join(", ")}</span>}
-            </div>
-            <div className='flex flex-wrap items-center gap-2 pt-1'>
-              {p.data.domain !== pick && (
-                <button onClick={() => onPick(p.data!.domain)} className='btn btn-line px-3 py-1.5 text-[12px]'>
-                  Terapkan lensa {domainById(p.data.domain).name}
-                </button>
-              )}
-              {p.confirmed ? (
-                <span className='flex items-center gap-1.5 text-[12px] font-bold text-ok'>
-                  <ShieldCheck size={14} aria-hidden='true' /> Dikonfirmasi pemilik proses
-                </span>
-              ) : (
-                <button onClick={() => confirmProfile(log)} className='btn btn-accent px-3 py-1.5 text-[12px]'>
-                  Konfirmasi profil
-                </button>
-              )}
-              <button onClick={() => loadProfile(log, true)} className='text-[12px] font-semibold text-muted hover:text-ink'>
-                Petakan ulang
-              </button>
-            </div>
-          </div>
-        )}
       </div>
-    </div>
+      {items.length ? (
+        <ol className='mt-3 space-y-3'>
+          {items.map((h, i) => (
+            <li key={h.card} className='flex flex-col gap-3 rounded-[14px] border border-rule p-4 lg:flex-row lg:items-center'>
+              <span className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-extrabold text-accent-strong'>{i + 1}</span>
+              <div className='min-w-0 flex-1'>
+                <p className='text-[14px] font-bold text-ink'>{h.title}</p>
+                <p className='mt-0.5 text-[12.5px] text-muted'>
+                  {h.evidence}{" "}
+                  <button onClick={() => document.getElementById(h.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" })} className='font-semibold text-accent-strong hover:underline'>
+                    Lihat bukti
+                  </button>
+                </p>
+              </div>
+              <div className='flex lg:w-[360px]'>
+                <ApplyButton kind={h.kind} title={h.title} evidence={h.evidence} change={h.change} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className='mt-2 text-[13px] text-muted'>Belum ada pola yang cukup kuat untuk diusulkan sebagai revisi SOP. Analisis yang masih menunggu data tercantum di bawah.</p>
+      )}
+    </section>
   )
 }
 
@@ -1697,85 +1598,16 @@ function AkStrip() {
   )
 }
 
-function report(a: Analysis, log: EventLog): string {
-  const lines = [
-    `# Laporan keputusan: ${log.name}`,
-    "",
-    `${a.cases} kasus, ${dateId(a.from)} – ${dateId(a.to)}. Sumber: ${log.source === "alurkerja" ? "riwayat nyata AlurKerja" : log.source === "simulasi" ? "simulasi dari BPMN (pola sengaja ditanam)" : log.source === "contoh" ? "log contoh" : "unggahan CSV"}. Lensa domain: ${domainById(a.domain).name}.`,
-    "",
-  ]
-  const q = a.needs.queue.ok ? [...a.queue].filter((x) => x.queueMin !== null).sort((x, y) => (y.queueMin ?? 0) - (x.queueMin ?? 0)).slice(0, 3) : []
-  if (q.length)
-    lines.push("## Antre vs dikerjakan (median, dari jejak claim)", ...q.map((x) => `- ${x.activity}: antre ${mins(x.queueMin)}, dikerjakan ${mins(x.workMin)}`), "")
-  const cand = a.formal.filter((f) => f.candidate)
-  if (cand.length)
-    lines.push("## Kandidat langkah formalitas", ...cand.map((f) => `- ${f.activity}: ${pct(f.share)} "${f.outcome}", median kerja ${f.workSec} detik, ${f.n} keputusan`), "")
-  if (a.needs.promise?.ok) {
-    const rows = servicePromise(log)
-    lines.push(`## Janji waktu layanan (${log.promise?.source})`, ...rows.map((r) => `- ${r.value}: median ${String(r.medianDays).replace(".", ",")} dari standar ${r.standardDays} hari kerja; ${r.late} dari ${r.n} kasus terlambat`), "")
-  }
-  if (a.anomaly)
-    lines.push(
-      "## Anomali beban",
-      `${a.anomaly.resource} menanggung ${a.anomaly.late} dari ${a.anomaly.totalLate} keterlambatan (${pct(a.anomaly.rate)} tugasnya terlambat).${a.anomaly.cause ? ` ${a.anomaly.cause.lateWith} keterlambatan terjadi pada tugas yang ${a.anomaly.cause.label}; ${pct(a.anomaly.cause.exclusive)} tugas tersebut ditangani ${a.anomaly.resource}.` : ""}`,
-      "",
-    )
-  if (a.drift)
-    lines.push(
-      "## Pergeseran dari SOP",
-      `Sejak ${dateId(a.drift.changeAt)}, "${a.drift.activity}": ${pct(a.drift.before)} → ${pct(a.drift.after)} kasus${a.drift.newcomers.length ? `, bertepatan dengan masuknya ${a.drift.newcomers.join(", ")}` : ""}.`,
-      "",
-    )
-  if (a.rules.length)
-    lines.push(
-      `## Aturan tersirat (${a.decision})`,
-      ...a.rules.map(
-        (r) =>
-          `- ${r.conditions.map(describe).join(" dan ")} → ${r.outcome}: ${r.support} kasus, ${pct(r.confidence)}${r.inSop ? "" : ", belum tertulis di SOP"}`,
-      ),
-      "",
-    )
-  if (a.memory.length)
-    lines.push(
-      "## Memori institusional",
-      ...a.memory.map(
-        (m) =>
-          `- ${m.resource}: ${m.conditions.map(describe).join(" dan ")} → ${m.outcome} (${m.support} kasus; rekan sama pada ${pct(m.othersRate)})`,
-      ),
-      "",
-    )
-  if (a.consistency)
-    lines.push(
-      "## Konsistensi pemutus",
-      `${pct(a.consistency.agreement)} keputusan sama dengan kasus paling mirip.`,
-      ...a.consistency.people.map(
-        (p) =>
-          `- ${p.resource}: ${pct(p.rate)} ${a.consistency!.approveLabel} (${p.deviation >= 0 ? "+" : ""}${Math.round(p.deviation * 100)} poin dari rekan)`,
-      ),
-      "",
-    )
-  if (a.reasonActivity) {
-    const rs = clusterReasons(log, a.reasonActivity)
-    lines.push(
-      `## Alasan dikembalikan (${a.reasonActivity})`,
-      ...rs.groups
-        .slice(0, 6)
-        .map((g) => `- ${g.label}: ${pct(g.share)} (${g.count} catatan)`),
-      "",
-    )
-  }
-  lines.push(
-    "Dibuat oleh FlowForge. Angka dihitung dari event log; keputusan tetap di tangan pemilik proses.",
-  )
-  return lines.join("\n")
-}
-
 export default function Intelligence() {
   const log = useInsightLog()
   const a = analysisOf(log)
+  const ak = useAk()
+  const lib = useSops(ak.connected)
+  const base = log.name.split(" · ")[0].trim().toLowerCase()
+  const sopId = lib.items.find((x) => (log.key && x.deployed?.processKey === log.key) || humanTitle(x.title).toLowerCase() === base)?.id ?? null
+  const target: ApplyTarget = { sopId, sops: lib.items, source: `${log.name} · ${a.cases} kasus`, connected: ak.connected, real: log.source === "alurkerja" || log.source === "csv" }
   const [errors, setErrors] = useState<string[] | null>(null)
-  const [lens, setLens] = useState<Record<string, string>>({})
-  const pick = lens[log.name] ?? a.domain
+  const pick = a.domain
   const order = domainById(pick).focus
   const ready = order.filter((id) => a.needs[id].ok)
   const locked = order.filter((id) => !a.needs[id].ok)
@@ -1810,22 +1642,9 @@ export default function Intelligence() {
     <AppShell active='intel'>
       <PageHeader
         title='Intelijen Keputusan'
-        subtitle='Pola keputusan dari event log, dijelaskan dengan kalimat SOP, lalu dijadikan saran saat petugas memutus.'
-        actions={
-          <button
-            onClick={() =>
-              downloadFile(
-                "laporan-keputusan.md",
-                report(a, log),
-                "text/markdown",
-              )
-            }
-            className='btn btn-accent'
-          >
-            <FileDown size={15} aria-hidden='true' /> Laporan keputusan
-          </button>
-        }
+        subtitle='Cara petugas benar-benar memutus, dibandingkan dengan SOP. Temuan yang kuat bisa langsung diterapkan sebagai usulan revisi di Antrean keputusan SOP.'
       />
+      <ApplyCtx.Provider value={target}>
       <SourceBar log={log} onError={setErrors} />
       {errors && (
         <div
@@ -1845,13 +1664,13 @@ export default function Intelligence() {
           </p>
         </div>
       )}
-      <DomainBar a={a} log={log} pick={pick} onPick={(id) => setLens((l) => ({ ...l, [log.name]: id }))} />
+      <Summary a={a} items={highlights(a, log, ready)} />
       <Kpis a={a} log={log} />
       <div className='space-y-5'>
         <div>
-          <h2 className='text-[18px] font-extrabold'>Fokus untuk proses ini</h2>
+          <h2 className='text-[18px] font-extrabold'>Bukti per analisis</h2>
           <p className='text-[12.5px] text-muted'>
-            Urutan mengikuti lensa {domainById(pick).name}. Hanya analisis yang datanya cukup yang ditampilkan; semua angka dihitung dari event log dan bisa ditelusuri ke kasusnya.
+            Urutan disesuaikan dengan jenis proses ({domainById(pick).name}). Hanya analisis yang datanya cukup yang ditampilkan; semua angka bisa ditelusuri ke kasusnya.
           </p>
         </div>
         <div className='grid gap-5 xl:grid-cols-2'>
@@ -1864,6 +1683,7 @@ export default function Intelligence() {
         <Locked a={a} ids={locked} />
         <AkStrip />
       </div>
+      </ApplyCtx.Provider>
     </AppShell>
   )
 }
