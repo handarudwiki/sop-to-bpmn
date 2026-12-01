@@ -1,0 +1,13 @@
+STANDAR OPERASIONAL PROSEDUR (SOP AP)
+Kelurahan Sepinggan
+Nama SOP: Pelayanan Surat Keterangan Bertempat Tinggal
+
+No | Kegiatan | Pelaksana | Kelengkapan | Waktu | Output | Ket
+1 | Mengajukan permohonan surat keterangan bertempat tinggal | Pemohon | - | 1 menit | Permohonan |
+2 | Menyerahkan kelengkapan berkas sesuai persyaratan | Pemohon | Surat pengantar RT, FC KTP dan KK pemohon, Surat keterangan kuliah / kerja / KK penjamin, Pas foto ukuran 3x4 sebanyak 2 lembar dengan latar belakang warna merah | 1 menit | Berkas |
+3 | Menerima dan melakukan verifikasi kelengkapan berkas | Staff Front Office | Berkas persyaratan | 10 menit | Berkas lengkap | Tidak: kembali ke No. 2; Ya: lanjut ke No. 4
+4 | Membuatkan dan mencetak surat keterangan | Staff Front Office | File template surat keterangan | 10 menit | Surat keterangan dicetak |
+5 | Memeriksa dan memaraf surat keterangan | Kasi Pemerintahan dan Pelayanan Publik | Surat keterangan yang telah dicetak | 3 menit | Surat keterangan diperiksa |
+6 | Menandatangani surat keterangan | Lurah | Surat keterangan yang telah diperiksa dan paraf | 2 menit | Surat keterangan ditandatangani |
+7 | Memberi stempel dan menyerahkan surat keterangan bertempat tinggal | Staff Front Office | Surat keterangan yang telah ditandatangani Lurah | 2 menit | Surat keterangan dilegalisasi |
+8 | Menerima produk surat keterangan bertempat tinggal | Pemohon | Surat keterangan yang telah dilegalisasi | 1 menit | Surat keterangan bertempat tinggal |

@@ -1,5 +1,10 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { promisify } from 'node:util'
 import { extractText } from 'unpdf'
 import type { IngestResult } from '../shared/api'
 import type { ProcessDraft } from '../shared/ir'
@@ -445,11 +450,98 @@ export interface PdfSegments {
   identity: { label: string; value: string }[]
   context: string
   segments: { text: string; actor?: string; kelengkapan?: string; waktu?: string; output?: string }[]
+  note?: string
 }
 
 export type PageRange = [number, number]
 
-export async function segmentPdf(data: Buffer, range?: PageRange): Promise<PdfSegments> {
+const str = (v: unknown): string => (typeof v === 'string' ? v : Array.isArray(v) ? v.map(str).filter(Boolean).join('\n') : v == null ? '' : String(v))
+
+// Skema tidak dikunci ketat (strict:false), jadi model kadang menulis {} atau [] untuk nilai kosong.
+function normalizeSegments(j: any): PdfSegments {
+  const identity = Array.isArray(j?.identity) ? j.identity : Object.entries(j?.identity ?? {}).map(([label, value]) => ({ label, value }))
+  return {
+    title: str(j?.title),
+    kind: j?.kind === 'sop-ap' ? 'sop-ap' : 'prosa',
+    identity: identity.map((x: any) => ({ label: str(x?.label), value: str(x?.value) })).filter((x: { label: string; value: string }) => x.label && x.value),
+    context: str(j?.context),
+    segments: (Array.isArray(j?.segments) ? j.segments : [])
+      .map((s: any) => ({ text: str(s?.text), actor: str(s?.actor) || undefined, kelengkapan: str(s?.kelengkapan) || undefined, waktu: str(s?.waktu) || undefined, output: str(s?.output) || undefined }))
+      .filter((s: { text: string }) => s.text),
+  }
+}
+
+const run = promisify(execFile)
+const MAX_VISION_PAGES = 10
+
+// Teks PDF kehilangan struktur tabel (sel tercerai, urutan acak). Model yang bisa melihat gambar membaca halaman seperti manusia.
+async function pageImages(data: Buffer, first: number, last: number): Promise<Buffer[] | null> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'ff-pdf-'))
+  try {
+    await writeFile(path.join(dir, 'in.pdf'), data)
+    await run('pdftoppm', ['-f', String(first), '-l', String(last), '-scale-to', '1600', '-jpeg', '-jpegopt', 'quality=80', path.join(dir, 'in.pdf'), path.join(dir, 'p')], { timeout: 60_000 })
+    const files = (await readdir(dir)).filter((f) => f.startsWith('p') && f.endsWith('.jpg')).sort()
+    return files.length ? await Promise.all(files.map((f) => readFile(path.join(dir, f)))) : null
+  } catch (e) {
+    console.warn('pdftoppm tidak tersedia atau gagal; PDF dibaca dari teksnya:', (e as Error).message)
+    return null
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+
+// Cek salin-apa-adanya: persen kata hasil AI yang memang ada di dokumen sumber.
+function matchPct(out: PdfSegments, source: string) {
+  const src = new Set(words(source))
+  const got = out.segments.flatMap((s) => words(s.text))
+  return got.length ? Math.round((100 * got.filter((w) => src.has(w)).length) / got.length) : 0
+}
+
+/** Word, txt, dan teks tempel: AI memilah judul, identitas, konteks, dan langkah dari teksnya. */
+export async function segmentText(text: string, signal?: AbortSignal): Promise<PdfSegments> {
+  const { json } = await generateJson(
+    [{ role: 'user', parts: [{ text: `Teks dokumen SOP (baris tabel ditulis dengan pemisah |):\n\n${text}\n\nSalin isi SOP ini sesuai skema.` }] }],
+    SEGMENT_PROMPT,
+    segmentsJsonSchema,
+    signal,
+  )
+  const out = normalizeSegments(json)
+  out.note = `Dibaca AI dari teks dokumen · ${matchPct(out, text)}% kata cocok dengan dokumen`
+  return out
+}
+
+/** null bila vision tidak diaktifkan, halaman terlalu banyak, atau render gagal; pemanggil memakai segmentPdf. */
+export async function segmentPdfVision(data: Buffer, range?: PageRange, signal?: AbortSignal): Promise<PdfSegments | null> {
+  if (process.env.OPENAI_VISION !== '1') return null
+  const { text } = await extractText(new Uint8Array(data), { mergePages: false })
+  const all = (Array.isArray(text) ? text : [text]).map((t) => t.trim())
+  const [first, last] = range ?? [1, all.length]
+  if (last - first + 1 > MAX_VISION_PAGES) return null
+  const images = await pageImages(data, first, last)
+  if (!images) return null
+  const { json } = await generateJson(
+    [
+      {
+        role: 'user',
+        parts: [
+          { text: `Gambar halaman ${first}–${last} dari dokumen SOP (PDF). Salin isi SOP ini sesuai skema.` },
+          ...images.map((b) => ({ inlineData: { mimeType: 'image/jpeg', data: b.toString('base64') } })),
+        ],
+      },
+    ],
+    SEGMENT_PROMPT,
+    segmentsJsonSchema,
+    signal,
+  )
+  const out = normalizeSegments(json)
+  const layer = all.slice(first - 1, last).join(' ')
+  out.note = words(layer).length < 20 ? `PDF hasil pindai dibaca AI dari gambar ${images.length} halaman; periksa ejaan` : `Dibaca AI dari gambar ${images.length} halaman · ${matchPct(out, layer)}% kata cocok dengan teks PDF`
+  return out
+}
+
+export async function segmentPdf(data: Buffer, range?: PageRange, signal?: AbortSignal): Promise<PdfSegments> {
   const { text } = await extractText(new Uint8Array(data), { mergePages: false })
   const all = (Array.isArray(text) ? text : [text]).map((t) => t.trim())
   const first = range ? range[0] : 1
@@ -461,6 +553,9 @@ export async function segmentPdf(data: Buffer, range?: PageRange): Promise<PdfSe
     [{ role: 'user', parts: [{ text: `Teks hasil ekstraksi PDF (isi tabel bisa terpecah per sel dan urutannya acak):\n\n${body}\n\nSalin isi SOP ini sesuai skema.` }] }],
     SEGMENT_PROMPT,
     segmentsJsonSchema,
+    signal,
   )
-  return json as PdfSegments
+  const out = normalizeSegments(json)
+  out.note = `Teks PDF dirapikan AI · ${matchPct(out, pages.join(' '))}% kata cocok dengan teks PDF`
+  return out
 }

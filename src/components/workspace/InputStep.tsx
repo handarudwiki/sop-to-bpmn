@@ -66,17 +66,23 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
     return () => clearInterval(t)
   }, [reading])
 
-  const readReal = (src: Source, job: () => Promise<IngestResult>) => {
+  // Pembacaan memakai AI dan butuh beberapa detik: batalkan permintaan lama supaya hasilnya tidak menimpa yang baru.
+  const inflight = useRef<AbortController | null>(null)
+  useEffect(() => () => inflight.current?.abort(), [])
+  const readReal = (src: Source, job: (signal: AbortSignal) => Promise<IngestResult>) => {
+    inflight.current?.abort()
+    const ac = new AbortController()
+    inflight.current = ac
     setSource(src)
     setSections(null)
     setMatched(null)
     setIngested(null)
     setIngestError(null)
     setReading(true)
-    job()
-      .then(setIngested)
-      .catch((e: unknown) => setIngestError(e instanceof Error ? e.message : String(e)))
-      .finally(() => setReading(false))
+    job(ac.signal)
+      .then((r) => !ac.signal.aborted && setIngested(r))
+      .catch((e: unknown) => !ac.signal.aborted && setIngestError(e instanceof Error ? e.message : String(e)))
+      .finally(() => !ac.signal.aborted && setReading(false))
   }
 
   const recognize = (src: Source, id: string | null, delay = 700) => {
@@ -97,7 +103,7 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
   const acceptFile = (f: File, example = false) => {
     const src: Source = { kind: 'file', name: f.name, size: f.size }
     if (!ak.connected || example) return recognize(src, detectName(f.name))
-    if (!/\.pdf$/i.test(f.name)) return readReal(src, () => ingestFile(f))
+    if (!/\.pdf$/i.test(f.name)) return readReal(src, (s) => ingestFile(f, s))
     setSource(src)
     setMatched(null)
     setIngested(null)
@@ -108,15 +114,15 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
         if (r.sections.length > 1) {
           setReading(false)
           setSections({ file: f, list: r.sections })
-        } else readReal(src, () => ingestFile(f))
+        } else readReal(src, (s) => ingestFile(f, s))
       })
-      .catch(() => readReal(src, () => ingestFile(f)))
+      .catch(() => readReal(src, (s) => ingestFile(f, s)))
   }
 
   const pickSection = (s: PdfSection) => {
     if (!sections || !source) return
     const f = sections.file
-    readReal(source, () => ingestFile(f, undefined, `${s.from}-${s.to}`))
+    readReal(source, (sig) => ingestFile(f, sig, `${s.from}-${s.to}`))
   }
 
   const loadExampleFile = async (name: string) => {
@@ -133,7 +139,7 @@ export default function InputStep({ scenarios, onSelect, onStart }: Props) {
     }
     const src: Source = { kind: 'text', chars: text.length, lines: text.split('\n').filter((l) => l.trim()).length }
     const real = ak.connected && text !== exampleText_.current
-    const t = setTimeout(() => (real ? readReal(src, () => ingestText(text)) : recognize(src, detectText(text), 500)), real ? 900 : 450)
+    const t = setTimeout(() => (real ? readReal(src, (s) => ingestText(text, s)) : recognize(src, detectText(text), 500)), real ? 1500 : 450)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, mode])

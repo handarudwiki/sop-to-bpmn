@@ -1,0 +1,9 @@
+SOP PENGUSULAN KARIS/KARSU
+Bagian Sekretariat, Dinas Perpustakaan dan Kearsipan Kota Balikpapan
+
+No | Kegiatan | Pelaksana | Kelengkapan | Waktu | Output | Keterangan
+1 | Meminta Kelengkapan Berkas syarat Pengusulan Karis/Karsu kepada PNS yang bersangkutan. | Kasubbag Umum | Surat Masuk, Lembar Persyaratan Pengusulan Karis/Karsu dan Buku Penjagaan. | 5 menit | Disposisi | SOP Pengelolaan Surat Masuk.
+2 | Menyiapkan dan menelaah Berkas Persyaratan Karis/Karsu. | Pengadministrasi Kepegawaian | Lembar persyaratan dan Berkas Pengusulan Karis/Karsu. | 15 menit | Berkas Persyaratan Karis/Karsu. | Berkas Kepegawaian untuk yang mengajukan permohonan Karis/Karsu sudah lengkap (tersedia di berkas kepegawaian). Disetujui: lanjut ke No. 3; Tidak disetujui: kembali ke No. 1.
+3 | Memerintahkan Pengadministrasi Surat untuk membuat surat dan mendokumentasikan serta mengirim berkas Karis/Karsu. | Kasubbag Umum | Lembar Persyaratan dan Berkas Pengusulan Karis/Karsu. | 10 menit | Disposisi | Disetujui: lanjut ke No. 4; Tidak disetujui: kembali ke No. 2.
+4 | Mendokumentasikan dan mengirimkan Berkas Karis/Karsu ke BKPSDM. | Pengadministrasi Surat | Surat Pengantar dan Berkas Karis/Karsu. | 5 menit | Surat Pengantar, Agenda Surat. | SOP Pengelolaan Surat Keluar.
+Waktu yang diperlukan: 45 menit

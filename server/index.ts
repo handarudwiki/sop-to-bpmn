@@ -1,7 +1,7 @@
 import './env'
 import express, { type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer'
-import { existsSync } from 'node:fs'
+import { copyFileSync, existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { z } from 'zod'
@@ -23,7 +23,7 @@ import { checkCompliance } from './compliance'
 import { inspectProcess } from './inspector'
 import { cacheKey, sharedRun } from './audit-cache'
 import { answersKey } from '../shared/compliance'
-import { ingestFile, ingestText, pdfSections } from './ingest'
+import { ingestFile, ingestPlain, pdfSections } from './ingest'
 import { playReplay, replayForFile, replayForIngest } from './replay'
 import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
 import { createSop, CreateSopSchema, deleteSop, getSop, listSops, updateSop, UpdateSopSchema } from './sops'
@@ -31,6 +31,13 @@ import { createSop, CreateSopSchema, deleteSop, getSop, listSops, updateSop, Upd
 const app = express()
 const AUDIT_DIR = path.resolve(import.meta.dirname, '../.cache/audit')
 const AUDIT_V = '1'
+// ponytail: hasil yang dibuat sebelum kunci tanpa model (1 Des) dipakai ulang; hapus setelah cache lama habis.
+const adoptLegacy = (key: string, legacy: (model: string) => string) => {
+  const target = path.join(AUDIT_DIR, `${key}.json`)
+  if (existsSync(target)) return
+  const old = ['bonsai-27b'].map((m) => path.join(AUDIT_DIR, `${legacy(m)}.json`)).find((f) => existsSync(f))
+  if (old) copyFileSync(old, target)
+}
 // Di balik Cloudflare Tunnel / reverse proxy lokal: percayai X-Forwarded-* dari loopback (untuk req.ip dan cookie Secure).
 app.set('trust proxy', 'loopback')
 app.use(express.json({ limit: '5mb' }))
@@ -86,6 +93,8 @@ app.post('/api/ingest/sections', upload.single('file'), async (req, res, next) =
 })
 
 app.post('/api/ingest', upload.single('file'), async (req, res, next) => {
+  const abort = new AbortController()
+  res.on('close', () => !res.writableFinished && abort.abort())
   try {
     let result: IngestResult
     if (req.file) {
@@ -97,14 +106,15 @@ app.post('/api/ingest', upload.single('file'), async (req, res, next) => {
         await new Promise((ok) => setTimeout(ok, 2000))
         return res.json(structuredClone(rep.ingest))
       }
-      result = await ingestFile(req.file.buffer, Buffer.from(req.file.originalname, 'latin1').toString('utf8'), range)
+      result = await ingestFile(req.file.buffer, Buffer.from(req.file.originalname, 'latin1').toString('utf8'), range, abort.signal)
     } else {
       const text = z.object({ text: z.string().min(1).max(200_000) }).parse(req.body).text
-      result = ingestText(text)
+      result = await ingestPlain(text, abort.signal)
     }
     if (!result.segments.length) return res.status(422).json({ error: 'Tidak ada langkah prosedur yang terbaca dari dokumen ini.' })
+    const how = result.log.find((l) => l.stage === 'Membaca dokumen')?.detail
     result.log = [
-      { stage: 'Membaca dokumen', detail: `${result.segments.length} ${result.kind === 'sop-ap' ? 'baris' : 'kalimat'} dinomori ${result.segments[0].id}–${result.segments.at(-1)!.id}` },
+      { stage: 'Membaca dokumen', detail: `${result.segments.length} ${result.kind === 'sop-ap' ? 'baris' : 'kalimat'} dinomori ${result.segments[0].id}–${result.segments.at(-1)!.id}${how ? ` · ${how}` : ''}` },
       ...result.log.filter((l) => l.stage !== 'Membaca dokumen'),
     ]
     res.json(result)
@@ -373,7 +383,9 @@ app.post('/api/compliance', async (req, res) => {
   const gone = new AbortController()
   res.on('close', () => !res.writableFinished && gone.abort())
   try {
-    const key = cacheKey('compliance', AUDIT_V, currentModel(), JSON.stringify(x), answersKey(answers), regulations.map((r) => r.id).sort().join(','))
+    // Kunci tanpa nama model: hasil lama tetap dipakai saat LLM diganti; report.model mencatat model pembuatnya.
+    const key = cacheKey('compliance', AUDIT_V, JSON.stringify(x), answersKey(answers), regulations.map((r) => r.id).sort().join(','))
+    adoptLegacy(key, (m) => cacheKey('compliance', AUDIT_V, m, JSON.stringify(x), answersKey(answers), regulations.map((r) => r.id).sort().join(',')))
     const report = await sharedRun(
       AUDIT_DIR,
       key,
@@ -406,7 +418,8 @@ app.post('/api/inspect', async (req, res) => {
   const gone = new AbortController()
   res.on('close', () => !res.writableFinished && gone.abort())
   try {
-    const key = cacheKey('inspect', AUDIT_V, currentModel(), JSON.stringify(x), answersKey(answers))
+    const key = cacheKey('inspect', AUDIT_V, JSON.stringify(x), answersKey(answers))
+    adoptLegacy(key, (m) => cacheKey('inspect', AUDIT_V, m, JSON.stringify(x), answersKey(answers)))
     const report = await sharedRun(
       AUDIT_DIR,
       key,

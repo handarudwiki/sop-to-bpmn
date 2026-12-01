@@ -1,0 +1,6 @@
+{"name":"Dispustakar Balikpapan · Pengusulan Karis/Karsu","source":"Pratama & Putra (ITK), Jurnal Format 10(1) 2021, Gambar 4 (BPMN Bizagi) & 6 (SOP AP), CC BY-SA 4.0",
+ "lanes":["Kasubbag Umum","Pengadministrasi Kepegawaian","Pengadministrasi Surat"],
+ "tasks":[["Meminta Kelengkapan Berkas Syarat Pengusulan Karis/Karsu kepada PNS yang bersangkutan","Kasubbag Umum",5],["Menyiapkan Berkas Persyaratan Karis/Karsu","Pengadministrasi Kepegawaian",15],["Menelaah Berkas Persyaratan Karis/Karsu","Pengadministrasi Kepegawaian",15],["Memerintahkan Pengadministrasi Surat untuk membuat surat dan mendokumentasikan serta mengirim berkas Karis/Karsu","Kasubbag Umum",10],["Mendokumentasikan Berkas Karis/Karsu","Pengadministrasi Surat",5],["Mengirimkan Berkas Karis/Karsu ke BKPSDM","Pengadministrasi Surat",5]],
+ "edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[3,2],[4,5]],
+ "gateways":[{"after":2,"type":"xor","targets":[3,0]},{"after":3,"type":"xor","targets":[4,2]}],
+ "dataObjects":["Berkas Persyaratan Karis/Karsu","Berkas Karis/Karsu"]}

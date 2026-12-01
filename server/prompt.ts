@@ -99,7 +99,7 @@ export const SEGMENT_PROMPT = `Anda membaca dokumen SOP (PDF). Salin isinya APA 
 - kind: "sop-ap" bila berbentuk tabel SOP AP (kolom No, Kegiatan, Pelaksana, Mutu Baku), selain itu "prosa".
 - identity: pasangan label-nilai di kepala SOP (Nomor SOP, Dasar Hukum, Peringatan, dll.).
 - context: teks lain yang bukan langkah prosedur (tujuan, ruang lingkup, catatan kaki).
-- segments: untuk sop-ap satu item per baris tabel (text = Kegiatan; actor = nama kolom Pelaksana yang ditandai; kelengkapan, waktu, output dari Mutu Baku). Untuk prosa satu item per langkah bernomor, atau per kalimat bila tidak bernomor.`
+- segments: untuk sop-ap satu item per baris tabel (text = Kegiatan; actor = nama kolom Pelaksana yang ditandai, baik dengan tanda/centang maupun simbol bagan alir (kotak, belah ketupat) di kolom itu; kelengkapan, waktu, output dari Mutu Baku). Untuk prosa satu item per langkah bernomor, atau per kalimat bila tidak bernomor.`
 
 export const SYSTEM_PROMPT_COMPACT = SYSTEM_PROMPT.replace('Field yang tidak relevan diisi null.', 'Properti yang tidak relevan dihilangkan: jangan menulis null, array kosong, atau kelompok atribut yang tidak dipakai.').replace(
   'questionId untuk gap. Isi null untuk kelompok lain.',

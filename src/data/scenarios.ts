@@ -232,8 +232,10 @@ const kredit: Scenario = {
     { stage: 'Membaca dokumen', detail: '5 kalimat dinomori S1–S5' },
     { stage: 'Ekstraksi proses', detail: '2 aktor internal, 1 pihak eksternal, 2 gateway' },
     { stage: 'Validasi struktur', detail: '3 jalur tanpa akhir → dijadikan pertanyaan, bukan ditebak' },
+    { stage: 'Data & artifact', detail: '0 data · 2 message flow · 0 anotasi' },
     { stage: 'Pemetaan jabatan', detail: 'Analis → Analis Kredit · Petugas → Customer Service Officer' },
     { stage: 'Kompilasi BPMN', detail: 'BPMN 2.0 + koordinat diagram + namespace AlurKerja' },
+    { stage: 'BPMN Linter', detail: '5 error · 2 warning (aturan bpmn.id/rules) · dari 3 jalur yang menunggu jawaban' },
   ],
 }
 
@@ -462,8 +464,10 @@ const sopAp: Scenario = {
     { stage: 'Membaca dokumen', detail: 'Tabel SOP AP: 6 baris dinomori R1–R6, 3 kolom pelaksana' },
     { stage: 'Ekstraksi proses', detail: '3 aktor internal, 1 pihak eksternal, 2 gateway, 1 loop perbaikan' },
     { stage: 'Validasi struktur', detail: '1 jalur tanpa akhir + 1 kelengkapan ambigu → dijadikan pertanyaan' },
+    { stage: 'Data & artifact', detail: '0 data · 3 message flow · 0 anotasi' },
     { stage: 'Pemetaan jabatan', detail: 'Kasubbag Umum → Kepala Subbagian Umum · Petugas Loket → Petugas Pelayanan' },
     { stage: 'Kompilasi BPMN', detail: 'Kelengkapan → field form · Waktu → SLA · namespace AlurKerja' },
+    { stage: 'BPMN Linter', detail: '3 error · 0 warning (aturan bpmn.id/rules) · dari 1 jalur yang menunggu jawaban' },
   ],
 }
 

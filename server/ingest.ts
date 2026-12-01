@@ -2,7 +2,7 @@
 import mammoth from 'mammoth'
 import type { IngestResult } from '../shared/api'
 import type { DocKind, Segment } from '../shared/types'
-import { segmentPdf, type PageRange } from './llm'
+import { llmConfigured, segmentPdf, segmentPdfVision, segmentText, type PageRange, type PdfSegments } from './llm'
 import { extractText } from 'unpdf'
 import { parseSopApPdf } from './pdfTable'
 
@@ -127,7 +127,7 @@ const strip = (html: string) =>
   )
 
 /** .docx → HTML (mammoth) → teks terstruktur (daftar bernomor, tabel bergaris) → parser teks. */
-export async function ingestDocx(buf: Buffer, fileName: string): Promise<IngestResult> {
+async function docxText(buf: Buffer): Promise<{ text: string; title: string }> {
   const { value: html } = await mammoth.convertToHtml({ buffer: buf })
   const out: string[] = []
   let title = ''
@@ -149,13 +149,48 @@ export async function ingestDocx(buf: Buffer, fileName: string): Promise<IngestR
     else if (tag === 'li') out.push(`${++n}. ${t}`)
     else out.push('', t)
   }
-  const r = ingestText(out.join('\n'), fileName, title || undefined)
+  return { text: out.join('\n'), title }
+}
+
+export async function ingestDocx(buf: Buffer, fileName: string): Promise<IngestResult> {
+  const d = await docxText(buf)
+  return ingestText(d.text, fileName, d.title || undefined)
+}
+
+// AI lebih dulu untuk semua format; pembaca kode hanya cadangan bila AI tidak dikonfigurasi atau gagal.
+async function aiFirst(text: string, fileName: string, fallback: () => IngestResult | Promise<IngestResult>, signal?: AbortSignal): Promise<IngestResult> {
+  if (llmConfigured()) {
+    try {
+      const p = await segmentText(text, signal)
+      if (p.segments.length) return fromSegments(p, fileName)
+    } catch (e) {
+      if (signal?.aborted) throw e
+      console.warn('Pembacaan AI gagal; memakai pembaca kode:', (e as Error).message)
+    }
+  }
+  const r = await fallback()
+  r.log = [{ stage: 'Membaca dokumen', detail: 'Dibaca kode (cadangan, tanpa AI)' }]
   return r
 }
 
-export async function ingestPdf(buf: Buffer, fileName: string, range?: PageRange): Promise<IngestResult> {
+export const ingestPlain = (text: string, signal?: AbortSignal) => aiFirst(text, 'Teks yang ditempel', () => ingestText(text), signal)
+
+export async function ingestPdf(buf: Buffer, fileName: string, range?: PageRange, signal?: AbortSignal): Promise<IngestResult> {
+  if (llmConfigured()) {
+    try {
+      const p = (await segmentPdfVision(buf, range, signal)) ?? (await segmentPdf(buf, range, signal))
+      if (p.segments.length) return fromSegments(p, fileName)
+    } catch (e) {
+      if (signal?.aborted) throw e
+      console.warn('Pembacaan AI gagal; mencoba pembaca tabel kode:', (e as Error).message)
+    }
+  }
   const table = await parseSopApPdf(buf, range).catch(() => null)
-  const p = table ?? (await segmentPdf(buf, range))
+  if (table) return fromSegments({ ...table, note: 'Tabel SOP AP dibaca dari tata letak PDF (cadangan, tanpa AI)' }, fileName)
+  return fromSegments(await segmentPdf(buf, range, signal), fileName)
+}
+
+function fromSegments(p: PdfSegments, fileName: string): IngestResult {
   const kind: DocKind = p.kind === 'sop-ap' ? 'sop-ap' : 'prosa'
   const prefix = kind === 'sop-ap' ? 'R' : 'S'
   const segments: Segment[] = p.segments
@@ -176,15 +211,19 @@ export async function ingestPdf(buf: Buffer, fileName: string, range?: PageRange
     identity: p.identity ?? [],
     context: p.context ?? '',
     segments,
-    log: [{ stage: 'Membaca dokumen', detail: table ? `Tabel SOP AP dibaca dari tata letak PDF: ${segments.length} baris` : 'Teks PDF dibaca, lalu dipecah per baris/kalimat' }],
+    log: [{ stage: 'Membaca dokumen', detail: p.note ?? 'Dibaca AI' }],
   }
 }
 
-export async function ingestFile(buf: Buffer, fileName: string, range?: PageRange): Promise<IngestResult> {
+export async function ingestFile(buf: Buffer, fileName: string, range?: PageRange, signal?: AbortSignal): Promise<IngestResult> {
   const ext = fileName.toLowerCase().split('.').pop()
-  if (ext === 'docx') return ingestDocx(buf, fileName)
-  if (ext === 'pdf') return ingestPdf(buf, fileName, range)
-  if (ext === 'txt' || ext === 'md') return ingestText(buf.toString('utf8'), fileName)
+  if (ext === 'docx') {
+    const d = await docxText(buf)
+    const r = await aiFirst(d.text, fileName, () => ingestText(d.text, fileName, d.title || undefined), signal)
+    return d.title ? { ...r, title: d.title } : r
+  }
+  if (ext === 'pdf') return ingestPdf(buf, fileName, range, signal)
+  if (ext === 'txt' || ext === 'md') return aiFirst(buf.toString('utf8'), fileName, () => ingestText(buf.toString('utf8'), fileName), signal)
   throw new Error('Format belum didukung. Gunakan .docx, .pdf, atau .txt.')
 }
 

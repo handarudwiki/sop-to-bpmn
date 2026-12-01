@@ -108,7 +108,7 @@ function Board({ title, meta, elapsed, state, stages, segments, note, footer }: 
   )
 }
 
-const AI_NOTE = <p className="mt-auto pt-5 text-[12px] text-muted">AI hanya menyusun rancangan alur. File BPMN ditulis dan diperiksa oleh FlowForge.</p>
+const AI_NOTE = <p className="mt-auto pt-5 text-[12px] text-muted">AI membaca dokumen dan menyusun rancangan alur. File BPMN ditulis dan diperiksa oleh FlowForge.</p>
 const STEP_MS = 1050
 
 export default function ProcessingStep({ scenario, onDone }: { scenario: Scenario; onDone: () => void }) {
@@ -142,7 +142,7 @@ export default function ProcessingStep({ scenario, onDone }: { scenario: Scenari
       meta={`${scenario.fileName} · ${scenario.kindLabel} · SOP contoh`}
       elapsed={elapsed}
       state={finished ? 'done' : 'working'}
-      stages={scenario.log.map((l, i) => ({ key: l.stage, label: l.stage, status: i < done ? 'done' : i === done ? 'running' : 'pending', detail: i < done ? l.detail : undefined }))}
+      stages={scenario.log.map((l, i) => ({ key: l.stage, label: STAGE_LABEL[l.stage] ?? l.stage, status: i < done ? 'done' : i === done ? 'running' : 'pending', detail: i < done ? l.detail : undefined }))}
       segments={scenario.segments}
       note={finished ? 'Selesai. Membuka review…' : 'Ini replay hasil ekstraksi SOP contoh; unggah SOP Anda untuk ekstraksi sungguhan.'}
       footer={AI_NOTE}
@@ -151,13 +151,11 @@ export default function ProcessingStep({ scenario, onDone }: { scenario: Scenari
 }
 
 const STAGES = ['Membaca dokumen', 'Ekstraksi proses', 'Validasi struktur', 'Data & artifact', 'Pemetaan jabatan', 'Kompilasi BPMN', 'BPMN Linter']
+// Nama tahap sama dengan panduan dan lampiran deck; tahap yang memakai AI diberi tanda.
 const STAGE_LABEL: Record<string, string> = {
-  'Ekstraksi proses': 'Menyusun alur',
-  'Validasi struktur': 'Memeriksa susunan alur',
-  'Data & artifact': 'Melengkapi data dan catatan',
-  'Pemetaan jabatan': 'Mencocokkan jabatan',
-  'Kompilasi BPMN': 'Menyusun file BPMN',
-  'BPMN Linter': 'Memeriksa aturan BPMN',
+  'Membaca dokumen': 'Membaca dokumen · AI',
+  'Ekstraksi proses': 'Ekstraksi proses · AI',
+  'Data & artifact': 'Data & artifact · AI',
 }
 
 export function ExtractStep({

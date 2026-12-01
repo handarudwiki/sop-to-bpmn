@@ -1,0 +1,6 @@
+{"name":"Sepinggan · Surat Keterangan Bertempat Tinggal","source":"Cahyanti, Wiranti, Atrinawati (ITK), JTKSI 5(3) 2022, Gambar 7 (BPMN Bizagi) & 8 (SOP AP), CC BY-SA 4.0",
+ "lanes":["Pemohon","Staff Front Office","Kasi Pemerintahan dan Pelayanan Publik","Lurah"],
+ "tasks":[["Mengajukan permohonan surat keterangan bertempat tinggal","Pemohon",1],["Menyerahkan kelengkapan berkas sesuai persyaratan","Pemohon",1],["Menerima dan melakukan verifikasi kelengkapan berkas","Staff Front Office",10],["Membuatkan dan mencetak surat keterangan","Staff Front Office",10],["Memeriksa dan memaraf surat keterangan","Kasi Pemerintahan dan Pelayanan Publik",3],["Menandatangani surat keterangan","Lurah",2],["Memberi stempel dan menyerahkan surat keterangan bertempat tinggal","Staff Front Office",2],["Menerima produk surat keterangan bertempat tinggal","Pemohon",1]],
+ "edges":[[0,1],[1,2],[2,3],[2,1],[3,4],[4,5],[5,6],[6,7]],
+ "gateways":[{"after":2,"type":"xor","targets":[3,1]}],
+ "dataObjects":["Berkas persyaratan"]}
