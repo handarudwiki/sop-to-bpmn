@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Me } from '../shared/auth'
 import type { OrgPosition } from '../shared/org'
-import { AkError, configureProcess, deploy, handleCallback, installPage, processInsights, publishAddon, loginUrl, logout, org, readingGuide, sessionScope, sessionUser, startInstance, status, uploadXml, upsertFile, type AkConfig } from './ak'
+import { AkError, configureProcess, deploy, handleCallback, installPage, processProfile, publishAddon, REFRESH_MS, refreshAllSnapshots, snapshot, loginUrl, logout, org, readingGuide, sessionScope, sessionUser, startInstance, status, uploadXml, upsertFile, type AkConfig } from './ak'
 import { prisma } from './db'
 
 declare global {
@@ -94,6 +94,8 @@ export const authRouter = express.Router()
 
 authRouter.use('/api/ak', (req, res) => sessionScope.run(sidOf(req), () => akRoute(req, res)))
 
+if (akConfig) setInterval(() => refreshAllSnapshots(akConfig), REFRESH_MS).unref()
+
 async function akRoute(req: Request, res: Response) {
   const route = req.path.replace(/^\//, '')
   try {
@@ -138,8 +140,12 @@ async function akRoute(req: Request, res: Response) {
         return void res.json(await startInstance(cfg, String(b.processKey), b.variables ?? {}))
       case 'settings':
         return void res.json(await configureProcess(cfg, Number(b.driveId), String(b.processId), String(b.name), String(b.description ?? ''), b.starterGroup ? Number(b.starterGroup) : undefined))
-      case 'insights':
-        return void res.json(await processInsights(cfg))
+      case 'profile':
+        return void res.json(await processProfile(cfg, String(b.key), String(b.env ?? 'LIVE'), String(b.name ?? ''), Array.isArray(b.activities) ? b.activities.map(String).slice(0, 40) : [], b.force === true))
+      case 'process-log': {
+        const snap = await snapshot(cfg, b.force === true)
+        return void res.json({ at: snap.at, nextAt: snap.at + REFRESH_MS, logs: snap.logs })
+      }
       case 'install':
         // Host aman dipakai: guard() sudah membatasinya ke localhost.
         return void res.json(await installPage(cfg, `http://${req.headers.host}`, b.viewUrl ? String(b.viewUrl) : undefined))
@@ -152,7 +158,7 @@ async function akRoute(req: Request, res: Response) {
     }
   } catch (e) {
     const err = e instanceof AkError ? e : new AkError(e instanceof Error ? e.message : String(e), 502)
-    if (route === 'callback') return res.redirect(302, `/#/workspace?akError=${encodeURIComponent(err.message)}`)
+    if (route === 'callback') return res.redirect(302, `/#/masuk?akError=${encodeURIComponent(err.message)}`)
     res.status(err.status).json({ error: err.message, detail: err.detail })
   }
 }

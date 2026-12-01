@@ -27,3 +27,5 @@ dist-ssr
 # Prisma Client hasil `prisma generate`
 generated/
 dist-addon
+# Hasil pemeriksaan Kepatuhan/Efisiensi (cache LLM)
+.cache/

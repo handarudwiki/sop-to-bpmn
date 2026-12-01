@@ -25,7 +25,23 @@ const PLAN: Pick<Step, 'key' | 'title'>[] = [
   { key: 'start', title: 'Jalankan satu instance uji' },
 ]
 
-export default function SendDialog({ open, onClose, scenario, graph, fileName, ak }: { open: boolean; onClose: () => void; scenario: Scenario; graph: Graph; fileName: string; ak: AkState }) {
+export default function SendDialog({
+  open,
+  onClose,
+  scenario,
+  graph,
+  fileName,
+  ak,
+  onDeployed,
+}: {
+  open: boolean
+  onClose: () => void
+  scenario: Scenario
+  graph: Graph
+  fileName: string
+  ak: AkState
+  onDeployed?: (d: { processKey: string; driveId: number }) => void
+}) {
   const [steps, setSteps] = useState<Step[]>(PLAN.map((p) => ({ ...p, state: 'wait' })))
   const [result, setResult] = useState<{ studioUrl: string | null } | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -80,6 +96,7 @@ export default function SendDialog({ open, onClose, scenario, graph, fileName, a
       set('deploy', { state: 'run' })
       await akPost('deploy', { xml, name: scenario.processName, driveId: up.id })
       set('deploy', { state: 'ok', detail: `${processKey} · environment TEST · versi proses baru` })
+      onDeployed?.({ processKey, driveId: up.id })
 
       at = 'settings'
       set('settings', { state: 'run' })

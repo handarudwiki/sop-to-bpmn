@@ -6,8 +6,9 @@ import { inspectSop } from './api'
 import type { StageState } from './useCompliance'
 
 /** State SOP Gap & Redundancy Inspector. Disimpan di Review supaya hasil tidak hilang saat berpindah tab. */
-export function useInspector(extraction: Extraction, answers: Answers) {
+export function useInspector(extraction: Extraction | undefined, answers: Answers) {
   const [running, setRunning] = useState(false)
+  const [startedAt, setStartedAt] = useState<number | null>(null)
   const [stages, setStages] = useState<StageState>({})
   const [report, setReport] = useState<InspectReport | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -16,10 +17,12 @@ export function useInspector(extraction: Extraction, answers: Answers) {
   useEffect(() => () => ctl.current?.abort(), [])
 
   const run = useCallback(async () => {
+    if (!extraction) return
     ctl.current?.abort()
     const c = new AbortController()
     ctl.current = c
     setRunning(true)
+    setStartedAt(Date.now())
     setError(null)
     setStages({})
     try {
@@ -38,7 +41,7 @@ export function useInspector(extraction: Extraction, answers: Answers) {
   }, [extraction, answers])
 
   const stale = !!report && report.answersKey !== answersKey(answers)
-  return { run, running, stages, report, error, stale }
+  return { run, running, startedAt, stages, report, error, stale }
 }
 
 export type InspectorState = ReturnType<typeof useInspector>

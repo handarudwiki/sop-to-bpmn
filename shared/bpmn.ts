@@ -1,5 +1,5 @@
 import { layoutGraph, type Layout } from './layout'
-import { isGateway, type EventTrigger, type FormField, type Graph, type PEdge, type PNode, type Segment } from './types'
+import { isActivity, isGateway, type EventTrigger, type FormField, type Graph, type PEdge, type PNode, type Segment } from './types'
 
 export const varName = (s: string) =>
   s
@@ -395,9 +395,13 @@ export function toBpmnXml(ctx: XmlContext, g: Graph): string {
       }
     }
 
+    const outCount = new Map<string, number>()
+    for (const f of flows) outCount.set(f.from, (outCount.get(f.from) ?? 0) + 1)
+    const kindOf = new Map(sg.nodes.map((n) => [n.id, n.kind]))
     for (const f of flows) {
       const name = f.label ? ` name="${esc(f.label)}"` : ''
-      if (f.cond) {
+      const sole = isGateway(kindOf.get(f.from) ?? 'task') && outCount.get(f.from) === 1
+      if (f.cond && !sole) {
         out.push(
           `${p}<bpmn:sequenceFlow id="${f.id}"${name} sourceRef="${f.from}" targetRef="${f.to}">`,
           `${p}  <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${escText(condExpr(f.cond))}</bpmn:conditionExpression>`,
@@ -485,7 +489,19 @@ function diagram(id: string, element: string, g: Graph, lay: Layout, top: boolea
     const eid = realIds.has(e.to) ? e.id : `Assoc_${e.id}`
     out.push(`      <bpmndi:BPMNEdge id="${eid}_di" bpmnElement="${eid}">${wp(eg.pts)}</bpmndi:BPMNEdge>`)
   }
-  for (const ag of lay.assocs) out.push(`      <bpmndi:BPMNEdge id="${ag.assoc.id}_di" bpmnElement="${ag.assoc.id}">${wp(ag.pts)}</bpmndi:BPMNEdge>`)
+  const acts = new Set<string>()
+  const walk = (gr: Graph) => {
+    for (const n of gr.nodes) {
+      if (isActivity(n.kind)) acts.add(n.id)
+      if (n.children) walk(n.children)
+    }
+  }
+  walk(g)
+  for (const ag of lay.assocs) {
+    const a = ag.assoc
+    if ((a.kind === 'dataInput' && !acts.has(a.to)) || (a.kind === 'dataOutput' && !acts.has(a.from))) continue
+    out.push(`      <bpmndi:BPMNEdge id="${a.id}_di" bpmnElement="${a.id}">${wp(ag.pts)}</bpmndi:BPMNEdge>`)
+  }
   if (top)
     for (const mg of lay.msgs) {
       const m = g.msgs.find((x) => x.id === mg.id)

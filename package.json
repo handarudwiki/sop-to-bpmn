@@ -24,6 +24,13 @@
     "check:pdf": "tsx scripts/check-pdf.ts",
     "check:auth": "tsx scripts/check-auth.ts",
     "check:batch": "tsx scripts/check-batch.ts",
+    "check:sops": "tsx scripts/check-sops.ts",
+    "check:library": "tsx scripts/check-library.ts",
+    "check:insight": "tsx scripts/check-insight.ts",
+    "check:gateway": "tsx scripts/check-gateway.ts",
+    "check:audit": "tsx scripts/check-audit.ts",
+    "check:eval": "tsx eval/check-stats.ts",
+    "eval:e2e": "tsx --tsconfig tsconfig.app.json eval/e2e-deploy.mts",
     "addon:build": "node scripts/build-addon.mjs"
   },
   "dependencies": {

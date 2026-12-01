@@ -15,12 +15,13 @@ interface Report {
 }
 
 const PLUGIN = 'alurkerja'
-const configName = (id: string) => (LINT_RULE_BY_ID.get(id)?.source === 'alurkerja' ? `${PLUGIN}/${id}` : id)
+const custom = (source?: string) => source === 'alurkerja' || source === 'flowforge'
+const configName = (id: string) => (custom(LINT_RULE_BY_ID.get(id)?.source) ? `${PLUGIN}/${id}` : id)
 
 const cache: Record<string, unknown> = {}
 for (const r of LINT_RULES) {
-  cache[r.source === 'alurkerja' ? `rule:bpmnlint-plugin-${PLUGIN}/${r.id}` : `rule:bpmnlint/${r.id}`] =
-    r.source === 'alurkerja' ? ALURKERJA_RULES[r.id] : require(`bpmnlint/rules/${r.id}`)
+  cache[custom(r.source) ? `rule:bpmnlint-plugin-${PLUGIN}/${r.id}` : `rule:bpmnlint/${r.id}`] =
+    custom(r.source) ? ALURKERJA_RULES[r.id] : require(`bpmnlint/rules/${r.id}`)
 }
 const resolver = new StaticResolver(cache)
 

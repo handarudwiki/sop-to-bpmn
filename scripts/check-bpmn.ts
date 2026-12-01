@@ -56,4 +56,21 @@ const catches = (xml: string) => xml.match(/<bpmn:intermediateCatchEvent[\s\S]*?
   for (const c of catches(xml)) assert.match(c, /messageRef="Message_/)
 }
 
+{
+  const { s, g } = answered('sop-ap')
+  const ins = (id: string) => g.edges.filter((e) => e.to === id)
+  const t = g.nodes.filter((n) => n.kind === 'task' || n.kind === 'end').sort((a, b) => ins(b.id).length - ins(a.id).length)[0]
+  const j = structuredClone(g)
+  for (const e of j.edges) if (e.to === t.id) e.to = 'g_join_uji'
+  j.nodes.push({ id: 'g_join_uji', kind: 'xor', label: '', lane: t.lane, col: t.col, refs: [] })
+  j.edges.push({ id: 'f_join_uji', from: 'g_join_uji', to: t.id })
+  assert.deepEqual(errors(preflight(s, j, DEMO_ORG)), [], 'gateway gabungan tanpa nama dan tanpa kondisi pada jalur tunggalnya tidak menahan deploy')
+
+  const fork = g.nodes.find((n) => n.kind === 'xor' && g.edges.filter((e) => e.from === n.id).length > 1)!
+  const k = structuredClone(g)
+  const branch = k.edges.find((e) => e.from === fork.id && !e.isDefault)!
+  delete branch.cond
+  assert.ok(errors(preflight(s, k, DEMO_ORG)).some((i) => i.text.includes('cabang tanpa kondisi')), 'cabang keputusan tanpa kondisi tetap error')
+}
+
 console.log('check-bpmn: ok')

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "fc193d0f-dd09-41f0-8ae0-8540e36e8b51",
+    "title": "Persetujuan Kredit Modal Kerja UMKM",
+    "sec": 5,
+    "autoAnswered": 1,
+    "lintErrors": 1,
+    "lintWarnings": 0,
+    "placeholders": 0,
+    "lanes": 5,
+    "lanesAuto": 0,
+    "corrections": [
+      "Account Officer → Petugas Pelayanan",
+      "Analis Kredit → Kepala Subbagian Umum",
+      "Kepala Cabang → Kepala Dinas",
+      "Komite Kredit → Kepala Dinas",
+      "Admin Kredit → Petugas Pelayanan"
+    ],
+    "rgSentences": 28,
+    "rgFindings": 0,
+    "processKey": "Process_persetujuan_kredit_modal_kerja_umkm_337977",
+    "deployed": true,
+    "started": 3
+  },
+  {
+    "id": "881ea943-cc3b-47e6-9503-888cdedde701",
+    "title": "pengelolaan_change_request_dan_rilis_aplikasi",
+    "sec": 1,
+    "autoAnswered": 1,
+    "lintErrors": 0,
+    "lintWarnings": 5,
+    "placeholders": 0,
+    "lanes": 6,
+    "lanesAuto": 0,
+    "corrections": [
+      "Product Owner → Kepala Subbagian Umum",
+      "Tech Lead → Kepala Subbagian Umum",
+      "Developer → Petugas Pelayanan",
+      "QA Engineer → Petugas Pelayanan",
+      "DevOps → Petugas Pelayanan",
+      "Change Advisory Board (CAB) → Kepala Dinas"
+    ],
+    "rgSentences": 26,
+    "rgFindings": 0,
+    "failedAt": "deploy",
+    "error": "AlurKerja 400 pada POST /api/v1/tasklist/process/deploy: Failed to deploy process. ENGINE-09005 Could not parse BPMN process. Errors: \n* Exclusive Gateway 'g_cr_disetujui' has only one outgoing sequence flow ('Flow_5'). This is not allowed to have a condition. | resource process-CFlD5.bpmn\n* Exclusive Gateway 'g_code_review' has only one outgoing sequence flow ('Flow_9'). This is not allowed to have a condition. | resource process-CFlD5.bpmn\n* Exclusive Gateway 'g_uji_staging' has only one outgoing sequence flow ('Flow_12'). This is not allowed to have a condition. | resource process-CFlD5.bpmn\n* Exclusive Gateway 'g_risiko_rilis' has only one outgoing sequence flow ('Flow_14'). This is not allowed to have a condition. | resource process-CFlD5.bpmn\n* Exclusive Gateway 'g_cab' has only one outgoing sequence flow ('Flow_16'). This is not allowed to have a condition. | resource process-CFlD5.bpmn"
+  }
+]

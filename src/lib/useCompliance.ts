@@ -16,19 +16,21 @@ function guessSectors(x: Extraction, company?: Sector): Set<Sector> {
 }
 
 /** State fitur kepatuhan. Disimpan di Review supaya hasil tidak hilang saat berpindah tab. */
-export function useCompliance(extraction: Extraction, answers: Answers, companySector?: Sector) {
+export function useCompliance(extraction: Extraction | undefined, answers: Answers, companySector?: Sector) {
   const [regs, setRegs] = useState<RegulationSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [uploading, setUploading] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
+  const [startedAt, setStartedAt] = useState<number | null>(null)
   const [stages, setStages] = useState<StageState>({})
   const [report, setReport] = useState<ComplianceReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const ctl = useRef<AbortController | null>(null)
 
   useEffect(() => {
+    if (!extraction) return
     const c = new AbortController()
     listRegulations(c.signal)
       .then((list) => {
@@ -91,10 +93,12 @@ export function useCompliance(extraction: Extraction, answers: Answers, companyS
   }, [])
 
   const run = useCallback(async () => {
+    if (!extraction) return
     ctl.current?.abort()
     const c = new AbortController()
     ctl.current = c
     setRunning(true)
+    setStartedAt(Date.now())
     setError(null)
     setStages({})
     try {
@@ -114,7 +118,7 @@ export function useCompliance(extraction: Extraction, answers: Answers, companyS
   }, [extraction, answers, selected])
 
   const stale = !!report && report.answersKey !== answersKey(answers)
-  return { regs, loadError, selected, toggle, setMany, upload, uploading, uploadError, remove, run, running, stages, report, error, stale }
+  return { regs, loadError, selected, toggle, setMany, upload, uploading, uploadError, remove, run, running, startedAt, stages, report, error, stale }
 }
 
 export type ComplianceState = ReturnType<typeof useCompliance>

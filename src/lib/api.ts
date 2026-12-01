@@ -1,11 +1,12 @@
 import type { Answers, CompileResult, ExtractEvent, Extraction, IngestResult } from '@shared/api'
 import type { ComplianceEvent, ComplianceReport, Regulation, RegulationSummary } from '@shared/compliance'
 import type { InspectEvent, InspectReport } from '@shared/inspector'
+import type { SopDeployed, SopDoc, SopListItem, SopSummary } from '@shared/sop'
 
 async function json<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T
   const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`)
+  if (!res.ok) throw Object.assign(new Error((body as { error?: string }).error ?? `HTTP ${res.status}`), { status: res.status })
   return body as T
 }
 
@@ -154,4 +155,27 @@ export async function inspectSop(extraction: Extraction, answers: Answers, onEve
   )
   if (!report) throw new Error('Server berhenti sebelum mengirim hasil inspeksi.')
   return report
+}
+
+export async function listSops(signal?: AbortSignal): Promise<SopListItem[]> {
+  return (await json<{ sops: SopListItem[] }>(await fetch('/api/sops', { signal }))).sops
+}
+
+export async function getSopDoc(id: string, signal?: AbortSignal): Promise<SopDoc> {
+  return json(await fetch(`/api/sops/${encodeURIComponent(id)}`, { signal }))
+}
+
+export async function createSopDoc(extraction: Extraction, source: string, summary: SopSummary): Promise<SopListItem> {
+  return json(await fetch('/api/sops', send('POST', { extraction, source, summary })))
+}
+
+export async function updateSopDoc(
+  id: string,
+  patch: { answers?: Record<string, string>; decisions?: SopDoc['decisions']; summary?: SopSummary; deployed?: SopDeployed | null },
+): Promise<SopListItem> {
+  return json(await fetch(`/api/sops/${encodeURIComponent(id)}`, send('PATCH', patch)))
+}
+
+export async function deleteSopDoc(id: string): Promise<void> {
+  await json(await fetch(`/api/sops/${encodeURIComponent(id)}`, send('DELETE')))
 }

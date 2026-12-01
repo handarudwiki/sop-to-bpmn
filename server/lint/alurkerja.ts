@@ -287,6 +287,14 @@ const inclusiveGatewayBalanced = gatewayBalance('bpmn:InclusiveGateway', 'inclus
 
 const PLACEHOLDER = /^[$#]\{\s*true\s*\}$/i
 
+const xorGatewaySingleBranch = docRule((ix, report) => {
+  for (const gw of flowNodes(ix)) {
+    if (!is(gw, 'bpmn:ExclusiveGateway') && !is(gw, 'bpmn:InclusiveGateway')) continue
+    if ((ix.out.get(gw) ?? []).length === 1 && (ix.inc.get(gw) ?? []).length <= 1)
+      report(gw, 'Gateway keputusan hanya punya satu cabang keluar (one outgoing flow): cabang lain dari SOP hilang, jadi keputusan ini tidak pernah bercabang')
+  }
+})
+
 const xorGatewayHasCondition = docRule((ix, report) => {
   for (const gw of flowNodes(ix)) {
     if (!is(gw, 'bpmn:ExclusiveGateway')) continue
@@ -495,4 +503,5 @@ export const ALURKERJA_RULES: Record<string, () => { check: (node: El, reporter:
   'task-has-incoming': taskHasIncoming,
   'task-has-outgoing': taskHasOutgoing,
   'xor-gateway-has-condition': xorGatewayHasCondition,
+  'xor-gateway-single-branch': xorGatewaySingleBranch,
 }

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "26f8395c-dbce-4f26-a964-0de6fa168d03",
+    "title": "Proses Izin Trayek",
+    "sec": 4,
+    "autoAnswered": 3,
+    "lintErrors": 2,
+    "lintWarnings": 0,
+    "placeholders": 0,
+    "segments": 15,
+    "covered": 15,
+    "elements": 30,
+    "grounded": 30,
+    "lanes": 5,
+    "lanesAuto": 2,
+    "corrections": [
+      "Kabid → Kepala Subbagian Umum",
+      "Sub Koordinator → Kepala Subbagian Umum",
+      "Operator / BO (Back Office) → Petugas Pelayanan"
+    ],
+    "rgSentences": 24,
+    "rgFindings": 0,
+    "processKey": "Process_proses_izin_trayek_ac399b",
+    "deployed": true,
+    "started": 3
+  },
+  {
+    "id": "5adebee0-24fc-42d1-a795-690f9bbc75a2",
+    "title": "Proses Uraian Prosedur Pemrosesan Kartu Pengawasan",
+    "sec": 4,
+    "autoAnswered": 1,
+    "lintErrors": 0,
+    "lintWarnings": 6,
+    "placeholders": 0,
+    "segments": 16,
+    "covered": 16,
+    "elements": 34,
+    "grounded": 34,
+    "lanes": 5,
+    "lanesAuto": 2,
+    "corrections": [
+      "Kabid → Kepala Subbagian Umum",
+      "Sub Koordinator → Kepala Subbagian Umum",
+      "Operator / BO (Back Office) → Petugas Pelayanan"
+    ],
+    "rgSentences": 28,
+    "rgFindings": 0,
+    "processKey": "Process_proses_uraian_prosedur_pemrosesan_kartu__69d985",
+    "deployed": true,
+    "started": 3
+  }
+]

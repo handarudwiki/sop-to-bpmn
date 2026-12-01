@@ -2,7 +2,7 @@
 // `active: false` = aturan dinonaktifkan di BPMN Studio AlurKerja; tetap diimplementasikan tetapi tidak dijalankan secara bawaan.
 
 export type LintSeverity = 'error' | 'warn'
-export type LintSource = 'bpmnlint' | 'alurkerja'
+export type LintSource = 'bpmnlint' | 'alurkerja' | 'flowforge'
 
 export interface LintRule {
   id: string
@@ -74,6 +74,7 @@ export const LINT_RULES: LintRule[] = [
   r('task-has-incoming', 'Task Has Incoming', 'error', 'alurkerja'),
   r('task-has-outgoing', 'Task Has Outgoing', 'error', 'alurkerja'),
   r('xor-gateway-has-condition', 'XOR Gateway Has Condition', 'error', 'alurkerja'),
+  r('xor-gateway-single-branch', 'XOR Gateway Single Branch', 'warn', 'flowforge'),
 ]
 
 export const LINT_RULE_BY_ID = new Map(LINT_RULES.map((x) => [x.id, x]))

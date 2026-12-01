@@ -1,16 +1,27 @@
 import { MotionConfig } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { embedded, Footer, Nav } from './components/Chrome'
+import AppShell from './components/AppShell'
+import { embedded } from './components/Chrome'
 import { AkProvider } from './lib/ak'
-import Landing from './pages/Landing'
+import Compliance from './pages/Compliance'
+import Dashboard from './pages/Dashboard'
 import Intelligence from './pages/Intelligence'
-import Portfolio from './pages/Portfolio'
+import Landing from './pages/Landing'
+import Login from './pages/Login'
+import SopLibrary from './pages/SopLibrary'
 import Workspace from './pages/Workspace'
 
-type View = 'landing' | 'workspace' | 'portfolio' | 'intel'
+type View = 'landing' | 'login' | 'dashboard' | 'sop' | 'workspace' | 'intel' | 'kepatuhan'
+
 const viewFromHash = (): View => {
   const h = window.location.hash
-  return h.startsWith('#/workspace') ? 'workspace' : h.startsWith('#/portofolio') ? 'portfolio' : h.startsWith('#/intelijen') ? 'intel' : 'landing'
+  if (h.startsWith('#/masuk')) return 'login'
+  if (h.startsWith('#/dashboard')) return 'dashboard'
+  if (h.startsWith('#/sop') || h.startsWith('#/portofolio')) return 'sop'
+  if (h.startsWith('#/workspace')) return 'workspace'
+  if (h.startsWith('#/intelijen')) return 'intel'
+  if (h.startsWith('#/kepatuhan')) return 'kepatuhan'
+  return embedded ? 'dashboard' : 'landing'
 }
 
 export default function App() {
@@ -33,13 +44,23 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AkProvider>
-        <div className="flex min-h-dvh flex-col">
-          <Nav view={view === 'landing' && !embedded ? 'landing' : 'workspace'} />
-          <div className="flex-1">
-            {view === 'landing' && !embedded ? <Landing /> : view === 'landing' ? <Portfolio /> : view === 'portfolio' ? <Portfolio /> : view === 'intel' ? <Intelligence /> : <Workspace key={key} />}
-          </div>
-          {!embedded && <Footer view={view === 'landing' ? 'landing' : 'workspace'} />}
-        </div>
+        {view === 'landing' ? (
+          <Landing />
+        ) : view === 'login' ? (
+          <Login />
+        ) : view === 'dashboard' ? (
+          <Dashboard />
+        ) : view === 'sop' ? (
+          <SopLibrary />
+        ) : view === 'intel' ? (
+          <Intelligence key={key} />
+        ) : view === 'kepatuhan' ? (
+          <Compliance />
+        ) : (
+          <AppShell active="sop">
+            <Workspace key={key} />
+          </AppShell>
+        )}
       </AkProvider>
     </MotionConfig>
   )

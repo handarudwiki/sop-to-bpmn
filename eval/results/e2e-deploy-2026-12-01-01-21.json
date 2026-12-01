@@ -1,0 +1,28 @@
+[
+  {
+    "id": "bd2ffdbc-e2ec-4666-a4e9-37d44da6b4d2",
+    "title": "Proses Urainan Prosedur Pemrosesan Surat Ijin Penyelenggaraan Reklame Permanen",
+    "sec": 3,
+    "autoAnswered": 2,
+    "lintErrors": 3,
+    "lintWarnings": 0,
+    "placeholders": 0,
+    "segments": 15,
+    "covered": 15,
+    "elements": 19,
+    "grounded": 19,
+    "lanes": 6,
+    "lanesAuto": 2,
+    "corrections": [
+      "Kabid Kadis → Kepala Dinas",
+      "Sub Koordinator → Kepala Subbagian Umum",
+      "Tim Teknis → Petugas Pelayanan",
+      "Bendahara Penerimaan → Petugas Pelayanan"
+    ],
+    "rgSentences": 23,
+    "rgFindings": 0,
+    "processKey": "Process_proses_urainan_prosedur_pemrosesan_surat_7b3196",
+    "deployed": true,
+    "started": 3
+  }
+]

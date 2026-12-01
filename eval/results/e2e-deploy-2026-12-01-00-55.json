@@ -1,0 +1,26 @@
+[
+  {
+    "id": "26f8395c-dbce-4f26-a964-0de6fa168d03",
+    "title": "Proses Izin Trayek",
+    "sec": 1,
+    "autoAnswered": 3,
+    "lintErrors": 2,
+    "lintWarnings": 0,
+    "placeholders": 0,
+    "segments": 15,
+    "covered": 15,
+    "elements": 30,
+    "grounded": 30,
+    "lanes": 5,
+    "lanesAuto": 2,
+    "corrections": [
+      "Kabid → Kepala Subbagian Umum",
+      "Sub Koordinator → Kepala Subbagian Umum",
+      "Operator / BO (Back Office) → Petugas Pelayanan"
+    ],
+    "rgSentences": 24,
+    "rgFindings": 0,
+    "failedAt": "deploy",
+    "error": "AlurKerja 400 pada POST /api/v1/tasklist/process/deploy: Failed to deploy process. ENGINE-09005 Could not parse BPMN process. Errors: \n* Invalid reference in 'bpmnElement' attribute, sequenceFlow DataInputAssociation_e_r5_dinas_teknis_do_ba_tinjauan_lapangannot found | resource process-X0bK$.bpmn | line 522 | column 172\n* Invalid reference in 'bpmnElement' attribute, sequenceFlow DataInputAssociation_e_r5_dinas_teknis_do_rekomendasi_teknisnot found | resource process-X0bK$.bpmn | line 526 | column 168\n* Invalid reference in 'bpmnElement' attribute, sequenceFlow DataInputAssociation_e_r9_pemohon_terima_do_surat_penolakannot found | resource process-X0bK$.bpmn | line 532 | column 166\n* Invalid reference in 'bpmnElement' attribute, sequenceFlow DataInputAssociation_e_r15_pemohon_download_do_surat_izinnot found | resource process-X0bK$.bpmn | line 539 | column 162"
+  }
+]

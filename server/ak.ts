@@ -3,6 +3,10 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { Agent, request } from 'node:https'
 import { rootCertificates } from 'node:tls'
+import { akEventLog, type EventLog, type WorkCalendar } from '../shared/insight'
+import { DOMAINS } from '../shared/domain'
+import { generateJson } from './llm'
+import { z } from 'zod'
 
 export interface AkConfig {
   baseUrl: string // https://alurkerja.local:8100
@@ -53,7 +57,8 @@ interface Res {
 
 function call(cfg: AkConfig, url: string, opts: { method?: string; headers?: Record<string, string>; body?: string | Buffer } = {}): Promise<Res> {
   return new Promise((resolve, reject) => {
-    const req = request(url, { method: opts.method ?? 'GET', headers: opts.headers, agent: httpsAgent(cfg), timeout: 60000 }, (res) => {
+    // macOS: lookup .local tanpa family menunggu AAAA via mDNS ±5 detik per socket baru.
+    const req = request(url, { method: opts.method ?? 'GET', headers: opts.headers, agent: httpsAgent(cfg), timeout: 60000, family: 4 }, (res) => {
       let text = ''
       res.setEncoding('utf8')
       res.on('data', (c) => (text += c))
@@ -322,7 +327,7 @@ export async function installPage(cfg: AkConfig, origin: string, viewUrl?: strin
     metadata: { description: 'Dokumen SOP menjadi BPMN siap deploy, dengan jejak sumber dan gerbang kendali.', tags: ['flowforge'] },
     permissions: { view: [], edit: [], delete: [], public: false },
   }
-  const found = list(await ak(cfg, `${base}?search=flowforge&page=1&page_size=50`)).find((p) => p.slug === 'flowforge')
+  const found = unwrap(await ak(cfg, `${base}/detail/flowforge`).catch((e) => (e instanceof AkError && e.status === 404 ? null : Promise.reject(e))))
   const page = unwrap(found ? await ak(cfg, `${base}/${found.id}`, { method: 'PUT', body }) : await ak(cfg, base, { body }))
   return {
     id: Number(page?.id ?? found?.id),
@@ -354,28 +359,213 @@ export async function configureProcess(cfg: AkConfig, driveId: number, processId
   return { categoryId: Number.isFinite(categoryId) ? categoryId : null }
 }
 
-export async function processInsights(cfg: AkConfig) {
-  const procs = list(await ak(cfg, '/api/v1/migration/deployments/processes?page=1&size=50'))
-  const pick = (o: any, ...keys: string[]) => keys.map((k) => o?.[k]).find((v) => v !== undefined && v !== null)
-  const out = []
-  for (const p of procs.slice(0, 20)) {
-    const id = String(pick(p, 'id', 'process_definition_id', 'processDefinitionId') ?? '')
-    if (!id) continue
-    const q = `/api/v1/migration/deployments/process-definition/${encodeURIComponent(id)}`
-    const active = list(await ak(cfg, `${q}/instances?page=1&size=100`).catch(() => []))
-    const ended = list(await ak(cfg, `${q}/ended-instances?page=1&size=100`).catch(() => []))
-    const secs = ended
-      .map((e) => (Date.parse(pick(e, 'end_time', 'endTime')) - Date.parse(pick(e, 'start_time', 'startTime'))) / 1000)
-      .filter((x) => Number.isFinite(x) && x >= 0)
-    out.push({
-      key: String(pick(p, 'key', 'process_definition_key', 'processDefinitionKey') ?? ''),
-      name: String(pick(p, 'name', 'process_name') ?? ''),
-      version: pick(p, 'version') ?? null,
-      active: active.length,
-      ended: ended.length,
-      avgSeconds: secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : null,
-      sample: { process: Object.keys(p).slice(0, 12), instance: Object.keys(active[0] ?? ended[0] ?? {}).slice(0, 12) },
-    })
+const ENVS = ['LIVE', 'TEST'] as const
+
+// ponytail: 300 instance terbaru per environment; tambah paging di UI bila workspace jauh lebih besar.
+async function instances(cfg: AkConfig, env: string, max = 300): Promise<any[]> {
+  const out: any[] = []
+  for (let page = 0; out.length < max; page++) {
+    const j = unwrap(await ak(cfg, `/api/v1/report/instances?page=${page}&limit=100&show_variable=true`, { headers: { 'x-act-env': env } }))
+    const rows = list(j)
+    out.push(...rows)
+    if (rows.length < 100 || out.length >= Number(j?.total ?? 0)) break
   }
+  return out.slice(0, max)
+}
+
+async function mapLimit<T, R>(xs: T[], n: number, f: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(xs.length)
+  let i = 0
+  await Promise.all(
+    Array.from({ length: Math.min(n, xs.length) }, async () => {
+      while (i < xs.length) {
+        const k = i++
+        out[k] = await f(xs[k])
+      }
+    }),
+  )
+  return out
+}
+
+async function serviceStandard(cfg: AkConfig): Promise<{ table: string; items: { name: string; days: number }[] } | null> {
+  const tid = await tenantId(cfg)
+  for (const t of list(await ak(cfg, `/api/v1/probis/masterdata/${tid}?page=0&page_size=100`))) {
+    const col = ((t.columns ?? []) as { slug?: string; name?: string }[]).find((c) => /waktu|hari|sla|durasi/i.test(String(c.slug ?? c.name ?? '')))
+    if (!col?.slug) continue
+    const recs = list(await ak(cfg, `/api/v1/probis/masterdata/${tid}/${encodeURIComponent(String(t.slug))}/records?paginated=true&page=0&size=100`))
+    const items = recs.map((r) => ({ name: String(r.name ?? ''), days: Number(r[col.slug!]) })).filter((x) => x.name && x.days > 0)
+    if (items.length) return { table: String(t.name ?? t.slug), items }
+  }
+  return null
+}
+
+export function matchStandard(items: { name: string }[], text: string): string | undefined {
+  const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2)
+  const common = items.map((i) => new Set(words(i.name))).reduce((a, b) => new Set([...a].filter((w) => b.has(w))))
+  const t = ` ${text.toLowerCase()} `
+  let best: { name: string; at: number } | undefined
+  for (const i of items) {
+    const own = words(i.name).filter((w) => !common.has(w))
+    if (!own.length || !own.every((w) => t.includes(` ${w}`))) continue
+    const at = Math.min(...own.map((w) => t.indexOf(` ${w}`)))
+    if (!best || at < best.at) best = { name: i.name, at }
+  }
+  return best?.name
+}
+
+async function workCalendar(cfg: AkConfig): Promise<WorkCalendar | undefined> {
+  const cals = list(await ak(cfg, '/api/v1/probis/sla/calendars'))
+  const c = cals.find((x) => x.is_default) ?? cals[0]
+  if (!c) return undefined
+  const holidays: string[] = []
+  for (const h of (c.holidays ?? []) as { date_from?: string; date_to?: string }[]) {
+    const from = Date.parse(String(h.date_from ?? '').slice(0, 10))
+    const to = Date.parse(String(h.date_to ?? h.date_from ?? '').slice(0, 10))
+    for (let d = from; Number.isFinite(d) && d <= to; d += 864e5) holidays.push(new Date(d).toISOString().slice(0, 10))
+  }
+  return {
+    days: String(c.working_days ?? '1,2,3,4,5').split(',').map(Number).filter((n) => n >= 0 && n <= 6),
+    start: Number(c.start_minute ?? 480),
+    end: Number(c.end_minute ?? 1020),
+    breakStart: Number(c.break_start_minute ?? 720),
+    breakEnd: Number(c.break_end_minute ?? 780),
+    holidays,
+  }
+}
+
+export const REFRESH_MS = 5 * 60_000
+interface Snapshot {
+  at: number
+  logs: EventLog[]
+}
+const snapshots = new Map<string, Snapshot>()
+const refreshing = new Map<string, Promise<Snapshot>>()
+
+export function snapshot(cfg: AkConfig, force = false): Promise<Snapshot> {
+  const key = sid()
+  if (!current()) {
+    snapshots.delete(key)
+    return Promise.reject(new AkError('Belum terhubung ke AlurKerja. Klik "Masuk dengan AlurKerja".', 401))
+  }
+  const have = snapshots.get(key)
+  if (!force && have && Date.now() - have.at < REFRESH_MS) return Promise.resolve(have)
+  let run = refreshing.get(key)
+  if (!run) {
+    run = processLog(cfg)
+      .then((logs) => {
+        const s = { at: Date.now(), logs }
+        snapshots.set(key, s)
+        return s
+      })
+      .finally(() => refreshing.delete(key))
+    refreshing.set(key, run)
+  }
+  return run
+}
+
+export function refreshAllSnapshots(cfg: AkConfig) {
+  for (const key of [...snapshots.keys()]) {
+    if (!sessions.has(key)) {
+      snapshots.delete(key)
+      continue
+    }
+    void sessionScope.run(key, () => snapshot(cfg, true)).catch(() => {})
+  }
+}
+
+export async function processLog(cfg: AkConfig): Promise<EventLog[]> {
+  const [teams, ...perEnv] = await Promise.all([
+    ak(cfg, '/api/v1/tasklist/teams'),
+    ...ENVS.map(async (env) => {
+      const inst = await instances(cfg, env)
+      const rows = await mapLimit(inst, 8, async (i) => ({
+        ...i,
+        history: list(await ak(cfg, `/api/v1/report/instance/history/${encodeURIComponent(String(i.proc_inst_id))}`, { headers: { 'x-act-env': env } })),
+      }))
+      return { env, rows }
+    }),
+  ])
+  const people = Object.fromEntries(list(teams).map((p) => [String(p.email), String(p.name)]))
+  const [standard, calendar] = await Promise.all([serviceStandard(cfg).catch(() => null), workCalendar(cfg).catch(() => undefined)])
+  const logs: EventLog[] = []
+  for (const { env, rows } of perEnv) {
+    const byProcess = new Map<string, typeof rows>()
+    for (const r of rows) byProcess.set(String(r.proc_def_key), [...(byProcess.get(String(r.proc_def_key)) ?? []), r])
+    for (const group of byProcess.values()) {
+      const log = akEventLog(`${group[0].process_name ?? group[0].proc_def_key} · AlurKerja ${env}`, group, people)
+      if (!log.cases.length) continue
+      const out: EventLog = { ...log, key: String(group[0].proc_def_key), env, calendar }
+      if (standard) {
+        const kind = new Map(group.map((r) => [String(r.proc_inst_id), matchStandard(standard.items, Object.values((r.variables ?? {}) as Record<string, { value?: unknown }>).map((v) => String(v?.value ?? '')).join(' '))]))
+        let hit = 0
+        for (const c of out.cases) {
+          const k = kind.get(c.id)
+          if (!k) continue
+          c.attrs.jenis_layanan = k
+          hit++
+        }
+        if (hit) out.promise = { attr: 'jenis_layanan', days: Object.fromEntries(standard.items.map((i) => [i.name, i.days])), source: `master data ${standard.table}` }
+      }
+      logs.push(out)
+    }
+  }
+  return logs.sort((a, b) => b.cases.length - a.cases.length)
+}
+
+const ROLES = ['keputusan', 'alasan', 'catatan', 'atribut', 'identitas', 'berkas', 'sistem'] as const
+const Profile = z.object({
+  domain: z.enum(DOMAINS.map((d) => d.id) as [string, ...string[]]),
+  reason: z.string(),
+  promise: z.string(),
+  variables: z.array(z.object({ name: z.string(), role: z.enum(ROLES), meaning: z.string() })).max(40),
+})
+export type ProcessProfile = z.infer<typeof Profile> & { at: number }
+const profiles = new Map<string, ProcessProfile>()
+const MASK = /(^|_)(nama|name|email|nik|telp|phone|hp|alamat)(_|$)/i
+
+export async function processProfile(cfg: AkConfig, key: string, env: string, name: string, activities: string[], force = false): Promise<ProcessProfile> {
+  const id = `${sid()}|${env}|${key}`
+  const hit = profiles.get(id)
+  if (hit && !force) return hit
+  const tid = await tenantId(cfg)
+  const [labels, inst, company] = await Promise.all([
+    ak(cfg, `/api/v1/report/${tid}/process-variables/${encodeURIComponent(key)}`).then(list).catch(() => []),
+    instances(cfg, env, 100),
+    ak(cfg, `/api/v1/compro/company-profile/${tid}`).then(unwrap).catch(() => null),
+  ])
+  const samples = new Map<string, Set<string>>()
+  for (const i of inst.filter((x) => String(x.proc_def_key) === key).slice(0, 20))
+    for (const [k, v] of Object.entries((i.variables ?? {}) as Record<string, { value?: unknown }>)) {
+      const set = samples.get(k) ?? new Set<string>()
+      const val = typeof v?.value === 'string' || typeof v?.value === 'number' ? String(v.value) : ''
+      if (set.size < 3 && val) set.add(MASK.test(k) ? '<disamarkan>' : val.startsWith('{') ? '<berkas>' : val.slice(0, 60))
+      samples.set(k, set)
+    }
+  const label = new Map(labels.map((l: any) => [String(l.key), String(l.label ?? '')]))
+  const input = {
+    proses: name,
+    langkah: activities,
+    variabel: [...samples].map(([k, v]) => ({ nama: k, label: label.get(k) ?? '', contoh: [...v] })),
+    organisasi: company ? { informasi: String(company.information ?? '').slice(0, 400), tujuan: String(company.purpose ?? '').slice(0, 300) } : null,
+    pilihan_domain: DOMAINS.map((d) => ({ id: d.id, nama: d.name, perhatian: d.concern })),
+  }
+  const system =
+    'Anda analis proses bisnis. Dari data proses AlurKerja berikut, pilih satu domain dari pilihan_domain, jelaskan alasannya dalam satu kalimat berbahasa Indonesia, tulis ukuran keberhasilan (janji layanan) proses ini dalam satu kalimat, dan beri peran setiap variabel: keputusan (hasil keputusan petugas, nilai pendek seperti ya/tidak), alasan (alasan penolakan atau pengembalian), catatan (catatan bebas petugas), atribut (ciri kasus yang membedakan kasus satu dengan lainnya), identitas (data pribadi), berkas (lampiran), sistem (variabel teknis). Jangan mengarang variabel yang tidak ada. Jawab hanya JSON.'
+  const schema = {
+    type: 'object',
+    properties: {
+      domain: { type: 'string', enum: DOMAINS.map((d) => d.id) },
+      reason: { type: 'string' },
+      promise: { type: 'string' },
+      variables: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, role: { type: 'string', enum: [...ROLES] }, meaning: { type: 'string' } }, required: ['name', 'role', 'meaning'] } },
+    },
+    required: ['domain', 'reason', 'promise', 'variables'],
+  }
+  const r = await generateJson([{ role: 'user', parts: [{ text: JSON.stringify(input) }] }], system, schema, AbortSignal.timeout(120_000), 2048)
+  const parsed = Profile.safeParse(r.json)
+  if (!parsed.success) throw new AkError('Jawaban LLM tidak sesuai format profil.', 502, parsed.error.issues.slice(0, 3))
+  const known = new Set(samples.keys())
+  const out = { ...parsed.data, variables: parsed.data.variables.filter((v) => known.has(v.name)), at: Date.now() }
+  profiles.set(id, out)
   return out
 }

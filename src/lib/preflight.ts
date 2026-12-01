@@ -1,12 +1,12 @@
 import { bindLanes, formFields, isoDuration, slaOf, type OrgBinding } from '../../shared/bpmn'
-import type { Graph, Scenario } from '../../shared/types'
+import { isGateway, type Graph, type Scenario } from '../../shared/types'
 import { checkLogic } from './controls/logic'
 
 export interface Issue {
   level: 'error' | 'warning'
   text: string
   node?: string
-  code?: 'open-questions' | 'logic'
+  code?: 'open-questions' | 'logic' | 'lane'
 }
 
 // Lebih ketat dari linter Studio: linter bisa lolos padahal engine menolak deploy (ENGINE-09005).
@@ -20,9 +20,13 @@ export function preflight(s: Scenario, g: Graph, org?: OrgBinding): Issue[] {
   const bound = bindLanes(g, org)
   for (const l of g.lanes)
     if (!bound.has(l.id))
-      out.push({ level: 'error', text: `Lane "${l.role}" belum terhubung ke jabatan di Struktur Organisasi AlurKerja, jadi tugasnya tidak punya penerima.` })
+      out.push({ level: 'error', text: `Lane "${l.role}" belum terhubung ke jabatan di Struktur Organisasi AlurKerja, jadi tugasnya tidak punya penerima.`, code: 'lane' })
 
-  for (const n of flow) if (!n.label.trim()) out.push({ level: 'error', text: `Elemen ${n.id} belum bernama.`, node: n.id })
+  const outs = (id: string) => g.edges.filter((e) => e.from === id).length
+  // Gateway gabungan/satu jalur keluar tidak butuh nama maupun kondisi (bpmnlint label-required juga melewatinya; Camunda mengambil satu-satunya jalur).
+  const forking = (n: (typeof flow)[number]) => (n.kind === 'xor' || n.kind === 'or') && outs(n.id) > 1
+  const named = (n: (typeof flow)[number]) => !isGateway(n.kind) || (n.kind !== 'and' && n.kind !== 'eventBased' && outs(n.id) > 1)
+  for (const n of flow.filter(named)) if (!n.label.trim()) out.push({ level: 'error', text: `Elemen ${n.id} belum bernama.`, node: n.id })
 
   for (const n of flow.filter((x) => x.kind === 'catch' && (x.trigger ?? 'message') === 'message'))
     if (!g.msgs.some((m) => m.to === n.id))
@@ -33,7 +37,7 @@ export function preflight(s: Scenario, g: Graph, org?: OrgBinding): Issue[] {
     if (e.cond && !fields.has(e.cond.field))
       out.push({ level: 'error', text: `Cabang "${e.label ?? e.id}" memakai field "${e.cond.field}" yang tidak ada di form mana pun.`, node: e.from })
 
-  for (const n of flow.filter((x) => x.kind === 'xor' || x.kind === 'or'))
+  for (const n of flow.filter(forking))
     if (g.edges.some((e) => e.from === n.id && !e.cond && !e.isDefault))
       out.push({ level: 'error', text: `Gateway "${n.label}" punya cabang tanpa kondisi.`, node: n.id })
 

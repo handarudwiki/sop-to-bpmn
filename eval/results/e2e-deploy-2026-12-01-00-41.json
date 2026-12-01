@@ -1,0 +1,26 @@
+[
+  {
+    "id": "881ea943-cc3b-47e6-9503-888cdedde701",
+    "title": "pengelolaan_change_request_dan_rilis_aplikasi",
+    "sec": 4,
+    "autoAnswered": 1,
+    "lintErrors": 0,
+    "lintWarnings": 10,
+    "placeholders": 0,
+    "lanes": 6,
+    "lanesAuto": 0,
+    "corrections": [
+      "Product Owner → Kepala Subbagian Umum",
+      "Tech Lead → Kepala Subbagian Umum",
+      "Developer → Petugas Pelayanan",
+      "QA Engineer → Petugas Pelayanan",
+      "DevOps → Petugas Pelayanan",
+      "Change Advisory Board (CAB) → Kepala Dinas"
+    ],
+    "rgSentences": 26,
+    "rgFindings": 0,
+    "processKey": "Process_pengelolaan_change_request_dan_rilis_apl_a1a260",
+    "deployed": true,
+    "started": 3
+  }
+]

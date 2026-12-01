@@ -36,6 +36,7 @@ model Company {
   regulations Regulation[]
   positions   OrgPosition[]
   org         OrgStructure?
+  sops        SopDocument[]
 }
 
 model User {
@@ -112,4 +113,28 @@ model OrgStructure {
   updatedAt DateTime @updatedAt
   updatedBy String?  @db.Uuid
   editor    User?    @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+}
+
+/// SOP perusahaan yang sudah diekstraksi: sumber untuk review, Dashboard, dan Kepatuhan.
+model SopDocument {
+  id         String   @id @default(uuid()) @db.Uuid
+  companyId  String   @db.Uuid
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdBy  String?  @db.Uuid
+  title      String
+  fileName   String
+  source     String   @default("")
+  kind       String
+  status     String
+  /// Extraction (shared/api.ts).
+  extraction Json
+  answers    Json     @default("{}")
+  decisions  Json     @default("{}")
+  /// SopSummary (src/lib/sops.ts), dihitung di browser dengan pemeriksa yang sama dengan Review.
+  summary    Json
+  deployed   Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([companyId, updatedAt])
 }

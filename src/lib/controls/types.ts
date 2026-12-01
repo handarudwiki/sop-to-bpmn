@@ -1,7 +1,7 @@
 import type { Basis } from '../../data/rules'
 import type { Option, Ref } from '../../../shared/types'
 
-export type Checker = 'sod' | 'pdp' | 'logic' | 'reg'
+export type Checker = 'sod' | 'pdp' | 'logic' | 'reg' | 'insp' | 'jabatan'
 
 export interface Finding {
   id: string

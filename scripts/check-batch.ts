@@ -47,4 +47,18 @@ const run = batchRun(items[2].id)!
 assert.equal(run.extraction.artifactsPending, false)
 assert.deepEqual(run.extraction.draft, { v: 'lengkap' })
 assert.ok(run.scenario.graph && run.scenario.summary.includes('mock'))
-console.log('check:batch OK — antrean berurutan, file per item benar, gagal tidak menghentikan antrean, artifact dilengkapi')
+
+const saved: string[] = []
+const save = async (x: { processName: string }, _s: unknown, source: string) => {
+  if (x.processName.endsWith('#2-2')) throw new Error('DB mati')
+  saved.push(`${x.processName}@${source}`)
+  return `sop-${saved.length}`
+}
+await runBatch(new File(['c'], 'c.pdf'), [{ title: 'P4', from: 1, to: 1, count: 1 }, { title: 'P5', from: 2, to: 2, count: 1 }], [], save)
+const [p4, p5] = batchItems().slice(-2)
+assert.deepEqual(saved, ['c.pdf#1-1@hlm 1-1'], 'hasil batch disimpan ke pustaka dengan sumber halaman')
+assert.equal(p4.sopId, 'sop-1')
+assert.equal(p5.status, 'selesai', 'gagal simpan tidak menggagalkan ekstraksi')
+assert.equal(p5.saveError, 'DB mati')
+assert.ok(batchRun(p5.id), 'hasil tetap bisa dibuka walau tidak tersimpan')
+console.log('check:batch OK — antrean berurutan, file per item benar, gagal tidak menghentikan antrean, artifact dilengkapi, hasil tersimpan ke pustaka')

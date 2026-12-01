@@ -22,6 +22,16 @@ export interface Content {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+let probe: { at: number; ok: Promise<boolean> } | null = null
+// Server LLM lewat VPN bisa mati atau menggantung; cek singkat supaya fitur gagal dalam detik, bukan menunggu batas 10 menit.
+function reachable(): Promise<boolean> {
+  if (probe && Date.now() - probe.at < 15_000) return probe.ok
+  const headers: Record<string, string> = process.env.OPENAI_API_KEY ? { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` } : {}
+  probe = { at: Date.now(), ok: fetch(`${BASE_URL}/models`, { headers, signal: AbortSignal.timeout(4000) }).then(() => true, () => false) }
+  return probe.ok
+}
+const UNREACHABLE = 'Layanan AI tidak bisa dihubungi. Periksa koneksi ke server AI, lalu coba lagi.'
+
 // Bukan fetch: undici memutus bila header belum datang dalam 300 detik, padahal llama-server baru menjawab setelah selesai.
 function postJson(url: string, body: unknown, headers: Record<string, string>, signal: AbortSignal): Promise<{ status: number; text: string }> {
   return new Promise((resolve, reject) => {
@@ -62,10 +72,13 @@ export function parseJson(text: string): unknown {
 
 const FORMATS = ['json_schema', 'json_object', 'none'] as const
 export const llmStats = { calls: 0, promptTokens: 0, completionTokens: 0, ms: 0, outputs: [] as string[] }
-let formatIdx = 0
+// Gateway yang diam-diam mengabaikan json_schema: set OPENAI_JSON_FORMAT=json_object agar skema ditaruh di prompt.
+let formatIdx = Math.max(0, FORMATS.indexOf(process.env.OPENAI_JSON_FORMAT?.trim() as (typeof FORMATS)[number]))
 
-export async function generateJson(contents: Content[], system: string, schema: object, signal?: AbortSignal, maxTokens = 8192): Promise<{ text: string; json: unknown }> {
+export async function generateJson(contents: Content[], system: string, schema: object, signal?: AbortSignal, maxTokens = 16384): Promise<{ text: string; json: unknown }> {
   const messages = contents.map(toMessage)
+  if (!(await reachable())) throw new Error(UNREACHABLE)
+  let unreadable = 0
   for (let i = 0; ; i++) {
     const format = FORMATS[formatIdx]
     const sys =
@@ -74,6 +87,7 @@ export async function generateJson(contents: Content[], system: string, schema: 
         : `${system}\n\nBalas HANYA dengan satu objek JSON valid, tanpa teks lain dan tanpa code fence, sesuai JSON Schema berikut:\n${JSON.stringify(schema)}`
     const body = {
       model: MODEL,
+      stream: false,
       temperature: 0.2,
       max_tokens: maxTokens,
       messages: [{ role: 'system', content: sys }, ...messages],
@@ -93,13 +107,14 @@ export async function generateJson(contents: Content[], system: string, schema: 
     } catch (e) {
       if (signal?.aborted) throw new Error('Dibatalkan oleh klien.')
       console.error(`LLM ${BASE_URL} (${MODEL}):`, e)
-      if (!timeout.aborted && i < 3) {
+      probe = null
+      if (!timeout.aborted && i < 3 && (await reachable())) {
         await sleep(3000 * 2 ** i)
         continue
       }
       if (timeout.aborted)
         throw new Error(`AI belum selesai menjawab setelah ${Math.round(TIMEOUT_MS / 60_000)} menit. Coba lagi, atau pecah SOP menjadi beberapa bagian.`)
-      throw new Error('Layanan AI tidak bisa dihubungi. Periksa koneksi ke server AI, lalu coba lagi.')
+      throw new Error(UNREACHABLE)
     }
     if ((res.status === 400 || res.status === 422) && formatIdx < FORMATS.length - 1) {
       if (!/response_format|json_schema|schema|grammar/i.test(res.text)) throw friendly(res.status, res.text)
@@ -112,7 +127,7 @@ export async function generateJson(contents: Content[], system: string, schema: 
       continue
     }
     if (res.status < 200 || res.status >= 300) throw friendly(res.status, res.text)
-    let data: { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }
+    let data: { choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }
     try {
       data = JSON.parse(res.text)
     } catch {
@@ -126,8 +141,10 @@ export async function generateJson(contents: Content[], system: string, schema: 
     try {
       return { text, json: parseJson(text) }
     } catch {
-      console.error(`LLM ${MODEL} mengembalikan JSON tidak valid:`, text.slice(0, 300))
-      throw new Error('Jawaban AI tidak bisa dibaca. Coba lagi.')
+      const cut = data.choices?.[0]?.finish_reason === 'length'
+      console.error(`LLM ${MODEL} mengembalikan JSON ${cut ? `terpotong di ${data.usage?.completion_tokens ?? maxTokens} token` : 'tidak valid'}:`, text.slice(0, 300))
+      if (!cut && unreadable++ < 1) continue
+      throw new Error(cut ? 'Jawaban AI terpotong karena melewati batas panjang keluaran. Pecah dokumen per prosedur lalu coba lagi.' : 'Jawaban AI tidak bisa dibaca. Coba lagi.')
     }
   }
 }

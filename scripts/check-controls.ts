@@ -7,6 +7,8 @@ import { classifyField, pdpMap } from '../src/lib/controls/pdp'
 import { branchCoverage, testPaths } from '../src/lib/testcases'
 import { traceMatrix } from '../src/lib/evidence'
 import { checkLogic } from '../src/lib/controls/logic'
+import { DEMO_ORG } from '../src/data/alurkerja'
+import { preflight } from '../src/lib/preflight'
 
 assert.equal(classify('Lakukan Penilaian Kredit'), 'VER')
 assert.equal(classify('Beri Persetujuan Kredit'), 'OTR')
@@ -119,3 +121,20 @@ console.log('check-controls: ok')
   assert.ok(logicErrors(dup).some((i) => i.text.includes('tidak eksklusif')), 'mutan: dua cabang kondisi sama')
 }
 console.log('check-logic: ok')
+
+{
+  const g = buildGraph(kredit, answers(kredit))
+  const jab = runControls(kredit, g, undefined, DEMO_ORG).filter((f) => f.checker === 'jabatan')
+  const unbound = preflight(kredit, g, DEMO_ORG).filter((i) => i.text.includes('belum terhubung'))
+  assert.ok(jab.length > 0 && jab.length === unbound.length, 'tiap lane tanpa jabatan AlurKerja jadi satu keputusan di antrean')
+  for (const f of jab) {
+    assert.equal(f.level, 'block')
+    assert.deepEqual(f.options.map((o) => o.label).sort(), DEMO_ORG.roles.map((r) => r.name).sort(), 'pilihan = jabatan di Struktur Organisasi')
+  }
+  const all = Object.fromEntries(jab.map((f) => [f.id, { option: f.options[0].id, at: '2026-12-01T11:00:00Z' }]))
+  const r = withDecisions(kredit, g, all, undefined, DEMO_ORG)
+  assert.equal(r.open.filter((f) => f.checker === 'jabatan').length, 0)
+  assert.equal(r.decided.filter((d) => d.finding.checker === 'jabatan').length, jab.length, 'pemetaan tercatat sebagai keputusan')
+  assert.equal(preflight(kredit, r.graph, DEMO_ORG).filter((i) => i.text.includes('belum terhubung')).length, 0, 'setelah dipetakan, lane punya penerima tugas')
+  assert.equal(runControls(kredit, g).filter((f) => f.checker === 'jabatan').length, 0, 'tanpa struktur organisasi tidak ada keputusan jabatan')
+}

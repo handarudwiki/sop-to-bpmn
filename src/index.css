@@ -2,6 +2,8 @@
 
 @theme static {
   --color-paper: oklch(98.9% 0.003 265);
+  --color-canvas: oklch(96.6% 0.008 265);
+  --color-navy: oklch(27% 0.08 270);
   --color-paper-2: oklch(96.9% 0.006 265);
   --color-surface: oklch(99.8% 0.002 265);
   --color-ink: oklch(21% 0.03 268);
@@ -36,9 +38,9 @@
   --color-bad-ink: oklch(45% 0.16 25);
   --color-bad-soft: oklch(96.5% 0.022 25);
 
-  --font-serif: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --shadow-soft: 0 1px 2px oklch(21% 0.03 268 / 0.04), 0 6px 16px -6px oklch(21% 0.03 268 / 0.07);
@@ -155,6 +157,32 @@
   .btn-ghost:hover:not(:disabled) {
     border-color: var(--color-accent-line);
     color: var(--color-accent-strong);
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    border-radius: 12px;
+    box-shadow: 0 8px 18px -8px oklch(54% 0.2 268 / 0.55);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+  }
+  .btn-line {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border-radius: 12px;
+  }
+  .btn-line:hover:not(:disabled) {
+    border-color: var(--color-accent-line);
+    color: var(--color-accent-strong);
+  }
+
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 20px;
   }
 
   .link-underline {

@@ -25,7 +25,9 @@ const laneTag = (lane: { by?: string; score: number }, unmapped: boolean, low: b
   lane.by
     ? lane.by.startsWith('q')
       ? `DARI ${lane.by.toUpperCase().replace('Q', 'P')}`
-      : 'DARI KENDALI'
+      : lane.by === 'jabatan'
+        ? 'DIPETAKAN REVIEWER'
+        : 'DARI KENDALI'
     : unmapped
       ? 'BELUM DIPETAKAN'
       : low

@@ -330,6 +330,10 @@ const cases: Record<string, [Doc, Doc]> = {
   'task-has-incoming': [withSpec({ nodes: [S(), U('t1'), U('t2'), E()], flows: [['f1', 's', 't1'], ['f2', 't1', 'e'], ['f3', 't2', 'e']] }), ok()],
   'task-has-outgoing': [withSpec({ nodes: [S(), U('t1'), U('t2'), E()], flows: [['f1', 's', 't1'], ['f2', 't1', 'e'], ['f3', 't1', 't2']] }), ok()],
   'xor-gateway-has-condition': [withSpec(xor('${true}', undefined)), withSpec(xor('${disetujui == true}', undefined, 'fb'))],
+  'xor-gateway-single-branch': [
+    withSpec({ nodes: [S(), U('t1'), G('exclusiveGateway', 'g1', { name: 'Setuju?' }), U('ta'), E()], flows: [['f1', 's', 't1'], ['f2', 't1', 'g1'], ['fa', 'g1', 'ta'], ['f3', 'ta', 'e']] }),
+    withSpec(xor('${a}', '${b}')),
+  ],
 }
 // conditional-flows: contoh salah = cabang inclusive tanpa kondisi.
 cases['conditional-flows'][0] = withSpec({ ...gwPair('inclusiveGateway'), flows: gwPair('inclusiveGateway').flows.map((f) => (f[0] === 'fb' ? (f.slice(0, 3) as F) : f)) })

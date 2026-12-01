@@ -21,10 +21,15 @@ import { findPosition } from '../shared/org'
 import { akPositions, authRouter, ensureDbIdentity, requireAuth } from './auth'
 import { checkCompliance } from './compliance'
 import { inspectProcess } from './inspector'
+import { cacheKey, sharedRun } from './audit-cache'
+import { answersKey } from '../shared/compliance'
 import { ingestFile, ingestText, pdfSections } from './ingest'
 import { deleteRegulation, ingestRegulation, listRegulations, summarize } from './regulations'
+import { createSop, CreateSopSchema, deleteSop, getSop, listSops, updateSop, UpdateSopSchema } from './sops'
 
 const app = express()
+const AUDIT_DIR = path.resolve(import.meta.dirname, '../.cache/audit')
+const AUDIT_V = '1'
 // Di balik Cloudflare Tunnel / reverse proxy lokal: percayai X-Forwarded-* dari loopback (untuk req.ip dan cookie Secure).
 app.set('trust proxy', 'loopback')
 app.use(express.json({ limit: '5mb' }))
@@ -290,6 +295,56 @@ app.delete('/api/regulations/:id', async (req, res, next) => {
   }
 })
 
+app.get('/api/sops', async (req, res, next) => {
+  try {
+    res.json({ sops: await listSops(req.auth!.company.id) })
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.get('/api/sops/:id', async (req, res, next) => {
+  try {
+    const sop = await getSop(req.auth!.company.id, String(req.params.id))
+    if (!sop) return res.status(404).json({ error: 'SOP tidak ditemukan.' })
+    res.json(sop)
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.post('/api/sops', async (req, res, next) => {
+  try {
+    const input = CreateSopSchema.safeParse(req.body)
+    if (!input.success) return res.status(400).json({ error: 'Data SOP tidak valid.', issues: input.error.issues.slice(0, 5) })
+    await ensureDbIdentity(req.auth!)
+    res.status(201).json(await createSop(req.auth!, input.data))
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.patch('/api/sops/:id', async (req, res, next) => {
+  try {
+    const patch = UpdateSopSchema.safeParse(req.body)
+    if (!patch.success) return res.status(400).json({ error: 'Perubahan SOP tidak valid.', issues: patch.error.issues.slice(0, 5) })
+    const sop = await updateSop(req.auth!.company.id, String(req.params.id), patch.data)
+    if (!sop) return res.status(404).json({ error: 'SOP tidak ditemukan.' })
+    res.json(sop)
+  } catch (e) {
+    next(e)
+  }
+})
+
+app.delete('/api/sops/:id', async (req, res, next) => {
+  try {
+    if (!(await deleteSop(req.auth!.company.id, String(req.params.id)))) return res.status(404).json({ error: 'SOP tidak ditemukan.' })
+    res.status(204).end()
+  } catch (e) {
+    next(e)
+  }
+})
+
 const ComplianceSchema = CompileSchema.extend({ regulationIds: z.array(z.string().max(120)).min(1).max(100) })
 
 // Graph RAG + Compliance Agent + Audit Agent. Progres dikirim sebagai NDJSON.
@@ -302,20 +357,26 @@ app.post('/api/compliance', async (req, res) => {
   if (!regulations.length) return res.status(400).json({ error: 'Pilih minimal satu regulasi.' })
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache')
-  const send = (ev: ComplianceEvent) => res.write(`${JSON.stringify(ev)}\n`)
-  const abort = new AbortController()
-  res.on('close', () => !res.writableFinished && abort.abort())
+  const send = (ev: ComplianceEvent) => void (res.writableEnded || res.destroyed || res.write(`${JSON.stringify(ev)}\n`))
+  const gone = new AbortController()
+  res.on('close', () => !res.writableFinished && gone.abort())
   try {
-    // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
-    const { graph } = compileDraft(x.draft, answers, x.orgRoles)
-    const report = await checkCompliance(
-      { graph, processName: x.processName, segments: x.segments, answers, regulations },
+    const key = cacheKey('compliance', AUDIT_V, currentModel(), JSON.stringify(x), answersKey(answers), regulations.map((r) => r.id).sort().join(','))
+    const report = await sharedRun(
+      AUDIT_DIR,
+      key,
+      async (progress, signal) => {
+        // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
+        const { graph } = compileDraft(x.draft, answers, x.orgRoles)
+        return checkCompliance({ graph, processName: x.processName, segments: x.segments, answers, regulations }, progress, signal)
+      },
+      () => true,
       (stage, status, detail) => send({ type: 'stage', stage, status, detail }),
-      abort.signal,
+      gone.signal,
     )
     send({ type: 'result', report })
   } catch (e) {
-    if (abort.signal.aborted) return void res.end()
+    if (res.destroyed || gone.signal.aborted) return void res.end()
     console.error(e)
     send({ type: 'error', message: e instanceof Error ? e.message : String(e) })
   }
@@ -329,20 +390,26 @@ app.post('/api/inspect', async (req, res) => {
   const { extraction: x, answers } = parsed.data
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache')
-  const send = (ev: InspectEvent) => res.write(`${JSON.stringify(ev)}\n`)
-  const abort = new AbortController()
-  res.on('close', () => !res.writableFinished && abort.abort())
+  const send = (ev: InspectEvent) => void (res.writableEnded || res.destroyed || res.write(`${JSON.stringify(ev)}\n`))
+  const gone = new AbortController()
+  res.on('close', () => !res.writableFinished && gone.abort())
   try {
-    // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
-    const { graph } = compileDraft(x.draft, answers, x.orgRoles)
-    const report = await inspectProcess(
-      { graph, processName: x.processName, segments: x.segments, answers, questions: x.draft.questions },
+    const key = cacheKey('inspect', AUDIT_V, currentModel(), JSON.stringify(x), answersKey(answers))
+    const report = await sharedRun(
+      AUDIT_DIR,
+      key,
+      async (progress, signal) => {
+        // Graph dikompilasi ulang di server dari IR + jawaban, jadi ID elemen sama dengan yang tampil di UI.
+        const { graph } = compileDraft(x.draft, answers, x.orgRoles)
+        return inspectProcess({ graph, processName: x.processName, segments: x.segments, answers, questions: x.draft.questions }, progress, signal)
+      },
+      (r) => !r.log.some((l) => l.detail.startsWith('Gagal')),
       (stage, status, detail) => send({ type: 'stage', stage, status, detail }),
-      abort.signal,
+      gone.signal,
     )
     send({ type: 'result', report })
   } catch (e) {
-    if (abort.signal.aborted) return void res.end()
+    if (res.destroyed || gone.signal.aborted) return void res.end()
     console.error(e)
     send({ type: 'error', message: e instanceof Error ? e.message : String(e) })
   }
